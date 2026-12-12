@@ -1,0 +1,115 @@
+{%- doc -%}
+  One testimonial card for the testimonials section's "Photo and product" and "Review card"
+  styles (the classic style keeps its own markup in the section). Presentation only: no review
+  structured data. Rows without content are left out, so nothing leaves a gap.
+
+  - photo: a 4:5 photo filling one half of the card (on top in a narrow card), then the name and
+    label, a divider, the quote, and a linked product box at the foot.
+  - review: rating and date, then the title and quote, and at the foot the name and label with a
+    small linked product image.
+
+  @param {object} block - The testimonial block
+  @param {string} style - photo or review
+  @param {string} [text_size] - s, m or l, for the quote
+  @param {string} [sizes] - The photo's sizes attribute
+{%- enddoc -%}
+{%- liquid
+  assign b = block.settings
+  assign text_size = text_size | default: 'm'
+  assign rating = b.rating | default: 0 | at_least: 0 | at_most: 5 | round
+  # A deleted or unavailable product leaves no box behind.
+  assign product = b.product
+  assign has_product = false
+  if product != blank and product.available
+    assign has_product = true
+  endif
+  assign has_person = false
+  if b.author != blank or b.detail != blank
+    assign has_person = true
+  endif
+-%}
+{%- capture person -%}
+  {%- if has_person -%}
+    <div class="testimonial-card__person">
+      {%- if b.author != blank -%}
+        <p class="testimonial-card__name">{{ b.author | escape }}</p>
+      {%- endif -%}
+      {%- if b.detail != blank -%}
+        <p class="testimonial-card__label">{{ b.detail | escape }}</p>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+{%- endcapture -%}
+{%- capture quote -%}
+  <blockquote class="testimonial-card__quote rte text-{{ text_size }}">{{ b.quote }}</blockquote>
+{%- endcapture -%}
+
+{%- if style == 'photo' -%}
+  <article class="testimonial-card testimonial-card--photo{% if b.image != blank %} testimonial-card--has-photo{% endif %}">
+    {%- if b.image != blank -%}
+      <div class="testimonial-card__photo media">
+        {{- b.image | image_url: width: 1200 | image_tag: loading: 'lazy', widths: '360, 540, 720, 960, 1200', sizes: sizes, alt: b.image.alt -}}
+      </div>
+    {%- endif -%}
+    <div class="testimonial-card__body">
+      {%- if has_person -%}
+        {{ person }}
+        <hr class="testimonial-card__divider">
+      {%- endif -%}
+      {{ quote }}
+      {%- if has_product -%}
+        <a href="{{ product.url }}" class="testimonial-card__product">
+          <span class="testimonial-card__product-image media">
+            {%- if product.featured_image -%}
+              {{- product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', sizes: '4rem', alt: '' -}}
+            {%- endif -%}
+          </span>
+          <span class="testimonial-card__product-info">
+            <span class="testimonial-card__product-title">{{ product.title | escape }}</span>
+            {% render 'price', product: product, compact: true %}
+          </span>
+        </a>
+      {%- endif -%}
+    </div>
+  </article>
+{%- else -%}
+  <article class="testimonial-card testimonial-card--review">
+    {%- if rating > 0 or b.date != blank -%}
+      <div class="testimonial-card__top">
+        {%- if rating > 0 -%}
+          <p class="testimonial-card__rating">
+            <span class="visually-hidden">{{ 'sections.testimonials.rating' | t: rating: rating }}</span>
+            {%- for i in (1..5) -%}
+              <span class="testimonial-card__star{% if i <= rating %} is-filled{% endif %}">{% render 'icon', icon: 'star' %}</span>
+            {%- endfor -%}
+          </p>
+        {%- endif -%}
+        {%- if b.date != blank -%}
+          <p class="testimonial-card__date">{{ b.date | escape }}</p>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+    <div class="testimonial-card__words">
+      {%- if b.title != blank -%}
+        <h3 class="testimonial-card__title">{{ b.title | escape }}</h3>
+      {%- endif -%}
+      {{ quote }}
+    </div>
+    {%- if has_person or has_product -%}
+      <div class="testimonial-card__foot">
+        {{ person }}
+        {%- if has_product -%}
+          <a
+            href="{{ product.url }}"
+            class="testimonial-card__thumb media"
+            aria-label="{{ 'sections.testimonials.view_product' | t: title: product.title | escape }}"
+          >
+            {%- if product.featured_image -%}
+              {{- product.featured_image | image_url: width: 160 | image_tag: loading: 'lazy', widths: '80, 160', sizes: '3.5rem', alt: '' -}}
+            {%- endif -%}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </article>
+{%- endif -%}

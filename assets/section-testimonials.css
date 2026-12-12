@@ -111,3 +111,237 @@
   letter-spacing: var(--label-letter-spacing);
   text-transform: var(--label-text-transform);
 }
+
+/* ---------- Card styles: "Photo and product" and "Review card" (snippets/testimonial-card.liquid) ----------
+   A grid (the theme's row and column spacing) or a carousel (component-carousel.css). Every card
+   fills its cell, so a row's cards share one height, and adapts to the width it gets through
+   container queries on the cell. */
+.testimonials--cards {
+  --carousel-gap: var(--grid-column-gap);
+}
+
+.testimonials__grid {
+  --columns-mobile: 1;
+  margin: 0;
+}
+
+.testimonials__item {
+  container-type: inline-size;
+  display: flex;
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+/* The mobile carousel shows one card and a small peek of the next. */
+@media (max-width: 749px) {
+  .testimonials--cards.carousel--mobile-carousel .carousel-track {
+    grid-auto-columns: calc(100% - 2.5rem);
+  }
+}
+
+.testimonial-card {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-radius: var(--radius-input);
+  background: var(--color-surface);
+  overflow-wrap: break-word;
+}
+
+.testimonial-card p {
+  margin: 0;
+}
+
+.testimonial-card__person {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.testimonial-card__name {
+  font-weight: var(--font-body-weight-bold);
+}
+
+.testimonial-card__label {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.testimonial-card__quote {
+  margin: 0;
+}
+
+.testimonial-card__quote > :first-child {
+  margin-block-start: 0;
+}
+
+.testimonial-card__quote > :last-child {
+  margin-block-end: 0;
+}
+
+/* Product links sit on the scheme background, lighter than the card's surface. */
+.testimonial-card__product,
+.testimonial-card__thumb {
+  background: var(--color-background);
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- Photo and product ---------- */
+.testimonial-card__photo {
+  aspect-ratio: 4 / 5;
+}
+
+.testimonial-card--photo .testimonial-card__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1rem;
+  padding: clamp(1.25rem, 5cqi, 2rem);
+}
+
+.testimonial-card__divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-block-start: 1px solid var(--color-border);
+}
+
+.testimonial-card__product {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  margin-block-start: auto;
+  padding: 0.5rem;
+  border-radius: var(--radius-input);
+}
+
+.testimonial-card__product:hover .testimonial-card__product-title {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.testimonial-card__product-image {
+  flex: none;
+  width: 4rem;
+  aspect-ratio: 4 / 5;
+  border-radius: calc(var(--radius-input) / 2);
+}
+
+.testimonial-card__product-info {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.testimonial-card__product-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: var(--text-s);
+  line-height: var(--line-height-tight);
+}
+
+.testimonial-card__product .price {
+  font-size: var(--text-xs);
+}
+
+/* Wide enough: photo and content side by side, the photo flush and as tall as the card. */
+@container (min-width: 34rem) {
+  /* The row is at least as tall as a 4:5 half; a longer quote makes it taller and the photo crops. */
+  .testimonial-card--has-photo {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(calc(50cqi * 1.25), auto);
+  }
+
+  .testimonial-card--has-photo .testimonial-card__photo {
+    aspect-ratio: auto;
+  }
+
+  .testimonial-card--has-photo .testimonial-card__photo img {
+    position: absolute;
+    inset: 0;
+  }
+
+  .testimonials--photo-end .testimonial-card__photo {
+    order: 1;
+  }
+}
+
+/* ---------- Review card ---------- */
+.testimonial-card--review {
+  gap: 1.25rem;
+  padding: clamp(1.25rem, 6cqi, 1.75rem);
+}
+
+.testimonial-card__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.testimonial-card__rating {
+  display: flex;
+  gap: 0.15rem;
+  color: var(--color-accent);
+}
+
+.testimonial-card__star .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.testimonial-card__star.is-filled .icon {
+  fill: currentColor;
+}
+
+.testimonial-card__date {
+  margin-inline-start: auto;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.testimonial-card__words {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.testimonial-card__title {
+  margin: 0;
+  font-family: var(--font-body-family);
+  font-size: var(--text-m);
+  font-weight: var(--font-body-weight-medium);
+  line-height: var(--line-height-tight);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.testimonial-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-block-start: auto;
+}
+
+.testimonial-card__thumb {
+  flex: none;
+  width: 3.5rem;
+  aspect-ratio: 1;
+  margin-inline-start: auto;
+  border-radius: calc(var(--radius-input) / 2);
+}
+
+.testimonial-card__thumb img {
+  object-fit: contain;
+}
+
+/* Side arrows sit on the vertical middle of the cards. */
+.testimonials--cards .carousel-arrows--sides {
+  inset-block-start: 50%;
+}

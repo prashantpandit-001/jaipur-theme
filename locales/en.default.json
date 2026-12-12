@@ -210,7 +210,10 @@
     "pause_marquee": "Pause scrolling text",
     "cart_label_one": "Cart, 1 item",
     "cart_label_other": "Cart, {{ count }} items",
-    "go_to_item": "Go to item {{ index }} of {{ count }}"
+    "go_to_item": "Go to item {{ index }} of {{ count }}",
+    "carousel": "carousel",
+    "slide": "slide",
+    "slide_position": "{{ index }} of {{ count }}"
   },
   "sections": {
     "announcement": {
@@ -256,7 +259,9 @@
       "view_product": "View {{ title }}"
     },
     "testimonials": {
-      "label": "Testimonials"
+      "label": "Testimonials",
+      "rating": "{{ rating }} out of 5 stars",
+      "view_product": "View {{ title }}"
     },
     "video": {
       "play": "Play video: {{ title }}"

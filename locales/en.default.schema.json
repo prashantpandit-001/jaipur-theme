@@ -1144,6 +1144,22 @@
         },
         "quote_size": {
           "label": "Quote size"
+        },
+        "card_style": {
+          "label": "Card style",
+          "options__1": {
+            "label": "Classic"
+          },
+          "options__2": {
+            "label": "Photo and product"
+          },
+          "options__3": {
+            "label": "Review card"
+          }
+        },
+        "image_position": {
+          "label": "Image position",
+          "info": "On mobile the image sits above the text."
         }
       },
       "blocks": {
@@ -1151,14 +1167,30 @@
           "name": "Testimonial",
           "settings": {
             "quote": {
-              "label": "Quote"
+              "label": "Quote",
+              "info": "Only use real testimonials you have permission to show."
             },
             "author": {
-              "label": "Author"
+              "label": "Name"
             },
             "detail": {
-              "label": "Detail",
+              "label": "Label",
               "info": "For example, a city or the product purchased"
+            },
+            "title": {
+              "label": "Title",
+              "info": "Review card only."
+            },
+            "rating": {
+              "label": "Rating",
+              "info": "Review card only. 0 hides the stars."
+            },
+            "date": {
+              "label": "Date",
+              "info": "Review card only. Shown as typed."
+            },
+            "product": {
+              "label": "Product"
             }
           }
         }
