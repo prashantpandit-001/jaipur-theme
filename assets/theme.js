@@ -94,14 +94,15 @@ const cartLabel = (count) => t(count === 1 ? 'cart_label_one' : 'cart_label_othe
 document.addEventListener('theme:cart-updated', (event) => {
   const count = event.detail?.itemCount;
   if (typeof count !== 'number') return;
+  // The visible number stops at 99+; the label always carries the real count.
+  const shown = count > 99 ? '99+' : String(count);
   document.querySelectorAll('[data-cart-count]').forEach((element) => {
-    const showEmpty = element.hasAttribute('data-cart-count-empty');
-    element.textContent = count > 0 || showEmpty ? String(count) : '';
-    element.hidden = count === 0 && !showEmpty;
+    element.textContent = shown;
+    element.toggleAttribute('data-empty', count === 0 && !element.hasAttribute('data-cart-count-empty'));
   });
   // Text style header: "Cart (0)" always shows the number, zero included.
   document.querySelectorAll('[data-cart-count-text]').forEach((element) => {
-    element.textContent = String(count);
+    element.textContent = shown;
   });
   document.querySelectorAll('[data-cart-count-label]').forEach((element) => {
     element.textContent = cartLabel(count);

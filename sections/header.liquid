@@ -255,8 +255,15 @@
           data-dialog-open="cart-panel"
         {% endif %}
       >
+        {%- liquid
+          # The visible number stops at 99+; the label below always carries the real count.
+          assign count_text = cart.item_count
+          if cart.item_count > 99
+            assign count_text = '99+'
+          endif
+        -%}
         {%- if text_actions -%}
-          {%- capture cart_count -%}<span data-cart-count-text>{{ cart.item_count }}</span>{%- endcapture -%}
+          {%- capture cart_count -%}<span data-cart-count-text>{{ count_text }}</span>{%- endcapture -%}
           <span aria-hidden="true">{{ 'sections.header.cart_text_html' | t: count: cart_count }}</span>
         {%- else -%}
           {%- liquid
@@ -267,15 +274,18 @@
             endif
           -%}
           {% render 'header-icon', icon: 'cart' %}
-          {%- comment -%} Inline number beside the bag; the label below carries the count for screen readers. {%- endcomment -%}
+          {%- comment -%}
+            Inline number beside the bag; the label below carries the count for screen readers.
+            At 0 it keeps its place but is not shown, so the header does not move when it appears.
+          {%- endcomment -%}
           <span
             class="header__cart-count"
             data-cart-count
             {% if show_empty %}data-cart-count-empty{% endif %}
+            {% if hide_count %}data-empty{% endif %}
             aria-hidden="true"
-            {% if hide_count %}hidden{% endif %}
           >
-            {{- cart.item_count -}}
+            {{- count_text -}}
           </span>
         {%- endif -%}
         <span class="visually-hidden" data-cart-count-label>

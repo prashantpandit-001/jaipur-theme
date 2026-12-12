@@ -99,11 +99,32 @@
   padding-inline: 0.5rem;
 }
 
+/* The number's box is trimmed to its digits (cap height to baseline), so centering it centers the
+   digits. The bag's body sits below the middle of its icon (rows 4.9 to 15.5 of 16), so the number
+   moves down by that difference to meet the body's center. Two digits of room are kept, shown or
+   not, so the header does not move when the count changes. */
 .header__cart-count {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 2ch;
   font-size: var(--text-xs);
   font-weight: var(--font-body-weight-medium);
   font-variant-numeric: tabular-nums;
-  line-height: 1;
+  line-height: var(--line-height-tight);
+  text-box: trim-both cap alphabetic;
+  translate: 0 calc(1rem * 2.2 / 16);
+}
+
+.header__cart-count[data-empty] {
+  visibility: hidden;
+}
+
+/* Small screens give each action a 44px box: less padding keeps the bag and its number inside it. */
+@media (max-width: 749px) {
+  .header__cart {
+    gap: 0.25rem;
+    padding-inline: 0.25rem;
+  }
 }
 
 .header__nav-list {
