@@ -1860,8 +1860,8 @@
           "info": "Off: only the main image shows, with dots to move between images."
         },
         "thumbnails_count": {
-          "label": "Thumbnails to show",
-          "info": "Extra thumbnails scroll inside the rail."
+          "label": "Images to show",
+          "info": "Thumbnail rail: thumbnails in view at once; the rest scroll inside the rail. Stacked: images shown on desktop before a \"Show all\" button."
         }
       }
     },

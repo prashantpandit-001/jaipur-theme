@@ -374,7 +374,8 @@
         "zoom_label": "Full screen images",
         "play_video": "Play video",
         "view_model": "View in 3D",
-        "view_in_space": "View in your space"
+        "view_in_space": "View in your space",
+        "show_all": "Show all {{ count }} images"
       },
       "volume_pricing": {
         "title": "Volume pricing available",

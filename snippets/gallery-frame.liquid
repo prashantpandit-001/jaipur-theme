@@ -26,6 +26,7 @@
   @param {boolean} [mobile_dots] - Dots in place of the thumbnails or counter on mobile
   @param {boolean} [thumbnails] - Rail layout: render the thumbnails. Default true.
   @param {number} [thumbs_visible] - Rail layout: how many thumbnails the rail shows at once (3 to 8); the rest scroll inside it. Empty: as many as fit.
+  @param {number} [stack_limit] - Stacked layout: how many images show on desktop (3 to 8) before a "Show all" button reveals the rest. Empty: all.
   @param {number} [width] - Share of the page the gallery takes on desktop, in percent. Default 60.
   @param {number} [zoom] - Hover zoom level (1.5 to 3) for mouse users; 0 or empty for none
   @param {boolean} [arrows] - Previous and next arrows on the main image (rail layout, and the mobile swipe gallery)
@@ -154,6 +155,12 @@
   endunless
 
   assign show_arrows = false
+  # Stacked: only the first images show on desktop until "Show all"; the CSS hides the rest
+  # (counting only the images the color filter shows) and media-viewer.js runs the button.
+  assign stack_limit = stack_limit | default: 0 | at_least: 0 | at_most: 8
+  if layout != 'stacked' or stack_limit < 3 or product.media.size <= stack_limit
+    assign stack_limit = 0
+  endif
   if arrows and visible_count > 1 and layout != 'swipe'
     assign show_arrows = true
   endif
@@ -171,7 +178,7 @@
   endcase
 -%}
 <media-viewer
-  class="gallery gallery--{{ layout }}{% if show_thumbs %} gallery--thumbs-{{ thumb_position }}{% endif %}{% if column_count == 2 %} gallery--columns-2{% endif %}{% if dots and product.media.size > 1 %} gallery--dots{% unless show_thumbs or layout != 'rail' %} gallery--dots-always{% endunless %}{% endif %}{% if show_arrows and settings.arrows_on_hover %} gallery--arrows-hover{% endif %}"
+  class="gallery gallery--{{ layout }}{% if show_thumbs %} gallery--thumbs-{{ thumb_position }}{% endif %}{% if column_count == 2 %} gallery--columns-2{% endif %}{% if dots and product.media.size > 1 %} gallery--dots{% unless show_thumbs or layout != 'rail' %} gallery--dots-always{% endunless %}{% endif %}{% if show_arrows and settings.arrows_on_hover %} gallery--arrows-hover{% endif %}{% if stack_limit > 0 %} gallery--limit-{{ stack_limit }}{% endif %}"
   {% if show_thumbs and thumbs_visible > 0 %}style="--thumbs-visible: {{ thumbs_visible }};{% if ratio == 'square' %} --thumb-ratio: 1;{% endif %}"{% endif %}
   {% if zoom > 1 %}data-zoom-level="{{ zoom }}"{% endif %}
   {% if loop %}data-loop{% endif %}
@@ -182,6 +189,7 @@
   {% endif %}
   data-section="{{ section_id }}"
   data-item-label="{{ 'products.product.media.show_item' | t: index: '[index]', count: '[count]' }}"
+  {% if stack_limit > 0 %}data-stack-limit="{{ stack_limit }}"{% endif %}
   {% if use_lightbox %}data-lightbox="{{ lightbox_id }}"{% endif %}
 >
   {%- if product.media.size == 0 -%}
@@ -347,6 +355,20 @@
         </p>
       {%- endif -%}
     </div>
+
+    {%- if stack_limit > 0 -%}
+      <button
+        type="button"
+        class="button-link gallery__more"
+        aria-expanded="false"
+        aria-controls="{{ track_id }}"
+        data-gallery-more
+        data-label="{{ 'products.product.media.show_all' | t: count: '[count]' }}"
+        {% if visible_count <= stack_limit %}hidden{% endif %}
+      >
+        <span>{{ 'products.product.media.show_all' | t: count: visible_count }}</span>
+      </button>
+    {%- endif -%}
 
     {%- if dots and product.media.size > 1 -%}
       <div class="gallery__dots"{% if visible_count < 2 %} hidden{% endif %}>

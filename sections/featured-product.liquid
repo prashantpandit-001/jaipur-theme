@@ -52,6 +52,7 @@
           columns: s.stacked_columns,
           thumbnails: show_thumbnails,
           thumbs_visible: thumbs_visible,
+          stack_limit: thumbs_visible,
           ratio: s.media_ratio,
           priority: priority,
           lightbox: false,
@@ -138,7 +139,7 @@
       "label": "t:sections.featured_product.settings.thumbnails_count.label",
       "info": "t:sections.featured_product.settings.thumbnails_count.info",
       "default": 5,
-      "visible_if": "{{ section.settings.gallery_layout == 'rail' and section.settings.show_thumbnails }}"
+      "visible_if": "{{ section.settings.gallery_layout == 'stacked' or section.settings.show_thumbnails }}"
     },
     {
       "type": "select",

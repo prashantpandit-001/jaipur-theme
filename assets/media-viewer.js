@@ -15,6 +15,8 @@
  * - Registers 3D models with Shopify XR for the "View in your space" button
  * - Opens the full-screen viewer (media-lightbox.js, loaded on first use) from an image or the
  *   expand button, at the shown media
+ * - Stacked with a limit (data-stack-limit): the CSS shows the first images on desktop and the
+ *   "Show all" button ([data-gallery-more]) reveals the rest in place
  * - Pauses videos that scroll out of view
  * Video and 3D models are handled by <poster-media>.
  */
@@ -45,6 +47,9 @@ class MediaViewer extends HTMLElement {
       this.step((event.key === 'ArrowRight') !== rtl ? 1 : -1);
     }, { signal });
     this.setupZoom(signal);
+
+    this.more = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-gallery-more]'));
+    this.more?.addEventListener('click', () => this.expand(), { signal });
 
     this.thumbs = /** @type {HTMLElement | null} */ (this.querySelector('[data-thumbs]'));
     if (this.thumbs) {
@@ -109,6 +114,18 @@ class MediaViewer extends HTMLElement {
     this.abort?.abort();
     this.observer?.disconnect();
     this.resizer?.disconnect();
+  }
+
+  /** Shows every stacked image and moves focus to the first one that was hidden, without a scroll. */
+  expand() {
+    if (!this.more) return;
+    const first = this.slides[Number(this.dataset.stackLimit)];
+    this.classList.add('is-expanded');
+    this.more.setAttribute('aria-expanded', 'true');
+    this.more.hidden = true;
+    if (!first) return;
+    first.tabIndex = -1;
+    first.focus({ preventScroll: true });
   }
 
   /** @param {number} delta 1 for next, -1 for previous */
@@ -313,6 +330,12 @@ class MediaViewer extends HTMLElement {
       dot.setAttribute('aria-label', label(i));
     });
     this.querySelectorAll('[data-gallery-total]').forEach((total) => (total.textContent = String(count)));
+    if (this.more) {
+      // The limit counts the filtered images; with no more than that, there is nothing to reveal.
+      this.more.hidden = this.classList.contains('is-expanded') || count <= Number(this.dataset.stackLimit);
+      const text = this.more.querySelector('span');
+      if (text) text.textContent = (this.more.dataset.label || '').replace('[count]', String(count));
+    }
     for (const part of this.querySelectorAll('[data-thumbs], .gallery__dots, .gallery__counter, .gallery__arrows')) {
       /** @type {HTMLElement} */ (part).hidden = count < 2;
     }

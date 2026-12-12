@@ -327,6 +327,28 @@
   .gallery--stacked .gallery__arrows {
     display: none;
   }
+
+  /* Stacked with a limit: the images after the first N shown ones wait for "Show all". Hidden
+     with display: none, so they stay out of the tab order and their lazy images load only then. */
+  .gallery--limit-3:not(.is-expanded) .gallery__slide:nth-child(n + 4 of :not([hidden])),
+  .gallery--limit-4:not(.is-expanded) .gallery__slide:nth-child(n + 5 of :not([hidden])),
+  .gallery--limit-5:not(.is-expanded) .gallery__slide:nth-child(n + 6 of :not([hidden])),
+  .gallery--limit-6:not(.is-expanded) .gallery__slide:nth-child(n + 7 of :not([hidden])),
+  .gallery--limit-7:not(.is-expanded) .gallery__slide:nth-child(n + 8 of :not([hidden])),
+  .gallery--limit-8:not(.is-expanded) .gallery__slide:nth-child(n + 9 of :not([hidden])) {
+    display: none;
+  }
+
+  .gallery__more {
+    margin-block-start: 0.5rem;
+  }
+}
+
+/* The mobile stacked gallery swipes through every image, so it has no "Show all". */
+@media (max-width: 989px) {
+  .gallery__more {
+    display: none;
+  }
 }
 
 /* Swipe (quick view) peeks the next image on small screens. */
