@@ -8,188 +8,138 @@
     assign track_label = 'sections.testimonials.label' | t
   endif
 
-  # Card style and layout: unknown or missing values (sections saved before these settings)
-  # fall back to the classic look and the grid.
-  case s.card_style
-    when 'photo_product'
-      assign card_style = 'photo'
-    when 'review'
-      assign card_style = 'review'
-    else
-      assign card_style = 'classic'
-  endcase
--%}
+  # Card style: an unknown value, such as the removed classic style of older sections, shows
+  # review cards.
+  assign card_style = 'review'
+  if s.card_style == 'photo_product'
+    assign card_style = 'photo'
+  endif
 
-{%- if card_style == 'classic' -%}
-  {%- assign track_id = 'Testimonials-' | append: section.id -%}
-  <script src="{{ 'slider.js' | asset_url }}" type="module"></script>
-  <div
-    class="section testimonials testimonials--{{ s.layout }} color-{{ s.color_scheme }}"
-    style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
-  >
-    <div class="site-width">
-      <div class="testimonials__top">
+  assign carousel = false
+  if s.card_layout == 'carousel' and quotes.size > 1
+    assign carousel = true
+  endif
+  if card_style == 'photo'
+    assign columns = s.photo_columns | default: 2
+  else
+    assign columns = s.review_columns | default: 3
+  endif
+  assign columns = columns | at_least: 1 | at_most: 3
+  assign columns_tablet = columns | at_most: 2
+
+  # The card quote follows the quote size setting in body text sizes.
+  case s.quote_size
+    when 'heading-s'
+      assign text_size = 's'
+    when 'heading-l'
+      assign text_size = 'l'
+    else
+      assign text_size = 'm'
+  endcase
+
+  # Arrows work as in the other card carousels; their look comes from the theme settings.
+  assign show_arrows = false
+  if carousel and s.show_arrows
+    assign show_arrows = true
+  endif
+  assign arrow_position = 'sides'
+  if s.arrow_position == 'top_right'
+    assign arrow_position = 'top_right'
+  endif
+  assign arrow_step = 'card'
+  if s.arrow_scroll == 'page'
+    assign arrow_step = 'page'
+  endif
+
+  # A photo fills half of a wide card and the whole width of a narrow one (stacked).
+  case columns
+    when 1
+      assign photo_desktop = '640px'
+    when 2
+      assign photo_desktop = '25vw'
+    else
+      assign photo_desktop = '33vw'
+  endcase
+  assign photo_sizes = '(min-width: 990px) ' | append: photo_desktop | append: ', (min-width: 750px) 50vw, 100vw'
+
+  assign track_id = 'testimonials-track-' | append: section.id
+  assign layout = 'grid'
+  assign root_tag = 'div'
+  if carousel
+    assign layout = 'carousel'
+    assign root_tag = 'slide-rail'
+  endif
+-%}
+{%- if carousel -%}
+  {% render 'stylesheet', file: 'component-carousel.css', section: section %}
+  {% render 'stylesheet', file: 'component-arrow-button.css', section: section %}
+  <script src="{{ 'carousel.js' | asset_url }}" type="module"></script>
+{%- endif -%}
+
+<{{ root_tag }}
+  class="section testimonials testimonials--{{ card_style }}{% if s.image_position == 'right' %} testimonials--photo-end{% endif %} carousel--desktop-{{ layout }} carousel--mobile-{{ layout }} color-{{ s.color_scheme }}"
+  {% if carousel %}
+    data-desktop="carousel"
+    data-mobile="carousel"
+    data-step="{{ arrow_step }}"
+  {% endif %}
+  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }};"
+>
+  <div class="site-width">
+    {%- capture arrows -%}
+      {%- if show_arrows -%}
+        {% render 'carousel-arrows', track_id: track_id, position: arrow_position %}
+      {%- endif -%}
+    {%- endcapture -%}
+    {%- if show_arrows and arrow_position == 'top_right' -%}
+      <div class="carousel-top">
         {% render 'section-intro', section: section %}
-        {%- if quotes.size > 1 -%}
-          {% render 'slider-controls', track_id: track_id %}
-        {%- endif -%}
+        {{ arrows }}
       </div>
-      <ul id="{{ track_id }}" class="testimonials__track" role="list" tabindex="0" aria-label="{{ track_label | escape }}">
+    {%- else -%}
+      {% render 'section-intro', section: section %}
+    {%- endif -%}
+
+    <div
+      class="carousel-body"
+      {% if carousel %}
+        role="region"
+        aria-roledescription="{{ 'accessibility.carousel' | t }}"
+        aria-label="{{ track_label | escape }}"
+      {% endif %}
+    >
+      <ul
+        id="{{ track_id }}"
+        class="testimonials__grid grid carousel-track"
+        role="list"
+        {% if carousel %}
+          data-carousel-track
+          tabindex="0"
+        {% endif %}
+      >
         {%- for block in quotes -%}
-          <li class="testimonials__slide" {{ block.shopify_attributes }}>
-            <figure class="testimonial">
-              <blockquote class="testimonial__quote {{ s.quote_size }}">
-                {{- block.settings.quote -}}
-              </blockquote>
-              <figcaption class="testimonial__author">
-                {%- if block.settings.image != blank -%}
-                  <span class="testimonial__avatar media">
-                    {% render 'responsive-image', image: block.settings.image, sizes: '3rem', widths: '96, 144', alt: '' %}
-                  </span>
-                {%- endif -%}
-                <span class="testimonial__meta">
-                  {%- if block.settings.author != blank -%}
-                    <span class="testimonial__name">{{ block.settings.author | escape }}</span>
-                  {%- endif -%}
-                  {%- if block.settings.detail != blank -%}
-                    <span class="caption">{{ block.settings.detail | escape }}</span>
-                  {%- endif -%}
-                </span>
-              </figcaption>
-            </figure>
+          <li
+            class="testimonials__item"
+            {% if carousel %}
+              aria-roledescription="{{ 'accessibility.slide' | t }}"
+              aria-label="{{ 'accessibility.slide_position' | t: index: forloop.index, count: forloop.length }}"
+            {% endif %}
+            {{ block.shopify_attributes }}
+          >
+            {% render 'testimonial-card', block: block, style: card_style, text_size: text_size, sizes: photo_sizes %}
           </li>
         {%- endfor -%}
       </ul>
+
+      {%- if arrow_position == 'sides' -%}
+        {{ arrows }}
+      {%- endif -%}
+      {%- if carousel -%}
+        {% render 'carousel-dots', track_id: track_id, count: quotes.size %}
+      {%- endif -%}
     </div>
   </div>
-{%- else -%}
-  {%- liquid
-    assign carousel = false
-    if s.card_layout == 'carousel' and quotes.size > 1
-      assign carousel = true
-    endif
-    if card_style == 'photo'
-      assign columns = s.photo_columns | default: 2
-    else
-      assign columns = s.review_columns | default: 3
-    endif
-    assign columns = columns | at_least: 1 | at_most: 3
-    assign columns_tablet = columns | at_most: 2
-
-    # The card quote follows the quote size setting in body text sizes.
-    case s.quote_size
-      when 'heading-s'
-        assign text_size = 's'
-      when 'heading-l'
-        assign text_size = 'l'
-      else
-        assign text_size = 'm'
-    endcase
-
-    # Arrows work as in the other card carousels; their look comes from the theme settings.
-    assign show_arrows = false
-    if carousel and s.show_arrows
-      assign show_arrows = true
-    endif
-    assign arrow_position = 'sides'
-    if s.arrow_position == 'top_right'
-      assign arrow_position = 'top_right'
-    endif
-    assign arrow_step = 'card'
-    if s.arrow_scroll == 'page'
-      assign arrow_step = 'page'
-    endif
-
-    # A photo fills half of a wide card and the whole width of a narrow one (stacked).
-    case columns
-      when 1
-        assign photo_desktop = '640px'
-      when 2
-        assign photo_desktop = '25vw'
-      else
-        assign photo_desktop = '33vw'
-    endcase
-    assign photo_sizes = '(min-width: 990px) ' | append: photo_desktop | append: ', (min-width: 750px) 50vw, 100vw'
-
-    assign track_id = 'testimonials-track-' | append: section.id
-    assign layout = 'grid'
-    assign root_tag = 'div'
-    if carousel
-      assign layout = 'carousel'
-      assign root_tag = 'slide-rail'
-    endif
-  -%}
-  {%- if carousel -%}
-    {% render 'stylesheet', file: 'component-carousel.css', section: section %}
-    {% render 'stylesheet', file: 'component-arrow-button.css', section: section %}
-    <script src="{{ 'carousel.js' | asset_url }}" type="module"></script>
-  {%- endif -%}
-
-  <{{ root_tag }}
-    class="section testimonials testimonials--cards testimonials--{{ card_style }}{% if s.image_position == 'right' %} testimonials--photo-end{% endif %} carousel--desktop-{{ layout }} carousel--mobile-{{ layout }} color-{{ s.color_scheme }}"
-    {% if carousel %}
-      data-desktop="carousel"
-      data-mobile="carousel"
-      data-step="{{ arrow_step }}"
-    {% endif %}
-    style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }};"
-  >
-    <div class="site-width">
-      {%- capture arrows -%}
-        {%- if show_arrows -%}
-          {% render 'carousel-arrows', track_id: track_id, position: arrow_position %}
-        {%- endif -%}
-      {%- endcapture -%}
-      {%- if show_arrows and arrow_position == 'top_right' -%}
-        <div class="carousel-top">
-          {% render 'section-intro', section: section %}
-          {{ arrows }}
-        </div>
-      {%- else -%}
-        {% render 'section-intro', section: section %}
-      {%- endif -%}
-
-      <div
-        class="carousel-body"
-        {% if carousel %}
-          role="region"
-          aria-roledescription="{{ 'accessibility.carousel' | t }}"
-          aria-label="{{ track_label | escape }}"
-        {% endif %}
-      >
-        <ul
-          id="{{ track_id }}"
-          class="testimonials__grid grid carousel-track"
-          role="list"
-          {% if carousel %}
-            data-carousel-track
-            tabindex="0"
-          {% endif %}
-        >
-          {%- for block in quotes -%}
-            <li
-              class="testimonials__item"
-              {% if carousel %}
-                aria-roledescription="{{ 'accessibility.slide' | t }}"
-                aria-label="{{ 'accessibility.slide_position' | t: index: forloop.index, count: forloop.length }}"
-              {% endif %}
-              {{ block.shopify_attributes }}
-            >
-              {% render 'testimonial-card', block: block, style: card_style, text_size: text_size, sizes: photo_sizes %}
-            </li>
-          {%- endfor -%}
-        </ul>
-
-        {%- if arrow_position == 'sides' -%}
-          {{ arrows }}
-        {%- endif -%}
-        {%- if carousel -%}
-          {% render 'carousel-dots', track_id: track_id, count: quotes.size %}
-        {%- endif -%}
-      </div>
-    </div>
-  </{{ root_tag }}>
-{%- endif -%}
+</{{ root_tag }}>
 
 {% schema %}
 {
@@ -207,36 +157,15 @@
       "label": "t:sections.testimonials.settings.card_style.label",
       "options": [
         {
-          "value": "classic",
+          "value": "review",
           "label": "t:sections.testimonials.settings.card_style.options__1.label"
         },
         {
           "value": "photo_product",
           "label": "t:sections.testimonials.settings.card_style.options__2.label"
-        },
-        {
-          "value": "review",
-          "label": "t:sections.testimonials.settings.card_style.options__3.label"
         }
       ],
-      "default": "classic"
-    },
-    {
-      "type": "select",
-      "id": "layout",
-      "label": "t:labels.layout",
-      "options": [
-        {
-          "value": "single",
-          "label": "t:sections.testimonials.settings.layout.options__1.label"
-        },
-        {
-          "value": "columns",
-          "label": "t:sections.testimonials.settings.layout.options__2.label"
-        }
-      ],
-      "default": "single",
-      "visible_if": "{{ section.settings.card_style != 'photo_product' and section.settings.card_style != 'review' }}"
+      "default": "review"
     },
     {
       "type": "select",
@@ -252,8 +181,7 @@
           "label": "t:options.layout.carousel"
         }
       ],
-      "default": "grid",
-      "visible_if": "{{ section.settings.card_style == 'photo_product' or section.settings.card_style == 'review' }}"
+      "default": "grid"
     },
     {
       "type": "range",
@@ -273,7 +201,7 @@
       "step": 1,
       "label": "t:labels.columns_desktop",
       "default": 3,
-      "visible_if": "{{ section.settings.card_style == 'review' }}"
+      "visible_if": "{{ section.settings.card_style != 'photo_product' }}"
     },
     {
       "type": "select",
@@ -299,7 +227,7 @@
       "label": "t:labels.show_arrows",
       "info": "t:labels.show_arrows_info",
       "default": true,
-      "visible_if": "{{ section.settings.card_layout == 'carousel' and section.settings.card_style != 'classic' }}"
+      "visible_if": "{{ section.settings.card_layout == 'carousel' }}"
     },
     {
       "type": "select",
@@ -316,7 +244,7 @@
         }
       ],
       "default": "card",
-      "visible_if": "{{ section.settings.card_layout == 'carousel' and section.settings.card_style != 'classic' and section.settings.show_arrows }}"
+      "visible_if": "{{ section.settings.card_layout == 'carousel' and section.settings.show_arrows }}"
     },
     {
       "type": "select",
@@ -334,12 +262,12 @@
         }
       ],
       "default": "sides",
-      "visible_if": "{{ section.settings.card_layout == 'carousel' and section.settings.card_style != 'classic' and section.settings.show_arrows }}"
+      "visible_if": "{{ section.settings.card_layout == 'carousel' and section.settings.show_arrows }}"
     },
     {
       "type": "paragraph",
       "content": "t:labels.arrow_look_info",
-      "visible_if": "{{ section.settings.card_layout == 'carousel' and section.settings.card_style != 'classic' and section.settings.show_arrows }}"
+      "visible_if": "{{ section.settings.card_layout == 'carousel' and section.settings.show_arrows }}"
     },
     {
       "type": "select",
@@ -582,6 +510,9 @@
     {
       "name": "t:sections.testimonials.presets.name",
       "blocks": [
+        {
+          "type": "testimonial"
+        },
         {
           "type": "testimonial"
         },

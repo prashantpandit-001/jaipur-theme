@@ -1139,27 +1139,16 @@
         "paragraph": {
           "content": "Only share real quotes from customers who gave permission."
         },
-        "layout": {
-          "options__1": {
-            "label": "One at a time"
-          },
-          "options__2": {
-            "label": "Columns"
-          }
-        },
         "quote_size": {
           "label": "Quote size"
         },
         "card_style": {
           "label": "Card style",
           "options__1": {
-            "label": "Classic"
+            "label": "Review card"
           },
           "options__2": {
             "label": "Photo and product"
-          },
-          "options__3": {
-            "label": "Review card"
           }
         },
         "image_position": {
