@@ -177,9 +177,13 @@
       assign sizes = '(min-width: 990px) ' | append: desktop_vw | append: 'vw, 100vw'
   endcase
 -%}
+{%- capture gallery_style -%}
+  {%- if show_thumbs and thumbs_visible > 0 %} --thumbs-visible: {{ thumbs_visible }};{% if ratio == 'square' %} --thumb-ratio: 1;{% endif %}{% endif -%}
+  {%- if show_arrows %}{% render 'arrow-button-style', settings: settings %}{% endif -%}
+{%- endcapture -%}
 <media-viewer
   class="gallery gallery--{{ layout }}{% if show_thumbs %} gallery--thumbs-{{ thumb_position }}{% endif %}{% if column_count == 2 %} gallery--columns-2{% endif %}{% if dots and product.media.size > 1 %} gallery--dots{% unless show_thumbs or layout != 'rail' %} gallery--dots-always{% endunless %}{% endif %}{% if show_arrows and settings.arrows_on_hover %} gallery--arrows-hover{% endif %}{% if stack_limit > 0 %} gallery--limit-{{ stack_limit }}{% endif %}"
-  {% if show_thumbs and thumbs_visible > 0 %}style="--thumbs-visible: {{ thumbs_visible }};{% if ratio == 'square' %} --thumb-ratio: 1;{% endif %}"{% endif %}
+  {% if gallery_style != blank %}style="{{ gallery_style | strip }}"{% endif %}
   {% if zoom > 1 %}data-zoom-level="{{ zoom }}"{% endif %}
   {% if loop %}data-loop{% endif %}
   {% if color_index >= 0 %}

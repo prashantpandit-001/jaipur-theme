@@ -56,7 +56,7 @@
 
 <div
   class="section main-product main-product--{{ gallery_layout }}{% if ss.gallery_position == 'right' %} main-product--media-end{% endif %} color-{{ ss.color_scheme }}"
-  style="--space-top: {{ ss.spacing_top }}; --space-bottom: {{ ss.spacing_bottom }}; --gallery-width: {{ media_width }}%; --gallery-gap: {{ gallery_gap }}; --gallery-gap-mobile: {{ gallery_gap_mobile }};{% if ss.show_arrows %}{% render 'arrow-button-style', settings: ss %}{% endif %}"
+  style="--space-top: {{ ss.spacing_top }}; --space-bottom: {{ ss.spacing_bottom }}; --gallery-width: {{ media_width }}%; --gallery-gap: {{ gallery_gap }}; --gallery-gap-mobile: {{ gallery_gap_mobile }};"
   data-product-root
   data-viewed-url="{{ product.url }}"
 >
