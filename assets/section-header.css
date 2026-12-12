@@ -516,7 +516,10 @@ body:has(.header--transparent) #main-content > .shopify-section:first-child .her
    The section keeps the resting height reserved (header.js sets --header-rest-height and stops
    updating --header-height while the island floats). */
 .header--island {
-  --island-side: var(--header-island-space, 12px);
+  /* The floating bar's space from the screen sides: fluid, and never less than the island offset
+     setting, so it never touches the edges. The bar is centered with margin-inline: auto, so the
+     space is the same on both sides in either direction. */
+  --island-side: max(var(--header-island-space, 12px), clamp(0.75rem, 2vw, 1.5rem));
   --island-duration: 350ms;
   isolation: isolate;
   width: 100%;
@@ -572,7 +575,7 @@ body:has(.header--transparent) #main-content > .shopify-section:first-child .her
 
 @media (max-width: 989px) {
   .header--island {
-    --island-side: var(--island-side-mobile);
+    --island-side: max(var(--island-side-mobile, 8px), clamp(0.75rem, 2vw, 1.5rem));
   }
 }
 

@@ -23,6 +23,9 @@ class HeaderBar extends HTMLElement {
 
     // Side columns (logo, menu button, actions) share one width so the middle column sits at the true center.
     this.sides = [...this.querySelectorAll('[data-header-side]')];
+    // The logo when it is the middle column (a middle menu wraps instead, so it always fits).
+    this.middle = this.querySelector('.header__logo:not([data-header-side])');
+    this.inner = this.querySelector('.header__inner');
     this.navItems = [...this.querySelectorAll('.header__nav-list > li')];
     this.observer = new ResizeObserver(() => {
       this.setSideWidth();
@@ -72,6 +75,16 @@ class HeaderBar extends HTMLElement {
 
   setSideWidth() {
     const width = Math.ceil(Math.max(0, ...this.sides.map((side) => side.offsetWidth)));
+    // When two sides that wide and the logo do not fit (a narrow island with many actions), each
+    // side keeps its own width instead: the logo moves a little off center rather than the
+    // actions spilling out of the bar.
+    if (this.middle && this.inner) {
+      const gap = parseFloat(getComputedStyle(this.inner).columnGap) || 0;
+      if (width * 2 + this.middle.offsetWidth + gap * 2 > this.inner.clientWidth) {
+        this.style.removeProperty('--header-side');
+        return;
+      }
+    }
     const value = `${width}px`;
     if (this.style.getPropertyValue('--header-side') !== value) this.style.setProperty('--header-side', value);
   }

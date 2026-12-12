@@ -783,11 +783,11 @@
         },
         "island_offset": {
           "label": "Island top offset",
-          "info": "Space between the island and the top of the screen. On desktop it is also the space at the sides."
+          "info": "Space between the island and the top of the screen. On desktop it is also the least space at the sides."
         },
         "island_offset_mobile": {
           "label": "Island side offset on mobile",
-          "info": "Space at the sides on screens below 990px. 0 makes the island full width."
+          "info": "Least space at the sides on screens below 990px. The island always keeps at least 12px, so it never touches the screen edges."
         },
         "show_search": {
           "label": "Show search"
