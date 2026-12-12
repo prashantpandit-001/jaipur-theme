@@ -138,13 +138,38 @@
   padding-block-start: 0.4rem;
 }
 
-.cart-line .stepper__input,
-.cart-line .stepper__button {
-  min-height: calc(2.75rem - 2px);
+/* A compact stepper (28px box): the number sits between hairlines that follow the scheme's text
+   color. The buttons look 28px but keep a 44px tall hit area through a transparent layer that
+   grows outward only (up, down and away from the number), so the number stays easy to tap. */
+.cart-line .stepper__input {
+  width: 1.75rem;
+  min-height: calc(1.75rem - 2px);
+  padding-block: 0;
+  border-inline: 1px solid color-mix(in srgb, currentColor 17%, transparent);
+  line-height: var(--line-height-tight);
 }
 
-.cart-line .stepper__input {
-  width: 2.75rem;
+.cart-line .stepper__button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.75rem;
+  min-height: calc(1.75rem - 2px);
+}
+
+.cart-line .stepper__button::after {
+  content: '';
+  position: absolute;
+  inset-block: calc((2.75rem - 100%) / -2);
+  inset-inline: 0;
+}
+
+.cart-line .stepper__button[data-step='-1']::after {
+  inset-inline-start: -1rem;
+}
+
+.cart-line .stepper__button[data-step='1']::after {
+  inset-inline-end: -1rem;
 }
 
 .cart-line__remove {
