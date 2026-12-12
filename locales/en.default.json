@@ -4,6 +4,7 @@
     "title": "Cart",
     "update": "Update",
     "remove": "Remove",
+    "remove_label": "Remove {{ title }}",
     "items_label": "Items in your cart",
     "summary_label": "Order summary",
     "empty": "Your cart is empty",

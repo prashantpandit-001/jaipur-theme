@@ -77,7 +77,7 @@
 
 .cart-line {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr);
+  grid-template-columns: 6.5rem minmax(0, 1fr);
   gap: 1rem;
   padding-block: 1.25rem;
   border-block-end: 1px solid var(--color-border);
@@ -92,10 +92,11 @@
   transition: opacity var(--hover-duration) var(--motion-ease);
 }
 
+/* The right column runs as tall as the image at least, so the quantity row sits at its foot. */
 .cart-line__details {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   gap: 0.4rem;
-  align-content: start;
   min-width: 0;
 }
 
@@ -126,24 +127,39 @@
   list-style: none;
 }
 
+/* One row at the foot of the column: the stepper (44px tall with its border) and Remove at the end. */
 .cart-line__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 0.5rem 1rem;
-  margin-block-start: 0.4rem;
+  margin-block-start: auto;
+  padding-block-start: 0.4rem;
 }
 
-.stepper--small .stepper__input {
+.cart-line .stepper__input,
+.cart-line .stepper__button {
+  min-height: calc(2.75rem - 2px);
+}
+
+.cart-line .stepper__input {
   width: 2.75rem;
 }
 
 .cart-line__remove {
-  color: var(--color-muted);
-  text-decoration: none;
-  min-height: 2.75rem;
   display: inline-flex;
   align-items: center;
+  min-height: 2.75rem;
+  color: var(--color-muted);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: color var(--hover-duration) var(--motion-ease);
+}
+
+.cart-line__remove:hover {
+  color: var(--color-foreground);
 }
 
 .cart-empty {
@@ -239,10 +255,6 @@
   gap: clamp(2rem, 5vw, 4rem);
 }
 
-.main-cart .cart-line {
-  grid-template-columns: 7rem minmax(0, 1fr);
-}
-
 @media (min-width: 990px) {
   .main-cart__grid:not(.main-cart__grid--empty) {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -259,9 +271,5 @@
     position: sticky;
     top: calc(var(--header-height, 0px) + 2rem);
     padding-block-start: 1.25rem;
-  }
-
-  .main-cart .cart-line {
-    grid-template-columns: 8rem minmax(0, 1fr);
   }
 }

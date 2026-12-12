@@ -1,6 +1,9 @@
 {%- doc -%}
   Cart line items, shared by the cart drawer and the cart page. Lives inside the cart form,
   so quantities still update without JavaScript. cart.js updates lines through the Ajax Cart API.
+  Each line: a 4:5 image, then the title, options, plan, properties and price (with the compare-at
+  or pre-discount price struck through and any line discounts), and at the bottom one row with the
+  quantity stepper and a Remove link.
 
   @param {string} context - drawer or page, used for unique ids
 {%- enddoc -%}
@@ -12,11 +15,22 @@
           assign line = forloop.index
           assign item_id = 'cart-line-' | append: context | append: '-' | append: line
           assign rule = item.variant.quantity_rule
+
+          # The struck-through price: the compare-at price (of the plan, if any) when it is higher,
+          # otherwise the price before line discounts.
+          assign unit_compare = item.variant.compare_at_price
+          if item.selling_plan_allocation.compare_at_price
+            assign unit_compare = item.selling_plan_allocation.compare_at_price
+          endif
+          assign compare_line = item.original_line_price
+          if unit_compare > item.original_price
+            assign compare_line = unit_compare | times: item.quantity
+          endif
         -%}
         <li class="cart-line" id="{{ item_id }}" data-line="{{ line }}">
           <a href="{{ item.url }}" class="cart-line__media media ratio-portrait" tabindex="-1" aria-hidden="true">
             {%- if item.image -%}
-              {{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 180, 240', sizes: '6rem', alt: '' }}
+              {{ item.image | image_url: width: 240 | image_tag: loading: 'lazy', widths: '120, 180, 240', sizes: '6.5rem', alt: '' }}
             {%- endif -%}
           </a>
 
@@ -63,12 +77,12 @@
             {%- endif -%}
 
             <div class="cart-line__price price">
-              {%- if item.original_line_price != item.final_line_price -%}
+              {%- if compare_line > item.final_line_price -%}
                 <span class="visually-hidden">{{ 'products.price.sale_price' | t }}</span>
                 <span class="price__current">{{ item.final_line_price | money }}</span>
                 <s class="price__compare">
                   <span class="visually-hidden">{{ 'products.price.regular_price' | t }}</span>
-                  {{- item.original_line_price | money -}}
+                  {{- compare_line | money -}}
                 </s>
               {%- else -%}
                 <span class="price__current">{{ item.final_line_price | money }}</span>
@@ -93,7 +107,10 @@
             {%- endif -%}
 
             <div class="cart-line__actions">
-              <quantity-stepper class="stepper stepper--small">
+              <label class="visually-hidden" for="{{ item_id }}-quantity">
+                {{- 'cart.quantity_label' | t: title: item.product.title | escape -}}
+              </label>
+              <quantity-stepper class="stepper">
                 <button type="button" class="icon-button stepper__button" data-step="-1">
                   {% render 'icon', icon: 'minus' %}
                   <span class="visually-hidden">{{ 'products.product.quantity.decrease' | t: title: item.product.title | escape }}</span>
@@ -108,7 +125,6 @@
                   {% if rule.max %}max="{{ rule.max }}"{% endif %}
                   step="{{ rule.increment }}"
                   inputmode="numeric"
-                  aria-label="{{ 'cart.quantity_label' | t: title: item.product.title | escape }}"
                   data-line="{{ line }}"
                 >
                 <button type="button" class="icon-button stepper__button" data-step="1">
@@ -118,12 +134,12 @@
               </quantity-stepper>
               <a
                 href="{{ item.url_to_remove }}"
-                class="cart-line__remove underline-grow caption"
+                class="cart-line__remove caption"
                 id="{{ item_id }}-remove"
+                aria-label="{{ 'cart.remove_label' | t: title: item.product.title | escape }}"
                 data-cart-remove="{{ line }}"
               >
                 {{- 'cart.remove' | t -}}
-                <span class="visually-hidden">: {{ item.product.title | escape }}</span>
               </a>
             </div>
             <p class="cart-line__error form-message form-message--error" role="alert" data-line-error="{{ line }}" hidden></p>

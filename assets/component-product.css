@@ -273,38 +273,7 @@
   transition: opacity var(--hover-duration) var(--motion-ease);
 }
 
-/* Quantity */
-.stepper {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  border: 1px solid var(--color-input-border);
-  border-radius: var(--radius-input);
-}
-
-.stepper__input {
-  width: 3.5rem;
-  min-height: 2.75rem;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font-size: max(16px, var(--text-s));
-  text-align: center;
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.stepper__input::-webkit-outer-spin-button,
-.stepper__input::-webkit-inner-spin-button {
-  margin: 0;
-  -webkit-appearance: none;
-}
-
-.stepper__button .icon {
-  width: 1rem;
-  height: 1rem;
-}
-
+/* Quantity: the stepper itself is in base.css (also used by the cart). */
 .stepper__rules {
   margin-block-start: 0.5rem;
 }

@@ -714,6 +714,39 @@ a {
   accent-color: var(--color-button);
 }
 
+/* ---------- Quantity stepper (snippets/quantity-field.liquid, snippets/cart-items.liquid) ----------
+   Minus, number and plus in one bordered box. */
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  border: 1px solid var(--color-input-border);
+  border-radius: var(--radius-input);
+}
+
+.stepper__input {
+  width: 3.5rem;
+  min-height: 2.75rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: max(16px, var(--text-s));
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.stepper__input::-webkit-outer-spin-button,
+.stepper__input::-webkit-inner-spin-button {
+  margin: 0;
+  -webkit-appearance: none;
+}
+
+.stepper__button .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
 /* ---------- Media ---------- */
 .media {
   position: relative;
