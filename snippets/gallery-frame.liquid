@@ -3,7 +3,8 @@
   - rail: the main image with thumbnails on its left, right or below (desktop); below on mobile
   - stacked: every image in one or two columns on desktop, a swipe gallery on mobile
   - swipe: compact swipe gallery (quick view)
-  On mobile, dots can replace the thumbnails (rail) or the counter (stacked).
+  On mobile, dots can replace the thumbnails (rail) or the counter (stacked). A rail without
+  thumbnails shows dots on every screen size, so every image stays reachable.
 
   Color filter: with color_names set, each slide is tagged with the colors it belongs to
   (data-colors="|red|navy|"): the colors of the variants that use it as their image, and the
@@ -23,6 +24,8 @@
   @param {string} [thumb_position] - Rail layout: left, right or below. Default left.
   @param {string} [columns] - Stacked layout: '1' or '2' columns on desktop. Default 1.
   @param {boolean} [mobile_dots] - Dots in place of the thumbnails or counter on mobile
+  @param {boolean} [thumbnails] - Rail layout: render the thumbnails. Default true.
+  @param {number} [thumbs_visible] - Rail layout: how many thumbnails the rail shows at once (3 to 8); the rest scroll inside it. Empty: as many as fit.
   @param {number} [width] - Share of the page the gallery takes on desktop, in percent. Default 60.
   @param {number} [zoom] - Hover zoom level (1.5 to 3) for mouse users; 0 or empty for none
   @param {boolean} [arrows] - Previous and next arrows on the main image (rail layout, and the mobile swipe gallery)
@@ -44,6 +47,19 @@
     assign column_count = 2
   endif
   assign width = width | default: 60
+  assign show_thumbs = true
+  if thumbnails == false or layout != 'rail' or product.media.size < 2
+    assign show_thumbs = false
+  endif
+  assign thumbs_visible = thumbs_visible | default: 0 | at_least: 0 | at_most: 8
+  if thumbs_visible < 3
+    assign thumbs_visible = 0
+  endif
+  # Dots when asked for on mobile, and on every screen for a rail without thumbnails.
+  assign dots = false
+  if mobile_dots or layout == 'rail' and show_thumbs == false
+    assign dots = true
+  endif
   if lightbox == false
     assign use_lightbox = false
   else
@@ -155,7 +171,8 @@
   endcase
 -%}
 <media-viewer
-  class="gallery gallery--{{ layout }}{% if layout == 'rail' %} gallery--thumbs-{{ thumb_position }}{% endif %}{% if column_count == 2 %} gallery--columns-2{% endif %}{% if mobile_dots and product.media.size > 1 %} gallery--dots{% endif %}{% if show_arrows and settings.arrows_on_hover %} gallery--arrows-hover{% endif %}"
+  class="gallery gallery--{{ layout }}{% if show_thumbs %} gallery--thumbs-{{ thumb_position }}{% endif %}{% if column_count == 2 %} gallery--columns-2{% endif %}{% if dots and product.media.size > 1 %} gallery--dots{% unless show_thumbs or layout != 'rail' %} gallery--dots-always{% endunless %}{% endif %}{% if show_arrows and settings.arrows_on_hover %} gallery--arrows-hover{% endif %}"
+  {% if show_thumbs and thumbs_visible > 0 %}style="--thumbs-visible: {{ thumbs_visible }};{% if ratio == 'square' %} --thumb-ratio: 1;{% endif %}"{% endif %}
   {% if zoom > 1 %}data-zoom-level="{{ zoom }}"{% endif %}
   {% if loop %}data-loop{% endif %}
   {% if color_index >= 0 %}
@@ -286,8 +303,8 @@
       {%- endfor -%}
     {%- endfor -%}
 
-    {%- if layout == 'rail' and product.media.size > 1 -%}
-      <ul class="gallery__thumbs" role="list" data-thumbs aria-label="{{ 'products.product.media.thumbnails' | t }}"{% if visible_count < 2 %} hidden{% endif %}>
+    {%- if show_thumbs and product.media.size > 1 -%}
+      <ul class="gallery__thumbs{% if thumbs_visible > 0 %} gallery__thumbs--count{% endif %}" role="list" data-thumbs aria-label="{{ 'products.product.media.thumbnails' | t }}"{% if visible_count < 2 %} hidden{% endif %}>
         {{- thumbs_html -}}
       </ul>
     {%- endif -%}
@@ -331,7 +348,7 @@
       {%- endif -%}
     </div>
 
-    {%- if mobile_dots and product.media.size > 1 -%}
+    {%- if dots and product.media.size > 1 -%}
       <div class="gallery__dots"{% if visible_count < 2 %} hidden{% endif %}>
         {%- for media in product.media -%}
           <button

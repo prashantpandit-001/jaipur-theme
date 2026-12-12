@@ -173,6 +173,13 @@
   scroll-snap-align: start;
 }
 
+/* A set number of thumbnails (--thumbs-visible): the rail is as long as that many, and the rest
+   scroll inside it. Content box, so the side padding on small screens adds to that length. */
+.gallery__thumbs--count {
+  box-sizing: content-box;
+  max-inline-size: calc(var(--thumbs-visible) * var(--thumb-size) + (var(--thumbs-visible) - 1) * 0.75rem);
+}
+
 .gallery__thumb {
   display: block;
   width: 100%;
@@ -261,13 +268,20 @@
     display: none;
   }
 
-  .gallery--thumbs-left,
-  .gallery--thumbs-right {
+  /* A rail without thumbnails keeps its dots on desktop too. */
+  .gallery--dots-always .gallery__dots {
+    display: flex;
+  }
+
+  /* The thumbnail column exists only while thumbnails show: with one image, or one left by the
+     color filter, the image takes the full width. */
+  .gallery--thumbs-left:has(> .gallery__thumbs:not([hidden])),
+  .gallery--thumbs-right:has(> .gallery__thumbs:not([hidden])) {
     grid-template-columns: var(--thumb-size) minmax(0, 1fr);
     gap: 1.25rem;
   }
 
-  .gallery--thumbs-right {
+  .gallery--thumbs-right:has(> .gallery__thumbs:not([hidden])) {
     grid-template-columns: minmax(0, 1fr) var(--thumb-size);
   }
 
@@ -286,6 +300,14 @@
     min-height: 100%;
     overflow: hidden auto;
     scroll-snap-type: y proximity;
+  }
+
+  /* Beside the image the count sets the column's height (never more than the image's); a
+     thumbnail is as tall as its width times the ratio's height (4:5 unless square). */
+  .gallery--thumbs-left .gallery__thumbs--count,
+  .gallery--thumbs-right .gallery__thumbs--count {
+    max-inline-size: none;
+    min-height: min(100%, calc(var(--thumbs-visible) * var(--thumb-size) * var(--thumb-ratio, 1.25) + (var(--thumbs-visible) - 1) * 0.75rem));
   }
 
   /* Stacked: every image in one or two columns, one under the other. */

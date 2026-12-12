@@ -1852,11 +1852,16 @@
         "product": {
           "label": "Product"
         },
-        "media_position": {
-          "label": "Media position on desktop"
-        },
         "show_details_link": {
           "label": "Show link to the product page"
+        },
+        "show_thumbnails": {
+          "label": "Show thumbnails",
+          "info": "Off: only the main image shows, with dots to move between images."
+        },
+        "thumbnails_count": {
+          "label": "Thumbnails to show",
+          "info": "Extra thumbnails scroll inside the rail."
         }
       }
     },
