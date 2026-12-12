@@ -358,8 +358,9 @@ details[open] > .header__nav-link .icon {
 
 /* Desktop: four layouts. Mobile always uses the menu drawer (rules above). */
 @media (min-width: 990px) {
+  /* Sticky offsets, scroll margins and panel positions follow the measured --header-height (header.js). */
   .header__inner {
-    min-height: 5.5rem;
+    min-height: 4rem;
   }
 
   .header__logo-image {
