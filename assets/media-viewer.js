@@ -297,7 +297,12 @@ class MediaViewer extends HTMLElement {
     let thumbIndex = 0;
     this.thumbs?.querySelectorAll('li').forEach((item) => {
       const button = item.querySelector('[data-thumb]');
-      if (!button || item.hidden) return;
+      if (!button) return;
+      // A hidden thumbnail gets -1, like its slide, so it never matches the shown index.
+      if (item.hidden) {
+        button.setAttribute('data-thumb', '-1');
+        return;
+      }
       button.setAttribute('data-thumb', String(thumbIndex));
       button.setAttribute('aria-label', label(thumbIndex++));
     });
