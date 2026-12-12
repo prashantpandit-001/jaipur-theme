@@ -1,0 +1,39 @@
+{%- doc -%}
+  The Shopify-hosted video of a <collection-video> media box (assets/collection-list.js): it waits in a
+  <template> and is added only near the viewport, over the poster image the caller renders first.
+  Muted, inline and preload="none"; under reduced motion or data saver the poster stays.
+  Used by the multicolumn, collection list, image with text sections and the editorial tile.
+
+  @param {video} video - The Shopify-hosted video
+  @param {boolean} [loop] - Play on a loop, default true
+  @param {boolean} [toggle] - Render a pause/play button (hidden until the video can play)
+{%- enddoc -%}
+{%- liquid
+  assign loop = loop | default: true, allow_false: true
+-%}
+<template data-video>
+  {{-
+    video
+    | video_tag:
+      autoplay: true,
+      muted: true,
+      loop: loop,
+      playsinline: true,
+      preload: 'none',
+      class: 'card-video'
+  -}}
+</template>
+{%- if toggle -%}
+  <button
+    type="button"
+    class="card-video__toggle"
+    aria-label="{{ 'accessibility.pause_video' | t }}"
+    data-label-pause="{{ 'accessibility.pause_video' | t }}"
+    data-label-play="{{ 'accessibility.play_video' | t }}"
+    data-video-toggle
+    hidden
+  >
+    <span class="card-video__icon-pause">{% render 'icon', icon: 'pause' %}</span>
+    <span class="card-video__icon-play">{% render 'icon', icon: 'play' %}</span>
+  </button>
+{%- endif -%}

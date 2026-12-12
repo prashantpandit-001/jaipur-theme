@@ -199,6 +199,8 @@
     "variant_updated": "Product details updated",
     "pause": "Pause",
     "play": "Play",
+    "pause_video": "Pause video",
+    "play_video": "Play video",
     "new_window": "(opens in a new window)",
     "unit_price_separator": "per",
     "quick_view": "Quick view",

@@ -63,9 +63,7 @@
         {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
       {%- endif -%}
       {%- if b.video != blank -%}
-        <template data-video>
-          {{- b.video | video_tag: autoplay: true, muted: true, loop: true, playsinline: true, preload: 'metadata', class: 'editorial-tile__video' -}}
-        </template>
+        {% render 'card-video', video: b.video %}
       {%- endif -%}
     </{{ media_tag }}>
     {%- if has_text -%}

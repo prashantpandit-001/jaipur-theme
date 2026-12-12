@@ -182,18 +182,7 @@
                   {{ 'collection-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
                 {%- endif -%}
                 {%- if video != blank -%}
-                  <template data-video>
-                    {{-
-                      video
-                      | video_tag:
-                        autoplay: true,
-                        muted: true,
-                        loop: true,
-                        playsinline: true,
-                        preload: 'metadata',
-                        class: 'collection-tile__video'
-                    -}}
-                  </template>
+                  {% render 'card-video', video: video %}
                 {%- endif -%}
               </{{ media_tag }}>
               {%- if has_info -%}

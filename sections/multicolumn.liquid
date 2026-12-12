@@ -195,18 +195,7 @@
                   {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
                 {%- endif -%}
                 {%- if video != blank -%}
-                  <template data-video>
-                    {{-
-                      video
-                      | video_tag:
-                        autoplay: true,
-                        muted: true,
-                        loop: true,
-                        playsinline: true,
-                        preload: 'metadata',
-                        class: 'multicolumn__video'
-                    -}}
-                  </template>
+                  {% render 'card-video', video: video %}
                 {%- endif -%}
                 {%- if item_on_image and overlay > 0 -%}
                   <span class="multicolumn__overlay" style="--overlay: {{ overlay | divided_by: 100.0 }};" aria-hidden="true"></span>

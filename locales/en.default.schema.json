@@ -1192,6 +1192,22 @@
         "text_padding": {
           "label": "Text block padding",
           "info": "Space between the text and the screen edge. Follows the page margin from theme settings."
+        },
+        "media_type": {
+          "label": "Media type",
+          "options__1": {
+            "label": "Image"
+          },
+          "options__2": {
+            "label": "Video"
+          }
+        },
+        "video": {
+          "label": "Video",
+          "info": "Shopify-hosted video. Plays muted in place of the image, with a pause button. The image becomes its poster and shows when motion is reduced."
+        },
+        "video_loop": {
+          "label": "Loop video"
         }
       },
       "presets": {

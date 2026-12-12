@@ -1,16 +1,19 @@
 /**
- * <collection-video>: a card's Shopify-hosted video over its poster image, used by the
- * collection list, multicolumn columns and editorial tiles. Always a muted ambient loop with no
- * controls.
+ * <collection-video>: a Shopify-hosted video over its poster image, used by the collection list,
+ * multicolumn columns, editorial tiles and image with text. A muted ambient video.
  *
- * Markup: the poster (image or placeholder) and a <template data-video> holding the video
- * (video_tag: autoplay, muted, loop, playsinline, preload="metadata").
+ * Markup (snippets/card-video.liquid): the poster (image or placeholder), a <template data-video>
+ * holding the video (autoplay, muted, playsinline, preload="none", loop unless turned off) and an
+ * optional pause/play button [data-video-toggle], rendered hidden.
  *
+ * - With the button: it shows once the script runs and pauses or plays at the visitor's request;
+ *   a video that does not loop shows Play when it ends.
+ * - Reduced motion, data saver or a slow connection: the poster only; with the button, the video
+ *   plays on request.
  * - The video is added only when the card comes near the viewport, plays while at least half of
  *   it is visible (a carousel's overflow clips that, so only visible cards play) and pauses when
  *   it leaves, when the tab is hidden, or while a surrounding marquee is paused.
  * - At most MAX_PLAYING videos play at once; the others keep their poster until a slot frees.
- * - Reduced motion, data saver, a 2G connection or no connection: the poster only.
  * - A video that fails to load is removed, so the poster stays.
  * - Copies made by the marquee ([data-marquee-copy]) keep the poster and never load the video.
  */
@@ -43,12 +46,25 @@ class CollectionVideo extends HTMLElement {
       return;
     }
     this.template = /** @type {HTMLTemplateElement | null} */ (this.querySelector('template[data-video]'));
-    if (!this.template || prefersReducedMotion() || prefersReducedData()) return;
+    this.toggle = /** @type {HTMLButtonElement | null} */ (this.querySelector(':scope > [data-video-toggle]'));
+    // Paused at the visitor's request: from the start when they prefer less motion or data.
+    this.userPaused = prefersReducedMotion() || prefersReducedData();
+    if (!this.template || (this.userPaused && !this.toggle)) return;
 
     this.near = false;
     this.visible = false;
     this.abort = new AbortController();
-    document.addEventListener('visibilitychange', () => this.sync(), { signal: this.abort.signal });
+    const { signal } = this.abort;
+    document.addEventListener('visibilitychange', () => this.sync(), { signal });
+
+    if (this.toggle) {
+      this.toggle.addEventListener('click', () => {
+        this.userPaused = !this.userPaused;
+        this.sync();
+      }, { signal });
+      this.toggle.hidden = false;
+      this.updateToggle();
+    }
 
     // A marquee pauses through its data-paused attribute (its button, out of view, the editor).
     const marquee = this.closest('column-marquee');
@@ -57,10 +73,9 @@ class CollectionVideo extends HTMLElement {
       this.marqueeWatch.observe(marquee, { attributes: true, attributeFilter: ['data-paused'] });
     }
 
-    // Near the viewport: add the video so its metadata and first frame are ready.
+    // Near the viewport: from now on the video may load (it is added on its first play).
     whenVisible(this, () => {
       this.near = true;
-      this.ensureVideo();
       this.sync();
     });
 
@@ -94,6 +109,11 @@ class CollectionVideo extends HTMLElement {
     video.tabIndex = -1;
     const { signal } = this.abort;
     video.addEventListener('playing', () => this.classList.add('is-playing'), { signal });
+    // A video that does not loop: at its end the button offers to play it again.
+    video.addEventListener('ended', () => {
+      this.userPaused = true;
+      this.sync();
+    }, { signal });
     // A <source> error does not bubble, so listen in the capture phase.
     video.addEventListener('error', () => this.fail(), { capture: true, signal });
     // In the template's place, so an overlay after it stays on top.
@@ -102,12 +122,20 @@ class CollectionVideo extends HTMLElement {
     return video;
   }
 
-  /** Plays or pauses to match the state: near, visible, tab shown and marquee running. */
+  /** Plays or pauses to match the state: near, visible, tab shown, marquee running, not paused by the visitor. */
   sync() {
     if (!this.abort || this.failed) return;
     const marqueePaused = this.closest('column-marquee')?.hasAttribute('data-paused');
-    if (this.near && this.visible && !document.hidden && !marqueePaused) this.requestPlay();
+    if (this.near && this.visible && !document.hidden && !marqueePaused && !this.userPaused) this.requestPlay();
     else this.stop();
+    this.updateToggle();
+  }
+
+  /** The button shows the action it will take: Pause while the video should play, Play otherwise. */
+  updateToggle() {
+    if (!this.toggle) return;
+    this.toggle.classList.toggle('is-paused', this.userPaused);
+    this.toggle.setAttribute('aria-label', this.toggle.dataset[this.userPaused ? 'labelPlay' : 'labelPause'] || '');
   }
 
   requestPlay() {
@@ -124,7 +152,11 @@ class CollectionVideo extends HTMLElement {
     video.play().catch((error) => {
       // Blocked by the browser (such as low power mode): the poster stays. A pause that
       // interrupts the start rejects too, with an AbortError; the state is already right.
-      if (error?.name === 'NotAllowedError') this.stop();
+      if (error?.name === 'NotAllowedError') {
+        this.userPaused = true;
+        this.stop();
+        this.updateToggle();
+      }
     });
   }
 
@@ -140,6 +172,7 @@ class CollectionVideo extends HTMLElement {
     this.video?.remove();
     this.video = undefined;
     this.classList.remove('is-playing');
+    if (this.toggle) this.toggle.hidden = true;
   }
 }
 

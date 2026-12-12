@@ -66,4 +66,9 @@
   .image-with-text--layered.image-with-text--image_end .image-with-text__media { grid-column: 7 / span 6; }
   .image-with-text--layered.image-with-text--image_end .image-with-text__inset { grid-column: 6 / span 2; }
   .image-with-text--layered.image-with-text--image_end .image-with-text__content { grid-column: 1 / span 4; }
+
+  /* The inset covers the bottom end corner of a start-side video: its pause button moves to the start corner. */
+  .image-with-text--layered.image-with-text--image_start .card-video__toggle {
+    inset-inline: 0.75rem auto;
+  }
 }

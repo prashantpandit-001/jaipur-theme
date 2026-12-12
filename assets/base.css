@@ -738,6 +738,55 @@ a {
   opacity: 0.18;
 }
 
+/* A <collection-video> media box (snippets/card-video.liquid): the video lies over its poster,
+   under any overlay that follows it, and shows once it plays. */
+.card-video {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity var(--hover-duration) var(--motion-ease);
+}
+
+collection-video.is-playing > .card-video {
+  opacity: 1;
+}
+
+.card-video__toggle {
+  position: absolute;
+  inset-block-end: 0.75rem;
+  inset-inline-end: 0.75rem;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background-color: var(--color-background);
+  color: var(--color-foreground);
+  cursor: pointer;
+  transition: opacity var(--hover-duration) var(--motion-ease);
+}
+
+.card-video__toggle:hover {
+  opacity: 0.8;
+}
+
+.card-video__toggle .icon {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+.card-video__toggle .card-video__icon-play,
+.card-video__toggle.is-paused .card-video__icon-pause {
+  display: none;
+}
+
+.card-video__toggle.is-paused .card-video__icon-play {
+  display: contents;
+}
+
 .media--contain > img {
   object-fit: contain;
 }
