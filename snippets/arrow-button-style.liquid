@@ -1,8 +1,9 @@
 {%- doc -%}
-  CSS custom properties for the arrow buttons, written into the section root's style
-  attribute. Empty colors are left out, so the buttons fall back to the color scheme.
+  CSS custom properties for the arrow buttons, written into a style attribute: the slideshow
+  and product gallery roots (their section settings) and the card carousels' arrow wrapper
+  (the theme settings). Empty colors are left out, so the buttons fall back to the color scheme.
 
-  @param {object} settings - The section settings
+  @param {object} settings - Section or theme settings with the arrow_* look settings
 {%- enddoc -%}
 {%- if settings.arrow_color != blank %} --arrow-color: {{ settings.arrow_color }};{% endif -%}
 {%- if settings.arrow_background_color != blank %} --arrow-background: {{ settings.arrow_background_color }};{% endif -%}

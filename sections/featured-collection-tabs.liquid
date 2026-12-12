@@ -81,7 +81,7 @@
   endunless
 
   assign arrows_width = '6.0rem'
-  if s.arrow_size == 'large'
+  if settings.arrow_size == 'large'
     assign arrows_width = '6.5rem'
   endif
 
@@ -157,7 +157,7 @@
         assign position = 'sides'
       endif
     -%}
-    {% render 'carousel-arrows', track_id: first_track, position: position, settings: s %}
+    {% render 'carousel-arrows', track_id: first_track, position: position %}
   {%- endif -%}
 {%- endcapture -%}
 
@@ -169,7 +169,7 @@
       data-mobile="{{ layout_mobile }}"
       data-step="{{ arrow_step }}"
     {% endif %}
-    style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }}; --tile-ratio: {{ tile_ratio }}; --tab-gap: {{ s.tab_spacing }}px; --tabs-arrows-width: {{ arrows_width }};{% render 'arrow-button-style', settings: s %}"
+    style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }}; --tile-ratio: {{ tile_ratio }}; --tab-gap: {{ s.tab_spacing }}px; --tabs-arrows-width: {{ arrows_width }};"
   >
     <div class="site-width">
       {%- if arrow_place == 'intro' -%}
@@ -576,118 +576,9 @@
       "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
     },
     {
-      "type": "select",
-      "id": "arrow_style",
-      "label": "t:labels.arrow_style",
-      "options": [
-        {
-          "value": "long",
-          "label": "t:options.arrow_style.long"
-        },
-        {
-          "value": "chevron",
-          "label": "t:options.arrow_style.chevron"
-        }
-      ],
-      "default": "long",
+      "type": "paragraph",
+      "content": "t:labels.arrow_look_info",
       "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
-    },
-    {
-      "type": "select",
-      "id": "arrow_button_style",
-      "label": "t:labels.arrow_button_style",
-      "info": "t:labels.arrow_button_style_info",
-      "options": [
-        {
-          "value": "background",
-          "label": "t:options.arrow_button_style.background"
-        },
-        {
-          "value": "border",
-          "label": "t:options.arrow_button_style.border"
-        },
-        {
-          "value": "background_border",
-          "label": "t:options.arrow_button_style.background_border"
-        },
-        {
-          "value": "icon",
-          "label": "t:options.arrow_button_style.icon"
-        }
-      ],
-      "default": "icon",
-      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
-    },
-    {
-      "type": "select",
-      "id": "arrow_shape",
-      "label": "t:labels.arrow_shape",
-      "options": [
-        {
-          "value": "square",
-          "label": "t:options.arrow_shape.square"
-        },
-        {
-          "value": "round",
-          "label": "t:options.arrow_shape.round"
-        }
-      ],
-      "default": "round",
-      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_button_style != 'icon' }}"
-    },
-    {
-      "type": "select",
-      "id": "arrow_size",
-      "label": "t:labels.arrow_size",
-      "info": "t:labels.arrow_size_info",
-      "options": [
-        {
-          "value": "small",
-          "label": "t:options.size.s"
-        },
-        {
-          "value": "medium",
-          "label": "t:options.size.m"
-        },
-        {
-          "value": "large",
-          "label": "t:options.size.l"
-        }
-      ],
-      "default": "medium",
-      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
-    },
-    {
-      "type": "color",
-      "id": "arrow_color",
-      "label": "t:labels.arrow_color",
-      "info": "t:labels.arrow_color_info",
-      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
-    },
-    {
-      "type": "color",
-      "id": "arrow_background_color",
-      "label": "t:labels.arrow_background_color",
-      "info": "t:labels.arrow_background_color_info",
-      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_button_style == 'background' or section.settings.arrow_button_style == 'background_border' }}"
-    },
-    {
-      "type": "range",
-      "id": "arrow_border_width",
-      "min": 1,
-      "max": 3,
-      "step": 1,
-      "unit": "px",
-      "label": "t:labels.arrow_border_width",
-      "default": 1,
-      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_button_style == 'border' or section.settings.arrow_button_style == 'background_border' }}"
-    },
-    {
-      "type": "color",
-      "id": "arrow_border_color",
-      "label": "t:labels.arrow_border_color",
-      "info": "t:labels.arrow_border_color_info",
-      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows and section.settings.arrow_button_style == 'border' or section.settings.arrow_button_style == 'background_border' }}"
     },
     {
       "type": "header",

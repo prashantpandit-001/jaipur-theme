@@ -1,10 +1,10 @@
 {%- doc -%}
   Previous and next arrows for a <slide-rail> (assets/carousel.js). They show on
   desktop only and start hidden; the script shows them when the track can scroll.
-  The buttons come from snippets/arrow-button.liquid and follow the section's arrow settings.
+  The buttons come from snippets/arrow-button.liquid and follow the theme-wide look in
+  Theme settings > Carousel arrows; the wrapper carries its colors.
 
   @param {string} track_id - The id of the carousel track
-  @param {object} settings - The section settings (arrow_style and the arrow button settings)
   @param {string} [position] - 'sides' (default, centered on the images) or 'top_right'
 {%- enddoc -%}
 {%- liquid
@@ -17,6 +17,8 @@
 <div
   class="carousel-arrows carousel-arrows--{{ position }}{% if button_style != 'icon' %} carousel-arrows--framed{% endif %}"
   data-carousel-arrows
+  {% capture arrow_vars %}{% render 'arrow-button-style', settings: settings %}{% endcapture %}
+  {% if arrow_vars != blank %}style="{{ arrow_vars | strip }}"{% endif %}
   hidden
 >
   {% render 'arrow-button', direction: 'prev', settings: settings, icon: settings.arrow_style, attributes: prev_attributes %}

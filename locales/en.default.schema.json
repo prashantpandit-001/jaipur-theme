@@ -66,7 +66,8 @@
     "button_style": "Button style",
     "button_style_info": "Uses the button colors and corner radius from theme settings.",
     "button_alignment": "Button alignment",
-    "button_alignment_info": "Position of the button below the list."
+    "button_alignment_info": "Position of the button below the list.",
+    "arrow_look_info": "Arrow look is set in Theme settings, then Carousel arrows."
   },
   "options": {
     "alignment": {
@@ -642,6 +643,10 @@
           "label": "Snapchat"
         }
       }
+    },
+    "carousel_arrows": {
+      "name": "Carousel arrows",
+      "paragraph": "The look of the arrows on card carousels: multicolumn, featured collection, collection list, testimonials and collection tabs."
     }
   },
   "sections": {
@@ -1288,10 +1293,6 @@
         "full_width": {
           "label": "Full width",
           "info": "Columns run from screen edge to screen edge. Top and bottom spacing stay the same."
-        },
-        "keep_intro_padding": {
-          "label": "Keep intro padding",
-          "info": "Keeps the heading, text and link inside the page margins."
         },
         "title_size": {
           "label": "Column heading size"

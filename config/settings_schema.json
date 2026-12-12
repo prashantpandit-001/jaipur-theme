@@ -510,6 +510,125 @@
     ]
   },
   {
+    "name": "t:settings_schema.carousel_arrows.name",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "t:settings_schema.carousel_arrows.paragraph"
+      },
+      {
+        "type": "select",
+        "id": "arrow_style",
+        "label": "t:labels.arrow_style",
+        "options": [
+          {
+            "value": "long",
+            "label": "t:options.arrow_style.long"
+          },
+          {
+            "value": "chevron",
+            "label": "t:options.arrow_style.chevron"
+          }
+        ],
+        "default": "long"
+      },
+      {
+        "type": "select",
+        "id": "arrow_button_style",
+        "label": "t:labels.arrow_button_style",
+        "info": "t:labels.arrow_button_style_info",
+        "options": [
+          {
+            "value": "background",
+            "label": "t:options.arrow_button_style.background"
+          },
+          {
+            "value": "border",
+            "label": "t:options.arrow_button_style.border"
+          },
+          {
+            "value": "background_border",
+            "label": "t:options.arrow_button_style.background_border"
+          },
+          {
+            "value": "icon",
+            "label": "t:options.arrow_button_style.icon"
+          }
+        ],
+        "default": "icon"
+      },
+      {
+        "type": "select",
+        "id": "arrow_shape",
+        "label": "t:labels.arrow_shape",
+        "options": [
+          {
+            "value": "square",
+            "label": "t:options.arrow_shape.square"
+          },
+          {
+            "value": "round",
+            "label": "t:options.arrow_shape.round"
+          }
+        ],
+        "default": "round",
+        "visible_if": "{{ settings.arrow_button_style != 'icon' }}"
+      },
+      {
+        "type": "select",
+        "id": "arrow_size",
+        "label": "t:labels.arrow_size",
+        "info": "t:labels.arrow_size_info",
+        "options": [
+          {
+            "value": "small",
+            "label": "t:options.size.s"
+          },
+          {
+            "value": "medium",
+            "label": "t:options.size.m"
+          },
+          {
+            "value": "large",
+            "label": "t:options.size.l"
+          }
+        ],
+        "default": "medium"
+      },
+      {
+        "type": "color",
+        "id": "arrow_color",
+        "label": "t:labels.arrow_color",
+        "info": "t:labels.arrow_color_info"
+      },
+      {
+        "type": "color",
+        "id": "arrow_background_color",
+        "label": "t:labels.arrow_background_color",
+        "info": "t:labels.arrow_background_color_info",
+        "visible_if": "{{ settings.arrow_button_style == 'background' or settings.arrow_button_style == 'background_border' }}"
+      },
+      {
+        "type": "range",
+        "id": "arrow_border_width",
+        "min": 1,
+        "max": 3,
+        "step": 1,
+        "unit": "px",
+        "label": "t:labels.arrow_border_width",
+        "default": 1,
+        "visible_if": "{{ settings.arrow_button_style == 'border' or settings.arrow_button_style == 'background_border' }}"
+      },
+      {
+        "type": "color",
+        "id": "arrow_border_color",
+        "label": "t:labels.arrow_border_color",
+        "info": "t:labels.arrow_border_color_info",
+        "visible_if": "{{ settings.arrow_button_style == 'border' or settings.arrow_button_style == 'background_border' }}"
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.product_cards.name",
     "settings": [
       {
