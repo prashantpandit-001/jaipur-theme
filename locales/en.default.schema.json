@@ -120,7 +120,8 @@
       "square": "Square",
       "landscape": "Landscape",
       "wide": "Wide",
-      "adapt": "Adapt to image"
+      "adapt": "Adapt to image",
+      "standard": "Standard"
     },
     "spacing": {
       "none": "None"
@@ -1902,7 +1903,7 @@
       }
     },
     "main_blog": {
-      "name": "Blog posts",
+      "name": "Blog",
       "settings": {
         "layout": {
           "options__1": {
@@ -2300,6 +2301,40 @@
       },
       "presets": {
         "name": "Split banner"
+      }
+    },
+    "blog_posts": {
+      "name": "Blog posts",
+      "presets": {
+        "name": "Blog posts"
+      },
+      "settings": {
+        "blog": {
+          "label": "Blog"
+        },
+        "posts_count": {
+          "label": "Number of posts"
+        },
+        "card_style": {
+          "label": "Card style",
+          "options__below": "Text below image",
+          "options__overlay": "Text on image"
+        },
+        "header_card": {
+          "content": "Card"
+        },
+        "excerpt_length": {
+          "label": "Excerpt length (words)"
+        },
+        "read_more_label": {
+          "label": "Read more label"
+        },
+        "view_all_label": {
+          "info": "Links to the blog. Leave empty to hide the button."
+        },
+        "text": {
+          "label": "Subheading"
+        }
       }
     }
   },

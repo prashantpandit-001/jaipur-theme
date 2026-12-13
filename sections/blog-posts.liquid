@@ -1,0 +1,517 @@
+{%- liquid
+  assign s = section.settings
+  assign layout = 'grid'
+  if s.layout == 'carousel'
+    assign layout = 'carousel'
+  endif
+  assign card_style = 'below'
+  if s.card_style == 'overlay'
+    assign card_style = 'overlay'
+  endif
+  assign columns = s.columns | default: 3 | at_least: 2 | at_most: 4
+  assign columns_tablet = columns | at_most: 2
+  assign posts_count = s.posts_count | default: 3 | at_least: 2 | at_most: 12
+  case s.image_ratio
+    when 'portrait', 'square'
+      assign ratio = s.image_ratio
+    else
+      assign ratio = 'landscape'
+  endcase
+  case ratio
+    when 'portrait'
+      assign tile_ratio = 1.25
+    when 'square'
+      assign tile_ratio = 1
+    else
+      assign tile_ratio = 0.6667
+  endcase
+
+  # Arrows only exist for the desktop carousel; their look comes from Theme settings > Carousel arrows.
+  assign show_arrows = false
+  if layout == 'carousel' and s.show_arrows
+    assign show_arrows = true
+  endif
+  assign arrow_position = 'sides'
+  if s.arrow_position == 'top_right'
+    assign arrow_position = 'top_right'
+  endif
+  assign arrow_step = 'card'
+  if s.arrow_scroll == 'page'
+    assign arrow_step = 'page'
+  endif
+
+  assign blog = s.blog
+  assign has_posts = false
+  if blog != blank and blog.articles_count > 0
+    assign has_posts = true
+  endif
+
+  assign track_id = 'blog-posts-track-' | append: section.id
+  assign track_label = s.heading | strip_html | strip
+  if track_label == blank
+    assign track_label = blog.title
+  endif
+
+  capture sizes
+    echo '(min-width: 990px) calc((100vw - 5rem) / ' | append: columns | append: '), (min-width: 750px) '
+    echo 100 | divided_by: columns_tablet | append: 'vw, '
+    if layout == 'carousel'
+      echo '85vw'
+    else
+      echo '100vw'
+    endif
+  endcapture
+
+  assign root_tag = 'div'
+  if layout == 'carousel'
+    assign root_tag = 'slide-rail'
+  endif
+-%}
+
+{%- if has_posts -%}
+  {% render 'stylesheet', file: 'section-blog-posts.css', section: section %}
+  {% render 'stylesheet', file: 'component-article-card.css', section: section %}
+  {%- if layout == 'carousel' -%}
+    {% render 'stylesheet', file: 'component-carousel.css', section: section %}
+    {% render 'stylesheet', file: 'component-arrow-button.css', section: section %}
+    <script src="{{ 'carousel.js' | asset_url }}" type="module"></script>
+  {%- endif -%}
+
+  {%- capture arrows -%}
+    {%- if show_arrows -%}
+      {% render 'carousel-arrows', track_id: track_id, position: arrow_position %}
+    {%- endif -%}
+  {%- endcapture -%}
+
+  <{{ root_tag }}
+    class="section blog-posts carousel--desktop-{{ layout }} carousel--mobile-{{ layout }} color-{{ s.color_scheme }}"
+    {% if layout == 'carousel' %}
+      data-desktop="carousel"
+      data-mobile="carousel"
+      data-step="{{ arrow_step }}"
+    {% endif %}
+    style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }}; --tile-ratio: {{ tile_ratio }};"
+  >
+    <div class="site-width">
+      {%- if show_arrows and arrow_position == 'top_right' -%}
+        <div class="carousel-top">
+          {% render 'section-intro', section: section %}
+          {{ arrows }}
+        </div>
+      {%- else -%}
+        {% render 'section-intro', section: section %}
+      {%- endif -%}
+
+      <div class="carousel-body">
+        <ul
+          id="{{ track_id }}"
+          class="blog-posts__list grid carousel-track"
+          role="list"
+          {% if layout == 'carousel' %}
+            data-carousel-track
+            tabindex="0"
+            aria-label="{{ track_label | escape }}"
+          {% endif %}
+        >
+          {%- for article in blog.articles limit: posts_count -%}
+            <li class="blog-posts__item">
+              {% render 'article-card',
+                article: article,
+                sizes: sizes,
+                style: card_style,
+                ratio: ratio,
+                show_date: s.show_date,
+                show_author: s.show_author,
+                show_excerpt: s.show_excerpt,
+                show_tags: s.show_tags,
+                excerpt_words: s.excerpt_length,
+                read_more: s.read_more_label,
+                heading_tag: 'h3'
+              %}
+            </li>
+          {%- endfor -%}
+        </ul>
+        {%- if arrow_position == 'sides' -%}
+          {{ arrows }}
+        {%- endif -%}
+        {%- if layout == 'carousel' -%}
+          {%- assign dot_count = blog.articles_count | at_most: posts_count -%}
+          {%- if dot_count > 1 -%}
+            {% render 'carousel-dots', track_id: track_id, count: dot_count %}
+          {%- endif -%}
+        {%- endif -%}
+      </div>
+
+      {%- if s.view_all_label != blank -%}
+        <div class="blog-posts__footer">
+          <a href="{{ blog.url }}" class="button button--secondary"><span>{{ s.view_all_label | escape }}</span></a>
+        </div>
+      {%- endif -%}
+    </div>
+  </{{ root_tag }}>
+{%- elsif request.design_mode -%}
+  <div class="section site-width blog-posts__empty" style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};">
+    <p class="text-muted">
+      {%- if blog == blank -%}
+        {{ 'sections.blog_posts.no_blog' | t }}
+      {%- else -%}
+        {{ 'sections.blog_posts.empty_blog' | t }}
+      {%- endif -%}
+    </p>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.blog_posts.name",
+  "class": "section-blog-posts",
+  "tag": "section",
+  "disabled_on": {
+    "groups": [
+      "header",
+      "footer"
+    ]
+  },
+  "settings": [
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "t:sections.blog_posts.settings.blog.label"
+    },
+    {
+      "type": "range",
+      "id": "posts_count",
+      "min": 2,
+      "max": 12,
+      "step": 1,
+      "label": "t:sections.blog_posts.settings.posts_count.label",
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "card_style",
+      "label": "t:sections.blog_posts.settings.card_style.label",
+      "options": [
+        {
+          "value": "below",
+          "label": "t:sections.blog_posts.settings.card_style.options__below"
+        },
+        {
+          "value": "overlay",
+          "label": "t:sections.blog_posts.settings.card_style.options__overlay"
+        }
+      ],
+      "default": "below"
+    },
+    {
+      "type": "select",
+      "id": "layout",
+      "label": "t:labels.layout",
+      "options": [
+        {
+          "value": "grid",
+          "label": "t:options.layout.grid"
+        },
+        {
+          "value": "carousel",
+          "label": "t:options.layout.carousel"
+        }
+      ],
+      "default": "grid"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "t:labels.columns_desktop",
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:labels.image_ratio",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "t:options.ratio.portrait"
+        },
+        {
+          "value": "square",
+          "label": "t:options.ratio.square"
+        },
+        {
+          "value": "landscape",
+          "label": "t:options.ratio.landscape"
+        }
+      ],
+      "default": "landscape"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_carousel",
+      "visible_if": "{{ section.settings.layout == 'carousel' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_arrows",
+      "label": "t:labels.show_arrows",
+      "default": true,
+      "visible_if": "{{ section.settings.layout == 'carousel' }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_scroll",
+      "label": "t:labels.arrow_scroll",
+      "options": [
+        {
+          "value": "card",
+          "label": "t:options.arrow_scroll.card"
+        },
+        {
+          "value": "page",
+          "label": "t:options.arrow_scroll.page"
+        }
+      ],
+      "default": "card",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "select",
+      "id": "arrow_position",
+      "label": "t:labels.arrow_position",
+      "info": "t:labels.arrow_position_info",
+      "options": [
+        {
+          "value": "sides",
+          "label": "t:options.arrow_position.sides"
+        },
+        {
+          "value": "top_right",
+          "label": "t:options.arrow_position.top_right"
+        }
+      ],
+      "default": "sides",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "paragraph",
+      "content": "t:labels.arrow_look_info",
+      "visible_if": "{{ section.settings.layout == 'carousel' and section.settings.show_arrows }}"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.blog_posts.settings.header_card.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "t:sections.main_blog.settings.show_date.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "t:sections.main_blog.settings.show_author.label",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "t:sections.main_blog.settings.show_excerpt.label",
+      "default": true,
+      "visible_if": "{{ section.settings.card_style == 'below' }}"
+    },
+    {
+      "type": "range",
+      "id": "excerpt_length",
+      "min": 10,
+      "max": 60,
+      "step": 5,
+      "label": "t:sections.blog_posts.settings.excerpt_length.label",
+      "default": 25,
+      "visible_if": "{{ section.settings.card_style == 'below' and section.settings.show_excerpt }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "t:sections.main_article.settings.show_tags.label",
+      "default": false,
+      "visible_if": "{{ section.settings.card_style == 'below' }}"
+    },
+    {
+      "type": "text",
+      "id": "read_more_label",
+      "label": "t:sections.blog_posts.settings.read_more_label.label",
+      "default": "Read more",
+      "visible_if": "{{ section.settings.card_style == 'below' }}"
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "t:labels.view_all_label",
+      "info": "t:sections.blog_posts.settings.view_all_label.info",
+      "default": "View all"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_intro"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "From the journal"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:labels.heading_size",
+      "options": [
+        {
+          "value": "heading-s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "heading-m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "heading-l",
+          "label": "t:options.size.l"
+        },
+        {
+          "value": "heading-2xl",
+          "label": "t:options.size.xl"
+        }
+      ],
+      "default": "heading-m"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:labels.heading_tag",
+      "options": [
+        {
+          "value": "h2",
+          "label": "t:options.heading_tag.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.heading_tag.h3"
+        },
+        {
+          "value": "p",
+          "label": "t:options.heading_tag.p"
+        }
+      ],
+      "default": "h2"
+    },
+    {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:sections.blog_posts.settings.text.label"
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "t:labels.text_size",
+      "options": [
+        {
+          "value": "s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "l",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "m"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:labels.content_alignment",
+      "options": [
+        {
+          "value": "start",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_style"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_top",
+      "label": "t:labels.spacing_top",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "select",
+      "id": "spacing_bottom",
+      "label": "t:labels.spacing_bottom",
+      "options": [
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
+      ],
+      "default": "1"
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.blog_posts.presets.name"
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,35 @@
+/* Blog posts: article cards (component-article-card.css) in a grid or a carousel
+   (component-carousel.css). The grid uses the theme's row and column spacing. */
+.blog-posts {
+  --carousel-gap: var(--grid-column-gap);
+}
+
+.blog-posts__list {
+  --columns-mobile: 1;
+  margin: 0;
+}
+
+.blog-posts__item {
+  display: grid;
+  min-width: 0;
+}
+
+/* Mobile carousel: one card with a small peek of the next. */
+@media (max-width: 749px) {
+  .blog-posts.carousel--mobile-carousel .carousel-track {
+    grid-auto-columns: calc(100% - 2.5rem);
+  }
+}
+
+.blog-posts__footer {
+  display: flex;
+  justify-content: center;
+  margin-block-start: clamp(2rem, 4vw, 3rem);
+}
+
+.blog-posts__empty p {
+  margin: 0;
+  padding: 2rem;
+  border: 1px dashed var(--color-border);
+  text-align: center;
+}
