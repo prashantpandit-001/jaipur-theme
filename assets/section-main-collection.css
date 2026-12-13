@@ -490,12 +490,42 @@ collection-facets[aria-busy='true'] .collection-results {
 }
 
 /* Load more and infinite scroll */
+/* Load more: the count line, a thin progress bar, then the button. Infinite scroll shows a quiet
+   "Loading…" caption while a page loads (aria-busy on the block), and a short closing line at
+   the end. The space above comes from --pagination-space (base.css). */
 .load-more {
   display: grid;
   justify-items: center;
   gap: 1rem;
-  margin-block-start: clamp(3rem, 6vw, 5rem);
   text-align: center;
+}
+
+.load-more__button {
+  min-width: min(14rem, 100%);
+}
+
+.load-more__loading {
+  display: none;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.load-more.is-auto[aria-busy='true'] .load-more__loading {
+  display: block;
+}
+
+.load-more__end {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: var(--color-muted);
+}
+
+.load-more__end::before,
+.load-more__end::after {
+  content: '';
+  width: 2.5rem;
+  border-block-start: 1px solid var(--color-border);
 }
 
 .load-more__count,
@@ -516,6 +546,18 @@ collection-facets[aria-busy='true'] .collection-results {
   background: var(--color-foreground);
   transform: scaleX(var(--progress, 0));
   transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .load-more__bar > span {
+    animation: load-more-fill 400ms var(--motion-ease) both;
+  }
+}
+
+@keyframes load-more-fill {
+  from {
+    transform: scaleX(var(--progress-from, 0));
+  }
 }
 
 [dir='rtl'] .load-more__bar > span {

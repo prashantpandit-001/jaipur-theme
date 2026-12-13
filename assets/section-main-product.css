@@ -10,19 +10,24 @@
 }
 
 .main-product__blocks {
+  --product-block-gap: 1.5rem;
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
+  gap: var(--product-block-gap);
 }
 
-/* Accordions sit flush as one list. */
-.main-product__blocks > .accordion {
-  margin-block-start: -1.5rem;
+/* Collapsible rows render inside their block wrappers (.shopify-block). Rows that follow each other
+   sit flush as one list, and the first row of a run gets the top divider. */
+.main-product__blocks > :has(> .accordion) + :has(> .accordion) {
+  margin-block-start: calc(var(--product-block-gap) * -1);
 }
 
-.main-product__blocks > :not(.accordion) + .accordion {
-  margin-block-start: 0;
+.main-product__blocks > :where(:first-child, :not(:has(> .accordion)) + *) > .accordion {
   border-block-start: 1px solid var(--color-border);
+}
+
+.main-product__blocks .accordion--plain {
+  border-block: 0;
 }
 
 @media (max-width: 749px) {
@@ -81,7 +86,33 @@
   }
 }
 
-/* Sticky add to cart bar (small screens only). Fixed, so it causes no layout shift. */
+/* Full width (featured product): the grid spans the section, so the gallery meets the screen edge.
+   The information keeps the page margin on its outer side; the edge-to-edge pull of the media
+   used inside .site-width is cancelled so nothing passes the viewport. */
+.main-product--full .main-product__info {
+  padding-inline: var(--page-margin);
+}
+
+@media (max-width: 749px) {
+  .main-product--full .main-product__media {
+    margin-inline: 0;
+  }
+}
+
+@media (min-width: 990px) {
+  .main-product--full .main-product__info {
+    padding-inline: 0 var(--page-margin);
+  }
+
+  .main-product--full.main-product--media-end .main-product__info {
+    padding-inline: var(--page-margin) 0;
+  }
+
+  .main-product--full.main-product--stacked .main-product__media {
+    margin-inline: 0;
+  }
+}
+
 /* Sticky add to cart bar: bottom bar on mobile (safe-area padding); on desktop, when enabled,
    a slim bar at the top or bottom. Fixed position, so it causes no layout shift. */
 .sticky-buy {

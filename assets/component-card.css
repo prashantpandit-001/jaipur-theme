@@ -4,6 +4,12 @@ shop-card {
   height: 100%;
 }
 
+/* The recently viewed section's root is a custom element, inline by default: as a block its
+   section padding (Top and Bottom spacing) takes effect. */
+viewed-products {
+  display: block;
+}
+
 .card {
   position: relative;
   display: flex;
@@ -367,12 +373,15 @@ shop-card {
 }
 
 .quick-add__button {
-  width: 100%;
-  min-height: 2.75rem;
-  padding-inline: clamp(0.5rem, 5%, 1rem);
   --button-bg: var(--color-background);
   --button-fg: var(--color-foreground);
   --button-border: var(--color-background);
+  --button-hover-bg: var(--color-button);
+  --button-hover-fg: var(--color-button-text);
+  --button-hover-border: var(--color-button);
+  width: 100%;
+  min-height: max(2.75rem, calc(var(--button-height) - 0.25rem));
+  padding-inline: clamp(0.5rem, 5%, 1rem);
 }
 
 /* One line on narrow cards: the label shortens with an ellipsis; its full name stays for
@@ -382,12 +391,6 @@ shop-card {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-.quick-add__button:hover {
-  --button-bg: var(--color-button);
-  --button-fg: var(--color-button-text);
-  --button-border: var(--color-button);
 }
 
 .quick-add__error {

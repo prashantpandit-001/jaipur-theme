@@ -139,6 +139,15 @@
     --grid-row-gap: clamp(min(24px, {{ settings.grid_row_gap }}px), 4vw, {{ settings.grid_row_gap }}px);
     --grid-column-gap: clamp(min(12px, {{ settings.grid_column_gap }}px), 2vw, {{ settings.grid_column_gap }}px);
     --radius-button: {{ settings.button_radius }}px;
+    {%- case settings.button_height -%}
+      {%- when 'small' -%}
+        --button-height: 2.75rem;
+      {%- when 'large' -%}
+        --button-height: 3.5rem;
+      {%- else -%}
+        --button-height: 3rem;
+    {%- endcase %}
+    --button-duration: 300ms;
     --radius-input: {{ settings.input_radius }}px;
     --logo-width: {{ settings.logo_width }}px;
     --logo-width-mobile: {{ settings.logo_width_mobile }}px;
@@ -175,6 +184,7 @@
       --color-secondary-button-text: {{ scheme.settings.secondary_button_label }};
       --color-border: {{ scheme.settings.border }};
       --color-input-border: {{ scheme.settings.muted }};
+      --color-muted-border: color-mix(in srgb, {{ scheme.settings.muted }} 45%, transparent);
       --color-decorative: {{ scheme.settings.decorative }};
       --color-badge: {{ scheme.settings.badge }};
       --color-badge-text: {{ scheme.settings.badge_label }};

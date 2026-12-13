@@ -1,48 +1,82 @@
+/* Gap between the image and the information, from the section's px setting (--lookbook-gap).
+   Stacked (below 990px) it is two thirds of the value, fluid, at least 2rem when the value allows;
+   side by side it is the value from 1200px, scaling down below that. The default (120) gives the
+   stacked gaps used before the setting existed. On desktop the image keeps the width of 7 of 12
+   columns; the information takes the rest after the gap. */
 .lookbook__grid {
+  --lookbook-gap-px: calc(var(--lookbook-gap, 120) * 1px);
   display: grid;
-  gap: clamp(2rem, 5vw, 5rem);
+  gap: clamp(min(2rem, var(--lookbook-gap-px)), calc(var(--lookbook-gap, 120) * 0.04167vw), calc(var(--lookbook-gap-px) * 2 / 3));
   align-items: center;
+}
+
+/* Full width: the grid spans the section; the text keeps the page margin. */
+.lookbook--full .lookbook__content {
+  padding-inline: var(--page-margin);
 }
 
 @media (min-width: 990px) {
   .lookbook__grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    --lookbook-gutter: clamp(2rem, 5vw, 5rem);
+    --lookbook-media: calc((100% - 11 * var(--lookbook-gutter)) * 7 / 12 + 6 * var(--lookbook-gutter));
+    grid-template-columns: var(--lookbook-media) minmax(0, 1fr);
+    column-gap: calc(var(--lookbook-gap, 120) * min(1px, 0.08333vw));
   }
 
-  .lookbook__media {
-    grid-column: 1 / span 7;
-  }
-
-  .lookbook__content {
-    grid-column: 9 / span 4;
+  .lookbook--image_end .lookbook__grid {
+    grid-template-columns: minmax(0, 1fr) var(--lookbook-media);
   }
 
   .lookbook--image_end .lookbook__media {
-    grid-column: 6 / span 7;
+    grid-column: 2;
     grid-row: 1;
   }
 
   .lookbook--image_end .lookbook__content {
-    grid-column: 1 / span 4;
+    grid-column: 1;
     grid-row: 1;
+  }
+
+  .lookbook--full .lookbook__content {
+    padding-inline: 0 var(--page-margin);
+  }
+
+  .lookbook--full.lookbook--image_end .lookbook__content {
+    padding-inline: var(--page-margin) 0;
   }
 }
 
-/* The media wrapper must not clip hotspot focus rings. */
+/* The media wrapper must not clip hotspot focus rings; the image clips inside its own layer.
+   Image zoom on scroll scales the image from its center and sets --scroll-zoom on the wrapper, so
+   each hotspot moves out by the same factor and stays on its product. */
 .lookbook__media {
   overflow: visible;
 }
 
-.lookbook__media > img,
-.lookbook__media > svg {
+.lookbook__image {
   position: absolute;
   inset: 0;
+  overflow: clip;
+  border-radius: inherit;
+}
+
+.lookbook__image > img,
+.lookbook__image > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lookbook__image > svg.placeholder-svg {
+  fill: currentColor;
+  opacity: 0.18;
 }
 
 .lookbook__hotspot {
   position: absolute;
-  inset-inline-start: var(--x);
-  inset-block-start: var(--y);
+  inset-inline-start: calc(50% + (var(--x) - 50%) * var(--scroll-zoom, 1));
+  inset-block-start: calc(50% + (var(--y) - 50%) * var(--scroll-zoom, 1));
   display: grid;
   place-items: center;
   width: 2.75rem;
@@ -194,8 +228,8 @@
 }
 
 .lookbook__item-action .quick-add__button {
-  width: auto;
-  min-height: 2.5rem;
   --button-bg: transparent;
   --button-border: var(--color-input-border);
+  width: auto;
+  min-height: max(2.75rem, calc(var(--button-height) - 0.5rem));
 }

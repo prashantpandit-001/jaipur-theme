@@ -15,6 +15,7 @@
     {%- liquid
       assign shown = paginate.current_offset | plus: paginate.page_size | at_most: paginate.items
       assign progress = shown | times: 1.0 | divided_by: paginate.items
+      assign progress_from = paginate.current_offset | times: 1.0 | divided_by: paginate.items
       assign auto_pages = auto_pages | default: 3
     -%}
     <div
@@ -28,7 +29,10 @@
         {{- 'general.pagination.showing' | t: shown: shown, total: paginate.items -}}
       </p>
       {%- if show_progress -%}
-        <div class="load-more__bar" aria-hidden="true"><span style="--progress: {{ progress }};"></span></div>
+        <div class="load-more__bar" aria-hidden="true"><span style="--progress: {{ progress }}; --progress-from: {{ progress_from }};"></span></div>
+      {%- endif -%}
+      {%- if style == 'infinite' and paginate.next -%}
+        <p class="caption load-more__loading" aria-hidden="true">{{ 'general.pagination.loading' | t }}</p>
       {%- endif -%}
       {%- if paginate.next -%}
         {%- comment -%} A real link: it loads the next page without JavaScript and for crawlers. {%- endcomment -%}
@@ -59,40 +63,72 @@
           {{- 'general.pagination.showing_range' | t: from: first_item, to: last_item, total: paginate.items -}}
         </p>
       {%- endif -%}
+      {%- liquid
+        # One joined row of cells. Below 750px only the first and last page and the current page
+        # with one neighbour each side show: parts further out carry pagination__wide, and an
+        # ellipsis of our own (pagination__narrow) stands in for them where Shopify printed none.
+        assign current = paginate.current_page
+        assign last_page = paginate.pages
+        assign narrow_start = current | minus: 1
+        assign narrow_end = current | plus: 1
+        assign gap_before = narrow_start | minus: 1
+        assign gap_after = last_page | minus: narrow_end
+      -%}
       <ul class="pagination" role="list">
-        {%- if paginate.previous -%}
-          <li>
-            <a href="{{ paginate.previous.url }}">
+        <li>
+          {%- if paginate.previous -%}
+            <a href="{{ paginate.previous.url }}" class="pagination__arrow">
               {% render 'icon', icon: 'chevron-left' %}
               <span class="visually-hidden">{{ 'general.pagination.previous' | t }}</span>
             </a>
-          </li>
-        {%- endif -%}
+          {%- else -%}
+            <span class="pagination__arrow is-disabled" aria-hidden="true">{% render 'icon', icon: 'chevron-left' %}</span>
+          {%- endif -%}
+        </li>
         {%- for part in paginate.parts -%}
-          <li>
+          {%- liquid
+            assign number = part.title | plus: 0
+            assign wide = false
+            if part.is_link == false and part.title != current
+              assign wide = true
+            elsif number > 1 and number < last_page
+              if number < narrow_start or number > narrow_end
+                assign wide = true
+              endif
+            endif
+          -%}
+          {%- if number == last_page and gap_after > 1 -%}
+            <li class="pagination__narrow" aria-hidden="true"><span class="pagination__gap">…</span></li>
+          {%- endif -%}
+          <li{% if wide %} class="pagination__wide"{% endif %}>
             {%- if part.is_link -%}
               <a href="{{ part.url }}">
                 <span class="visually-hidden">{{ 'general.pagination.page' | t: number: part.title }}</span>
                 <span aria-hidden="true">{{ part.title }}</span>
               </a>
-            {%- elsif part.title == paginate.current_page -%}
+            {%- elsif part.title == current -%}
               <span aria-current="page">
                 <span class="visually-hidden">{{ 'general.pagination.page' | t: number: part.title }}</span>
                 <span aria-hidden="true">{{ part.title }}</span>
               </span>
             {%- else -%}
-              <span aria-hidden="true">{{ part.title }}</span>
+              <span class="pagination__gap" aria-hidden="true">{{ part.title }}</span>
             {%- endif -%}
           </li>
+          {%- if number == 1 and gap_before > 1 -%}
+            <li class="pagination__narrow" aria-hidden="true"><span class="pagination__gap">…</span></li>
+          {%- endif -%}
         {%- endfor -%}
-        {%- if paginate.next -%}
-          <li>
-            <a href="{{ paginate.next.url }}">
+        <li>
+          {%- if paginate.next -%}
+            <a href="{{ paginate.next.url }}" class="pagination__arrow">
               {% render 'icon', icon: 'chevron-right' %}
               <span class="visually-hidden">{{ 'general.pagination.next' | t }}</span>
             </a>
-          </li>
-        {%- endif -%}
+          {%- else -%}
+            <span class="pagination__arrow is-disabled" aria-hidden="true">{% render 'icon', icon: 'chevron-right' %}</span>
+          {%- endif -%}
+        </li>
       </ul>
     </nav>
   {%- endif -%}

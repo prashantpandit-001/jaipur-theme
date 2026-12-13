@@ -428,6 +428,33 @@
             "label": "Zoom in"
           }
         },
+        "header_buttons": "Buttons",
+        "button_height": {
+          "label": "Button height",
+          "info": "Applies to every button, the quantity selector and form fields. Every size keeps a 44px tap area.",
+          "options__1": {
+            "label": "Small"
+          },
+          "options__2": {
+            "label": "Medium"
+          },
+          "options__3": {
+            "label": "Large"
+          }
+        },
+        "button_hover": {
+          "label": "Button hover effect",
+          "info": "Shown on devices with a mouse or trackpad. Movement is turned off when visitors prefer reduced motion.",
+          "options__1": {
+            "label": "Fill"
+          },
+          "options__2": {
+            "label": "Invert"
+          },
+          "options__3": {
+            "label": "Subtle lift"
+          }
+        },
         "button_radius": {
           "label": "Button corner radius"
         },
@@ -1114,6 +1141,14 @@
       "settings": {
         "image": {
           "info": "Place a hotspot on each product in the photo"
+        },
+        "full_width": {
+          "label": "Full width",
+          "info": "The image runs to the screen edge. The text keeps the page margin."
+        },
+        "gap": {
+          "label": "Gap between image and information",
+          "info": "Desktop value. Smaller screens scale it down."
         }
       },
       "blocks": {
@@ -1728,6 +1763,10 @@
           "label": "Auto-load pages before showing a button",
           "info": "After this many pages load on scroll, a Load more button shows so the footer stays reachable."
         },
+        "pagination_space": {
+          "label": "Pagination spacing",
+          "info": "Space between the products and the pagination, on desktop. Smaller screens scale it down."
+        },
         "header_filters": {
           "content": "Filtering and sorting"
         },
@@ -1898,7 +1937,19 @@
           "label": "Product"
         },
         "show_details_link": {
-          "label": "Show link to the product page"
+          "label": "Show view full details link"
+        },
+        "full_width": {
+          "label": "Full width",
+          "info": "The gallery runs to the screen edge. The product information keeps the page margin."
+        },
+        "gallery_gap": {
+          "label": "Gap between gallery and information",
+          "info": "Side by side layout, on desktop. Smaller screens scale it down."
+        },
+        "show_all_link": {
+          "label": "Show all images link",
+          "info": "Off: every image shows, with no link."
         },
         "show_thumbnails": {
           "label": "Show thumbnails",

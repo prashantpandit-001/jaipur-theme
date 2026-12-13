@@ -415,21 +415,33 @@ a {
   text-align: center;
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- Buttons ----------
+   One height (--button-height, Theme settings > Art direction > Button height) and one hover for
+   every button. Each variant names its rest colors (--button-bg|fg|border) and its hover colors
+   (--button-hover-bg|fg|border); <html data-button-hover> picks how the hover applies them:
+   invert (default) swaps to the hover colors, fill sweeps the hover color in from the start
+   edge, lift raises the button 2px with a faint tint. Movement is off under reduced motion. */
 .button {
   --button-bg: var(--color-button);
   --button-fg: var(--color-button-text);
   --button-border: var(--color-button);
+  --button-hover-bg: var(--color-foreground);
+  --button-hover-fg: var(--color-background);
+  --button-hover-border: var(--color-foreground);
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
-  min-height: 3rem;
-  padding: 0.85rem 2rem;
+  min-height: var(--button-height);
+  padding: 0.6rem 2rem;
   border: 1px solid var(--button-border);
   border-radius: var(--radius-button);
   background-color: var(--button-bg);
+  background-image: linear-gradient(var(--button-hover-bg) 0 0);
+  background-position: left center;
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
   color: var(--button-fg);
   font-family: var(--font-body-family);
   font-size: var(--text-xs);
@@ -439,43 +451,76 @@ a {
   text-align: center;
   text-decoration: none;
   text-transform: var(--label-text-transform);
+  cursor: pointer;
   transition:
-    background-color var(--hover-duration) var(--motion-ease),
-    color var(--hover-duration) var(--motion-ease),
-    border-color var(--hover-duration) var(--motion-ease);
+    background-color var(--button-duration) var(--motion-ease),
+    background-size var(--button-duration) var(--motion-ease),
+    color var(--button-duration) var(--motion-ease),
+    border-color var(--button-duration) var(--motion-ease),
+    translate var(--button-duration) var(--motion-ease);
+}
+
+[dir='rtl'] .button {
+  background-position: right center;
 }
 
 .button--secondary {
   --button-bg: transparent;
   --button-fg: var(--color-secondary-button-text);
   --button-border: var(--color-secondary-button-text);
-}
-
-/* Hover colors only where a pointer can hover: on touch screens a tap would leave them stuck. */
-@media (hover: hover) {
-  .button:hover {
-    --button-bg: var(--color-foreground);
-    --button-border: var(--color-foreground);
-    --button-fg: var(--color-background);
-  }
-
-  .button--secondary:hover {
-    --button-bg: var(--color-secondary-button-text);
-    --button-fg: var(--color-background);
-  }
+  --button-hover-bg: var(--color-secondary-button-text);
+  --button-hover-fg: var(--color-background);
+  --button-hover-border: var(--color-secondary-button-text);
 }
 
 .button--outline {
   --button-bg: transparent;
   --button-fg: var(--color-foreground);
   --button-border: var(--color-border);
+  --button-hover-bg: transparent;
+  --button-hover-fg: var(--color-foreground);
+  --button-hover-border: var(--color-foreground);
 }
 
+/* Hover only where a pointer can hover: on touch screens a tap would leave it stuck. */
 @media (hover: hover) {
-  .button--outline:hover {
-    --button-bg: transparent;
-    --button-fg: var(--color-foreground);
-    --button-border: var(--color-foreground);
+  :root:not([data-button-hover='fill'], [data-button-hover='lift']) .button:hover:not(:disabled, [aria-disabled='true']) {
+    --button-bg: var(--button-hover-bg);
+    --button-fg: var(--button-hover-fg);
+    --button-border: var(--button-hover-border);
+  }
+
+  :root[data-button-hover='fill'] .button:hover:not(:disabled, [aria-disabled='true']) {
+    --button-fg: var(--button-hover-fg);
+    --button-border: var(--button-hover-border);
+    background-size: 100% 100%;
+  }
+
+  :root[data-button-hover='lift'] .button:hover:not(:disabled, [aria-disabled='true']) {
+    --button-border: var(--button-hover-border);
+    background-image: linear-gradient(color-mix(in srgb, var(--button-hover-bg) 12%, transparent) 0 0);
+    background-size: 100% 100%;
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root[data-button-hover='lift'] .button:hover:not(:disabled, [aria-disabled='true']) {
+    translate: 0 -2px;
+  }
+}
+
+.button:active:not(:disabled, [aria-disabled='true']) {
+  translate: 0 0;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button {
+    transition-property: background-color, color, border-color;
   }
 }
 
@@ -657,7 +702,7 @@ a {
 .select,
 .textarea {
   width: 100%;
-  min-height: 3rem;
+  min-height: var(--button-height);
   padding: 0.75rem 1rem;
   border: 1px solid var(--color-input-border);
   border-radius: var(--radius-input);
@@ -1145,30 +1190,91 @@ a:focus-visible > .media--zoom img {
   }
 }
 
-/* ---------- Pagination ---------- */
-.pagination {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.25rem;
-  margin-block-start: clamp(3rem, 6vw, 5rem);
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-s);
+/* ---------- Pagination ----------
+   Page numbers: one joined box, like the cart quantity stepper. 1px cells in the scheme's
+   Secondary text at 45% (--color-muted-border), 44px tap areas, the current page inverted.
+   --pagination-space (px, from the collection's Pagination spacing) sets the space above, scaling
+   down to 60% on small screens; the default (80) matches the space used before the setting. */
+.pagination-nav,
+.load-more {
+  margin-block-start: calc(var(--pagination-space, 80) * clamp(0.6px, 0.0694vw, 1px));
 }
 
-.pagination a,
-.pagination span {
+.pagination-nav {
+  display: grid;
+  justify-items: center;
+}
+
+.pagination {
+  display: inline-flex;
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-muted-border);
+  list-style: none;
+  font-size: var(--text-s);
+  line-height: var(--line-height-tight);
+}
+
+.pagination > li + li {
+  border-inline-start: 1px solid var(--color-muted-border);
+}
+
+.pagination > li > :is(a, span) {
   display: grid;
   place-items: center;
   min-width: 2.75rem;
   min-height: 2.75rem;
   padding-inline: 0.5rem;
+  color: inherit;
   text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--hover-duration) var(--motion-ease),
+    color var(--hover-duration) var(--motion-ease);
+}
+
+.pagination > li > a:hover {
+  background-color: var(--color-surface);
+}
+
+.pagination > li > a:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: -4px;
 }
 
 .pagination [aria-current='page'] {
-  box-shadow: inset 0 -1px 0 currentColor;
+  background-color: var(--color-foreground);
+  color: var(--color-background);
+  font-weight: var(--font-body-weight-medium);
+}
+
+.pagination__gap,
+.pagination__arrow.is-disabled {
+  color: var(--color-muted);
+}
+
+.pagination__arrow.is-disabled {
+  opacity: 0.5;
+}
+
+.pagination__arrow svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.pagination__narrow {
+  display: none;
+}
+
+@media (max-width: 749px) {
+  .pagination__wide {
+    display: none;
+  }
+
+  .pagination__narrow {
+    display: block;
+  }
 }
 
 /* ---------- Accordions ---------- */
@@ -1346,7 +1452,7 @@ a:focus-visible > .media--zoom img {
 .newsletter-form__input {
   flex: 999 1 10rem;
   min-inline-size: 0;
-  block-size: 3rem;
+  block-size: var(--button-height);
   margin: 0;
   padding-block: 0;
   padding-inline: 1rem;
@@ -1373,32 +1479,9 @@ a:focus-visible > .media--zoom img {
 }
 
 .newsletter-form__button {
-  display: inline-flex;
   flex: 1 0 auto;
-  align-items: center;
-  justify-content: center;
   gap: 0.5rem;
-  block-size: 3rem;
-  padding-block: 0;
   padding-inline: 1.5rem;
-  border: 1px solid var(--color-button);
-  border-radius: var(--radius-button);
-  background-color: var(--color-button);
-  color: var(--color-button-text);
-  font-size: var(--text-xs);
-  font-weight: var(--font-body-weight-medium);
-  letter-spacing: var(--label-letter-spacing);
-  text-transform: var(--label-text-transform);
-  cursor: pointer;
-  transition: opacity var(--hover-duration) var(--motion-ease);
-}
-
-.newsletter-form__button:hover {
-  opacity: 0.85;
-}
-
-.newsletter-form__button:focus-visible {
-  outline-offset: 3px;
 }
 
 /* Underline style */
@@ -1427,22 +1510,26 @@ a:focus-visible > .media--zoom img {
 }
 
 .newsletter-form--underline .newsletter-form__button {
-  flex-grow: 0;
-  padding-inline: 0;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: 2.75rem;
+  padding: 0;
   border: 0;
-  border-radius: 0;
   background: none;
   color: var(--color-foreground);
+  font-size: var(--text-xs);
+  font-weight: var(--font-body-weight-medium);
+  letter-spacing: var(--label-letter-spacing);
+  text-transform: var(--label-text-transform);
+  cursor: pointer;
 }
 
 .newsletter-form--underline .newsletter-form__button .icon {
   inline-size: 1rem;
   block-size: 1rem;
   transition: transform var(--hover-duration) var(--motion-ease);
-}
-
-.newsletter-form--underline .newsletter-form__button:hover {
-  opacity: 1;
 }
 
 .newsletter-form--underline .newsletter-form__button:hover .icon {

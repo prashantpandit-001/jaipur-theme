@@ -28,6 +28,12 @@
     assign show_thumbnails = false
   endif
   assign thumbs_visible = s.thumbnails_count | default: 5
+  # Stacked: without the "Show all" link every image shows, so none is left out of reach.
+  assign stack_limit = thumbs_visible
+  if s.show_all_link == false
+    assign stack_limit = 0
+  endif
+  assign gallery_gap = s.gallery_gap | default: 72
   # Gallery arrows belong to the thumbnail rail, as their settings do.
   assign show_arrows = false
   if gallery_layout == 'rail' and s.show_arrows
@@ -46,11 +52,11 @@
   {% render 'stylesheet', file: 'component-arrow-button.css', section: section %}
 {%- endif -%}
 <div
-  class="section main-product featured-product main-product--{{ gallery_layout }}{% if s.media_position == 'end' %} main-product--media-end{% endif %} color-{{ s.color_scheme }}"
-  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --gallery-width: {{ gallery_width }}%;"
+  class="section main-product featured-product main-product--{{ gallery_layout }}{% if s.media_position == 'end' %} main-product--media-end{% endif %}{% if s.full_width %} main-product--full{% endif %} color-{{ s.color_scheme }}"
+  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --gallery-width: {{ gallery_width }}%; --gallery-gap: {{ gallery_gap }};"
   data-product-root
 >
-  <div class="site-width main-product__grid">
+  <div class="{% unless s.full_width %}site-width {% endunless %}main-product__grid">
     <div class="main-product__media">
       {%- if product != blank -%}
         {% render 'gallery-frame',
@@ -60,7 +66,7 @@
           columns: s.stacked_columns,
           thumbnails: show_thumbnails,
           thumbs_visible: thumbs_visible,
-          stack_limit: thumbs_visible,
+          stack_limit: stack_limit,
           arrows: show_arrows,
           settings: s,
           ratio: s.media_ratio,
@@ -168,6 +174,24 @@
       "default": true
     },
     {
+      "type": "checkbox",
+      "id": "full_width",
+      "label": "t:sections.featured_product.settings.full_width.label",
+      "info": "t:sections.featured_product.settings.full_width.info",
+      "default": false
+    },
+    {
+      "type": "range",
+      "id": "gallery_gap",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.featured_product.settings.gallery_gap.label",
+      "info": "t:sections.featured_product.settings.gallery_gap.info",
+      "default": 72
+    },
+    {
       "type": "header",
       "content": "t:sections.main_product.settings.header_gallery"
     },
@@ -221,6 +245,14 @@
         }
       ],
       "default": "1",
+      "visible_if": "{{ section.settings.gallery_layout == 'stacked' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_all_link",
+      "label": "t:sections.featured_product.settings.show_all_link.label",
+      "info": "t:sections.featured_product.settings.show_all_link.info",
+      "default": true,
       "visible_if": "{{ section.settings.gallery_layout == 'stacked' }}"
     },
     {

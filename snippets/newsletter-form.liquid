@@ -33,7 +33,7 @@
         aria-invalid="true"
       {% endif %}
     >
-    <button type="submit" class="newsletter-form__button" name="commit">
+    <button type="submit" class="{% unless settings.signup_style == 'underline' %}button {% endunless %}newsletter-form__button" name="commit">
       <span>{{ 'newsletter.button' | t }}</span>
       {%- if settings.signup_style == 'underline' -%}
         {% render 'icon', icon: 'arrow-right' %}

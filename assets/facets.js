@@ -427,6 +427,7 @@ class CollectionFacets extends HTMLElement {
     const error = /** @type {HTMLElement|null} */ (block.querySelector('[data-load-error]'));
     if (error) error.hidden = true;
     link.setAttribute('aria-disabled', 'true');
+    block.setAttribute('aria-busy', 'true');
     if (link.dataset.labelLoading) label.textContent = link.dataset.labelLoading;
 
     try {
@@ -467,6 +468,8 @@ class CollectionFacets extends HTMLElement {
       // After a failure the button takes over from automatic loading.
       this.autoLoads = Number.POSITIVE_INFINITY;
     } finally {
+      // On success the block was replaced; after a failure it stays and is no longer busy.
+      block.removeAttribute('aria-busy');
       this.loadingMore = false;
       this.observeInfinite();
     }

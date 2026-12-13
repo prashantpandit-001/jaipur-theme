@@ -138,12 +138,13 @@
   padding-block-start: 0.4rem;
 }
 
-/* A compact stepper (28px box). One border color, the scheme's input border token, draws the box
-   and the two hairlines beside the number, so every part matches in each scheme. Focus shows one
-   ring around the whole box. The buttons look 28px but keep a 44px tall hit area through a
-   transparent layer that grows outward only (up, down and away from the number). */
+/* A compact stepper (28px box). One border color, the scheme's Secondary text at 45%
+   (--color-muted-border), draws the box and the two hairlines beside the number, so every part
+   matches in each scheme. Focus shows one ring around the whole box. The buttons look 28px but
+   keep a 44px tall hit area through a transparent layer that grows outward only (up, down and
+   away from the number). */
 .cart-line .stepper {
-  --stepper-border: var(--color-input-border);
+  --stepper-border: var(--color-muted-border);
   border: 1px solid var(--stepper-border);
 }
 

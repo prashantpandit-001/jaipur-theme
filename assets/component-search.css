@@ -169,7 +169,7 @@ search-suggestions[aria-busy] .search-field__submit {
 }
 
 .search-drawer__top .search-field__input {
-  min-height: 3rem;
+  min-height: var(--button-height);
   font-size: max(16px, var(--text-m));
 }
 

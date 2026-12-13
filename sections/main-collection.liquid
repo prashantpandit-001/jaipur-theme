@@ -110,7 +110,7 @@
 {%- paginate collection.products by s.products_per_page -%}
   <collection-facets
     class="section main-collection collection-page collection-page--{{ layout }} color-{{ s.color_scheme }}"
-    style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
+    style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --pagination-space: {{ s.pagination_space | default: 80 }};"
     data-section="{{ section.id }}"
     data-form="{{ form_id }}"
     data-drawer="{{ drawer_id }}"
@@ -639,6 +639,17 @@
       "info": "t:sections.main_collection.settings.auto_pages.info",
       "default": 3,
       "visible_if": "{{ section.settings.pagination_type == 'infinite' }}"
+    },
+    {
+      "type": "range",
+      "id": "pagination_space",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.main_collection.settings.pagination_space.label",
+      "info": "t:sections.main_collection.settings.pagination_space.info",
+      "default": 80
     },
     {
       "type": "header",

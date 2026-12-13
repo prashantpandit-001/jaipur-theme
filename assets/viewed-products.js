@@ -41,7 +41,9 @@ export function remember(url) {
 
 class ViewedProducts extends HTMLElement {
   connectedCallback() {
-    whenVisible(this, () => this.render(), '400px 0px');
+    // The element starts hidden (display: none), which never intersects: watch its section wrapper,
+    // which stays in the layout at zero height.
+    whenVisible(this.closest('.shopify-section') || this.parentElement || this, () => this.render(), '400px 0px');
   }
 
   async render() {
