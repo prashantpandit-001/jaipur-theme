@@ -181,7 +181,7 @@
 }
 
 .sticky-buy .button {
-  min-height: 2.75rem;
+  min-height: var(--button-height-compact);
   padding-inline: 1.25rem;
 }
 

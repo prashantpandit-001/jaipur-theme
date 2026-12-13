@@ -428,10 +428,26 @@
             "label": "Zoom in"
           }
         },
-        "header_buttons": "Buttons",
+        "input_radius": {
+          "label": "Input corner radius"
+        },
+        "signup_style": {
+          "label": "Signup form style",
+          "options__1": {
+            "label": "Bordered field and filled button"
+          },
+          "options__2": {
+            "label": "Underlined field and text button"
+          }
+        }
+      }
+    },
+    "buttons": {
+      "name": "Buttons",
+      "settings": {
         "button_height": {
           "label": "Button height",
-          "info": "Applies to every button, the quantity selector and form fields. Every size keeps a 44px tap area.",
+          "info": "Every button, the quantity selector and compact controls follow it. Small is 32px tall; on touch screens every size keeps a 44px tap area.",
           "options__1": {
             "label": "Small"
           },
@@ -444,9 +460,9 @@
         },
         "button_hover": {
           "label": "Button hover effect",
-          "info": "Shown on devices with a mouse or trackpad. Movement is turned off when visitors prefer reduced motion.",
+          "info": "Fill sweep slides the hover color in. Invert changes to it. Subtle lift raises the button slightly. Secondary buttons change color and border softly. Shown only with a mouse or trackpad; reduced motion keeps a plain color change.",
           "options__1": {
-            "label": "Fill"
+            "label": "Fill sweep"
           },
           "options__2": {
             "label": "Invert"
@@ -457,18 +473,6 @@
         },
         "button_radius": {
           "label": "Button corner radius"
-        },
-        "input_radius": {
-          "label": "Input corner radius"
-        },
-        "signup_style": {
-          "label": "Signup form style",
-          "options__1": {
-            "label": "Bordered field and filled button"
-          },
-          "options__2": {
-            "label": "Underlined field and text button"
-          }
         }
       }
     },

@@ -12,7 +12,7 @@
   class="card-{{ settings.card_style }}"
   {% if settings.smooth_scroll != false %}data-smooth-scroll{% endif %}
   data-motion="{{ settings.image_scroll_zoom | default: 'off' }}"
-  data-button-hover="{{ settings.button_hover | default: 'invert' }}"
+  data-button-hover="{{ settings.button_hover | default: 'fill' }}"
 >
   <head>
     {%- render 'meta-tags' -%}

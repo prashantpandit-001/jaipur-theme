@@ -60,6 +60,13 @@ slide-rail {
   }
 }
 
+/* The track is the containing block of its absolutely positioned content (visually hidden labels,
+   badges): without it they are placed against .carousel-body, outside the scrolling track, so a
+   card scrolled out of view still widens the page. */
+.carousel-track {
+  position: relative;
+}
+
 .carousel-track::-webkit-scrollbar {
   display: none;
 }

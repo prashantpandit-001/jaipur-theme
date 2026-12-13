@@ -99,21 +99,23 @@
   overflow-wrap: break-word;
 }
 
-/* Over the image: white buttons; the hover turns the primary into an outline and fills the secondary. */
+/* Over the image: white buttons. The primary's hover fills with near-black; the secondary gains a
+   faint white tint. Both keep white or near-black text, readable on any photo. */
 .hero__overlay .button {
   --button-bg: #fff;
   --button-fg: #111;
   --button-border: #fff;
-  --button-hover-bg: transparent;
+  --button-hover-bg: #111;
   --button-hover-fg: #fff;
-  --button-hover-border: #fff;
+  --button-hover-border: #111;
 }
 
 .hero__overlay .button--secondary {
   --button-bg: transparent;
   --button-fg: #fff;
-  --button-hover-bg: #fff;
-  --button-hover-fg: #111;
+  --button-hover-bg: color-mix(in srgb, #fff 14%, transparent);
+  --button-hover-fg: #fff;
+  --button-hover-border: #fff;
 }
 
 /* The largest heading size becomes a display size inside the hero. */

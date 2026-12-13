@@ -380,7 +380,7 @@ viewed-products {
   --button-hover-fg: var(--color-button-text);
   --button-hover-border: var(--color-button);
   width: 100%;
-  min-height: max(2.75rem, calc(var(--button-height) - 0.25rem));
+  min-height: var(--button-height-compact);
   padding-inline: clamp(0.5rem, 5%, 1rem);
 }
 

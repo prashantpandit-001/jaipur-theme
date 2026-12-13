@@ -416,25 +416,29 @@ a {
 }
 
 /* ---------- Buttons ----------
-   One height (--button-height, Theme settings > Art direction > Button height) and one hover for
-   every button. Each variant names its rest colors (--button-bg|fg|border) and its hover colors
-   (--button-hover-bg|fg|border); <html data-button-hover> picks how the hover applies them:
-   invert (default) swaps to the hover colors, fill sweeps the hover color in from the start
-   edge, lift raises the button 2px with a faint tint. Movement is off under reduced motion. */
+   One height and one hover for every button (Theme settings > Buttons).
+   Height: min-height is --button-height; the vertical padding only matters when a label wraps,
+   and the side padding scales with the height (2rem at Medium).
+   Colors: each variant names its rest colors (--button-bg|fg|border) and hover colors
+   (--button-hover-bg|fg|border); a primary button's hover is its own pair inverted (the label color
+   behind the button color), which every scheme keeps readable. Primary buttons follow
+   <html data-button-hover>: fill (default) sweeps the hover color in from the start edge, invert
+   changes to it, lift raises the button 2px with a faint tint. Secondary and outline buttons always change color and border softly; lift
+   raises them too. Reduced motion keeps only a plain color change. */
 .button {
   --button-bg: var(--color-button);
   --button-fg: var(--color-button-text);
   --button-border: var(--color-button);
-  --button-hover-bg: var(--color-foreground);
-  --button-hover-fg: var(--color-background);
-  --button-hover-border: var(--color-foreground);
+  --button-hover-bg: var(--color-button-text);
+  --button-hover-fg: var(--color-button);
+  --button-hover-border: var(--color-button);
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.6rem;
   min-height: var(--button-height);
-  padding: 0.6rem 2rem;
+  padding: 0.25rem calc(var(--button-height) * 0.6667);
   border: 1px solid var(--button-border);
   border-radius: var(--radius-button);
   background-color: var(--button-bg);
@@ -452,12 +456,9 @@ a {
   text-decoration: none;
   text-transform: var(--label-text-transform);
   cursor: pointer;
-  transition:
-    background-color var(--button-duration) var(--motion-ease),
-    background-size var(--button-duration) var(--motion-ease),
-    color var(--button-duration) var(--motion-ease),
-    border-color var(--button-duration) var(--motion-ease),
-    translate var(--button-duration) var(--motion-ease);
+  transition-duration: var(--button-duration);
+  transition-property: background-color, background-size, color, border-color, translate, scale;
+  transition-timing-function: var(--button-ease);
 }
 
 [dir='rtl'] .button {
@@ -468,35 +469,37 @@ a {
   --button-bg: transparent;
   --button-fg: var(--color-secondary-button-text);
   --button-border: var(--color-secondary-button-text);
-  --button-hover-bg: var(--color-secondary-button-text);
-  --button-hover-fg: var(--color-background);
-  --button-hover-border: var(--color-secondary-button-text);
+  --button-hover-bg: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+  --button-hover-fg: var(--color-foreground);
+  --button-hover-border: var(--color-foreground);
 }
 
 .button--outline {
   --button-bg: transparent;
   --button-fg: var(--color-foreground);
   --button-border: var(--color-border);
-  --button-hover-bg: transparent;
+  --button-hover-bg: color-mix(in srgb, var(--color-foreground) 4%, transparent);
   --button-hover-fg: var(--color-foreground);
   --button-hover-border: var(--color-foreground);
 }
 
 /* Hover only where a pointer can hover: on touch screens a tap would leave it stuck. */
 @media (hover: hover) {
-  :root:not([data-button-hover='fill'], [data-button-hover='lift']) .button:hover:not(:disabled, [aria-disabled='true']) {
-    --button-bg: var(--button-hover-bg);
-    --button-fg: var(--button-hover-fg);
-    --button-border: var(--button-hover-border);
-  }
-
-  :root[data-button-hover='fill'] .button:hover:not(:disabled, [aria-disabled='true']) {
+  :root:not([data-button-hover='invert'], [data-button-hover='lift'])
+    .button:not(.button--secondary, .button--outline):hover:not(:disabled, [aria-disabled='true']) {
     --button-fg: var(--button-hover-fg);
     --button-border: var(--button-hover-border);
     background-size: 100% 100%;
   }
 
-  :root[data-button-hover='lift'] .button:hover:not(:disabled, [aria-disabled='true']) {
+  :root[data-button-hover='invert'] .button:hover:not(:disabled, [aria-disabled='true']),
+  .button:is(.button--secondary, .button--outline):hover:not(:disabled, [aria-disabled='true']) {
+    --button-bg: var(--button-hover-bg);
+    --button-fg: var(--button-hover-fg);
+    --button-border: var(--button-hover-border);
+  }
+
+  :root[data-button-hover='lift'] .button:not(.button--secondary, .button--outline):hover:not(:disabled, [aria-disabled='true']) {
     --button-border: var(--button-hover-border);
     background-image: linear-gradient(color-mix(in srgb, var(--button-hover-bg) 12%, transparent) 0 0);
     background-size: 100% 100%;
@@ -509,18 +512,32 @@ a {
   }
 }
 
-.button:active:not(:disabled, [aria-disabled='true']) {
-  translate: 0 0;
+@media (prefers-reduced-motion: no-preference) {
+  .button:active:not(:disabled, [aria-disabled='true']) {
+    translate: 0 0;
+    scale: 0.985;
+    transition-duration: 100ms;
+  }
 }
 
 .button:focus-visible {
   outline: 2px solid var(--color-foreground);
   outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--color-background);
 }
 
+/* Reduced motion: no sweep and no movement, only the color change. */
 @media (prefers-reduced-motion: reduce) {
   .button {
+    background-image: none;
     transition-property: background-color, color, border-color;
+  }
+
+  @media (hover: hover) {
+    :root:not([data-button-hover='invert'], [data-button-hover='lift'])
+      .button:not(.button--secondary, .button--outline):hover:not(:disabled, [aria-disabled='true']) {
+      --button-bg: var(--button-hover-bg);
+    }
   }
 }
 
@@ -532,6 +549,37 @@ a {
 .button[aria-disabled='true'] {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* Touch screens: anything that looks shorter or narrower than 44px gets an invisible hit area of
+   44px around it, without changing the layout. Zero specificity, so a control that positions
+   itself keeps its own value. */
+@media (pointer: coarse) {
+  :where(
+      .button,
+      .button-link,
+      .pagination > li > a,
+      .collection-toolbar__filter,
+      .collection-bar__drawer-button,
+      .active-facets__chip,
+      .buy-actions__quantity .stepper__button
+    ) {
+    position: relative;
+  }
+
+  :where(
+      .button,
+      .button-link,
+      .pagination > li > a,
+      .collection-toolbar__filter,
+      .collection-bar__drawer-button,
+      .active-facets__chip,
+      .buy-actions__quantity .stepper__button
+    )::before {
+    content: '';
+    position: absolute;
+    inset: min(0px, calc((100% - 2.75rem) / 2));
+  }
 }
 
 .button[aria-busy='true'] > * {
@@ -554,7 +602,7 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  min-height: 2.75rem;
+  min-height: var(--button-height-compact);
   padding: 0;
   border: 0;
   background: none;
@@ -564,6 +612,16 @@ a {
   letter-spacing: var(--label-letter-spacing);
   text-transform: var(--label-text-transform);
   text-decoration: none;
+}
+
+@media (hover: hover) {
+  .button-link {
+    transition: color var(--button-duration) var(--button-ease);
+  }
+
+  .button-link:hover {
+    color: color-mix(in srgb, currentColor 78%, transparent);
+  }
 }
 
 .button-link > span {
@@ -1223,19 +1281,21 @@ a:focus-visible > .media--zoom img {
 .pagination > li > :is(a, span) {
   display: grid;
   place-items: center;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
+  min-width: var(--button-height-compact);
+  min-height: var(--button-height-compact);
   padding-inline: 0.5rem;
   color: inherit;
   text-decoration: none;
   font-variant-numeric: tabular-nums;
   transition:
-    background-color var(--hover-duration) var(--motion-ease),
-    color var(--hover-duration) var(--motion-ease);
+    background-color var(--button-duration) var(--button-ease),
+    color var(--button-duration) var(--button-ease);
 }
 
-.pagination > li > a:hover {
-  background-color: var(--color-surface);
+@media (hover: hover) {
+  .pagination > li > a:hover {
+    background-color: var(--color-surface);
+  }
 }
 
 .pagination > li > a:focus-visible {

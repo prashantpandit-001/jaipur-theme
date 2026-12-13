@@ -496,62 +496,6 @@
         "default": "off"
       },
       {
-        "type": "header",
-        "content": "t:settings_schema.art_direction.settings.header_buttons"
-      },
-      {
-        "type": "select",
-        "id": "button_height",
-        "label": "t:settings_schema.art_direction.settings.button_height.label",
-        "info": "t:settings_schema.art_direction.settings.button_height.info",
-        "options": [
-          {
-            "value": "small",
-            "label": "t:settings_schema.art_direction.settings.button_height.options__1.label"
-          },
-          {
-            "value": "medium",
-            "label": "t:settings_schema.art_direction.settings.button_height.options__2.label"
-          },
-          {
-            "value": "large",
-            "label": "t:settings_schema.art_direction.settings.button_height.options__3.label"
-          }
-        ],
-        "default": "medium"
-      },
-      {
-        "type": "select",
-        "id": "button_hover",
-        "label": "t:settings_schema.art_direction.settings.button_hover.label",
-        "info": "t:settings_schema.art_direction.settings.button_hover.info",
-        "options": [
-          {
-            "value": "fill",
-            "label": "t:settings_schema.art_direction.settings.button_hover.options__1.label"
-          },
-          {
-            "value": "invert",
-            "label": "t:settings_schema.art_direction.settings.button_hover.options__2.label"
-          },
-          {
-            "value": "lift",
-            "label": "t:settings_schema.art_direction.settings.button_hover.options__3.label"
-          }
-        ],
-        "default": "invert"
-      },
-      {
-        "type": "range",
-        "id": "button_radius",
-        "min": 0,
-        "max": 24,
-        "step": 2,
-        "unit": "px",
-        "label": "t:settings_schema.art_direction.settings.button_radius.label",
-        "default": 2
-      },
-      {
         "type": "range",
         "id": "input_radius",
         "min": 0,
@@ -576,6 +520,63 @@
           }
         ],
         "default": "bordered"
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.buttons.name",
+    "settings": [
+      {
+        "type": "select",
+        "id": "button_height",
+        "label": "t:settings_schema.buttons.settings.button_height.label",
+        "info": "t:settings_schema.buttons.settings.button_height.info",
+        "options": [
+          {
+            "value": "small",
+            "label": "t:settings_schema.buttons.settings.button_height.options__1.label"
+          },
+          {
+            "value": "medium",
+            "label": "t:settings_schema.buttons.settings.button_height.options__2.label"
+          },
+          {
+            "value": "large",
+            "label": "t:settings_schema.buttons.settings.button_height.options__3.label"
+          }
+        ],
+        "default": "medium"
+      },
+      {
+        "type": "select",
+        "id": "button_hover",
+        "label": "t:settings_schema.buttons.settings.button_hover.label",
+        "info": "t:settings_schema.buttons.settings.button_hover.info",
+        "options": [
+          {
+            "value": "fill",
+            "label": "t:settings_schema.buttons.settings.button_hover.options__1.label"
+          },
+          {
+            "value": "invert",
+            "label": "t:settings_schema.buttons.settings.button_hover.options__2.label"
+          },
+          {
+            "value": "lift",
+            "label": "t:settings_schema.buttons.settings.button_hover.options__3.label"
+          }
+        ],
+        "default": "fill"
+      },
+      {
+        "type": "range",
+        "id": "button_radius",
+        "min": 0,
+        "max": 24,
+        "step": 2,
+        "unit": "px",
+        "label": "t:settings_schema.buttons.settings.button_radius.label",
+        "default": 2
       }
     ]
   },

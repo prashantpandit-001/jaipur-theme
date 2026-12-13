@@ -139,15 +139,23 @@
     --grid-row-gap: clamp(min(24px, {{ settings.grid_row_gap }}px), 4vw, {{ settings.grid_row_gap }}px);
     --grid-column-gap: clamp(min(12px, {{ settings.grid_column_gap }}px), 2vw, {{ settings.grid_column_gap }}px);
     --radius-button: {{ settings.button_radius }}px;
+    /* Button height (Theme settings > Buttons). --button-height is the active size; compact controls
+       (quick add, sticky bar, pagination, toolbar) sit 0.25rem under it, never below 2rem. Touch
+       screens keep a 44px hit area around anything shorter (base.css). */
+    --button-height-small: 2rem;
+    --button-height-medium: 3rem;
+    --button-height-large: 3.5rem;
     {%- case settings.button_height -%}
-      {%- when 'small' -%}
-        --button-height: 2.75rem;
-      {%- when 'large' -%}
-        --button-height: 3.5rem;
-      {%- else -%}
-        --button-height: 3rem;
+      {%- when 'small' %}
+    --button-height: var(--button-height-small);
+      {%- when 'large' %}
+    --button-height: var(--button-height-large);
+      {%- else %}
+    --button-height: var(--button-height-medium);
     {%- endcase %}
+    --button-height-compact: max(2rem, calc(var(--button-height) - 0.25rem));
     --button-duration: 300ms;
+    --button-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
     --radius-input: {{ settings.input_radius }}px;
     --logo-width: {{ settings.logo_width }}px;
     --logo-width-mobile: {{ settings.logo_width_mobile }}px;

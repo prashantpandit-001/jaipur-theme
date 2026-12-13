@@ -99,7 +99,7 @@ read-more.is-clamped .read-more__content {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
+  min-height: var(--button-height-compact);
   padding: 0;
   border: 0;
   background: none;
@@ -131,11 +131,18 @@ read-more.is-clamped .read-more__content {
 
 .select--inline {
   width: auto;
-  min-height: 2.75rem;
-  padding-block: 0.5rem;
+  min-height: var(--button-height-compact);
+  padding-block: 0;
   border-color: transparent;
   background-color: transparent;
   font-size: max(16px, var(--text-s));
+}
+
+/* A select has no ::before, so on touch screens it keeps 44px itself. */
+@media (pointer: coarse) {
+  .select--inline {
+    min-height: max(2.75rem, var(--button-height-compact));
+  }
 }
 
 .select--inline:hover,
@@ -164,7 +171,7 @@ read-more.is-clamped .read-more__content {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
+  min-height: var(--button-height-compact);
   padding-inline: 1rem 0.75rem;
   border: 1px solid var(--color-input-border);
   border-radius: 999px;
@@ -605,7 +612,7 @@ collection-facets[aria-busy='true'] .collection-results {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
-  min-height: 2.75rem;
+  min-height: var(--button-height-compact);
   padding: 0;
   border: 0;
   background: none;
