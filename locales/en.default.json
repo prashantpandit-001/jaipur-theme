@@ -287,7 +287,8 @@
     },
     "multicolumn": {
       "carousel_label": "Columns",
-      "pause_marquee": "Pause moving columns"
+      "pause_marquee": "Pause moving columns",
+      "card_link": "Learn more"
     },
     "split_banner": {
       "block_link": "View more"

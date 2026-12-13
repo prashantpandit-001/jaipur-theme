@@ -190,16 +190,21 @@
               assign item_on_image = true
             endif
             assign media_tag = 'div'
+            # Link whole card: one stretched link over the card; the visible button turns into text.
+            assign link_whole = false
+            if b.link_whole_card and b.link != blank
+              assign link_whole = true
+            endif
             if video != blank
               assign media_tag = 'collection-video'
             endif
           -%}
           <li
-            class="multicolumn__item{% if item_on_image %} multicolumn__item--on-image multicolumn__item--{{ content_position }} multicolumn__item--text-{{ info_text }}{% endif %}"
+            class="multicolumn__item{% if link_whole %} link-area{% endif %}{% if item_on_image %} multicolumn__item--on-image multicolumn__item--{{ content_position }} multicolumn__item--text-{{ info_text }}{% endif %}"
             {{ block.shopify_attributes }}
           >
             {%- if has_media -%}
-              <{{ media_tag }} class="multicolumn__media media ratio-{{ s.image_ratio }}">
+              <{{ media_tag }} class="multicolumn__media media{% if link_whole %} media--zoom{% endif %} ratio-{{ s.image_ratio }}">
                 {%- if poster != blank -%}
                   {% render 'responsive-image', image: poster, sizes: sizes %}
                 {%- else -%}
@@ -221,7 +226,11 @@
                 <div class="rte text-{{ s.text_size }}{% unless item_on_image %} text-muted{% endunless %}">{{ b.text }}</div>
               {%- endif -%}
               {%- if b.link_label != blank and b.link != blank -%}
-                <a href="{{ b.link }}" class="button-link"><span>{{ b.link_label | escape }}</span></a>
+                {%- if link_whole -%}
+                  <span class="button-link" aria-hidden="true"><span>{{ b.link_label | escape }}</span></span>
+                {%- else -%}
+                  <a href="{{ b.link }}" class="button-link"><span>{{ b.link_label | escape }}</span></a>
+                {%- endif -%}
               {%- endif -%}
               {%- if b.mini_cards -%}
                 {%- capture cards -%}
@@ -262,6 +271,15 @@
                 {%- endif -%}
               {%- endif -%}
             </div>
+            {%- if link_whole -%}
+              {%- liquid
+                assign link_name = b.title | default: b.link_label
+                if link_name == blank
+                  assign link_name = 'sections.multicolumn.card_link' | t
+                endif
+              -%}
+              <a href="{{ b.link }}" class="stretched-link"><span class="visually-hidden">{{ link_name | escape }}</span></a>
+            {%- endif -%}
           </li>
         {%- endfor -%}
       </ul>
@@ -927,6 +945,14 @@
           "type": "url",
           "id": "link",
           "label": "t:labels.link"
+        },
+        {
+          "type": "checkbox",
+          "id": "link_whole_card",
+          "label": "t:sections.multicolumn.blocks.column.settings.link_whole_card.label",
+          "info": "t:sections.multicolumn.blocks.column.settings.link_whole_card.info",
+          "default": false,
+          "visible_if": "{{ block.settings.link != blank }}"
         },
         {
           "type": "header",

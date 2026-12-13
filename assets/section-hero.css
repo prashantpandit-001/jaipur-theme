@@ -182,3 +182,37 @@
     transition: opacity var(--motion-duration) var(--motion-ease);
   }
 }
+
+/* Link whole image or slide: the first button block's own link covers the hero (base.css
+   .link-area), so there is still one link. The image drops under the text inside the hero's stacking context, so
+   the overlay no longer needs positioning and the link's ::before reaches every edge. Later
+   buttons and other controls sit above it. A button without a link changes nothing. */
+.hero--link-whole .hero__media {
+  position: relative;
+  z-index: -1;
+}
+
+.hero--link-whole .hero__overlay {
+  position: static;
+}
+
+.hero--link-whole .hero__content > .shopify-block:has(> a[href]:is(.button, .button-link)):not(.shopify-block:has(> a[href]:is(.button, .button-link)) ~ *) > a {
+  position: static;
+}
+
+.hero--link-whole .hero__content > .shopify-block:has(> a[href]:is(.button, .button-link)):not(.shopify-block:has(> a[href]:is(.button, .button-link)) ~ *) > a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.hero--link-whole .hero__content > .shopify-block:has(> a[href]:is(.button, .button-link)):not(.shopify-block:has(> a[href]:is(.button, .button-link)) ~ *) > a:focus-visible {
+  outline: none;
+}
+
+.hero--link-whole .hero__content > .shopify-block:has(> a[href]:is(.button, .button-link)):not(.shopify-block:has(> a[href]:is(.button, .button-link)) ~ *) > a:focus-visible::before {
+  box-shadow:
+    inset 0 0 0 2px var(--color-background),
+    inset 0 0 0 4px var(--color-foreground);
+}

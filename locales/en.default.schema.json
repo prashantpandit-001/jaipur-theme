@@ -1014,6 +1014,10 @@
         },
         "overlay_opacity": {
           "label": "Image overlay"
+        },
+        "link_whole_image": {
+          "label": "Link whole image",
+          "info": "The whole image goes to the first button's link."
         }
       },
       "presets": {
@@ -1406,6 +1410,10 @@
             },
             "card_link": {
               "info": "For a custom card."
+            },
+            "link_whole_card": {
+              "label": "Link whole card",
+              "info": "The whole card goes to the link. The button stays visible as a label."
             }
           }
         }
@@ -2634,7 +2642,13 @@
       }
     },
     "slide": {
-      "name": "Slide"
+      "name": "Slide",
+      "settings": {
+        "link_whole_slide": {
+          "label": "Link whole slide",
+          "info": "The whole slide goes to the first button's link."
+        }
+      }
     },
     "mini_cards": {
       "name": "Mini cards",

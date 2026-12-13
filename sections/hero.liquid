@@ -34,7 +34,7 @@
 -%}
 
 <div
-  class="hero hero--{{ section.settings.height }} color-{{ section.settings.color_scheme }}"
+  class="hero hero--{{ section.settings.height }}{% if section.settings.link_whole_image %} hero--link-whole link-area{% endif %} color-{{ section.settings.color_scheme }}"
   style="--overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};"
 >
   {% render 'hero-media', image: section.settings.image, image_mobile: section.settings.image_mobile, video: section.settings.video, priority: priority %}
@@ -104,6 +104,13 @@
       "unit": "%",
       "label": "t:sections.hero.settings.overlay_opacity.label",
       "default": 30
+    },
+    {
+      "type": "checkbox",
+      "id": "link_whole_image",
+      "label": "t:sections.hero.settings.link_whole_image.label",
+      "info": "t:sections.hero.settings.link_whole_image.info",
+      "default": false
     },
     {
       "type": "color_scheme",
