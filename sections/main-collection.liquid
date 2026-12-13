@@ -63,9 +63,11 @@
   endif
   assign columns_mobile = s.columns_mobile | default: '2'
 
+  # Pagination: "Page numbers" shows a Previous page and a Next page button; the other styles
+  # append pages in place. Saved values keep their meaning.
   assign pagination = s.pagination_type
   unless pagination == 'load_more' or pagination == 'infinite'
-    assign pagination = 'numbers'
+    assign pagination = 'next_previous'
   endunless
 
   if layout == 'sidebar'
@@ -109,8 +111,8 @@
 
 {%- paginate collection.products by s.products_per_page -%}
   <collection-facets
-    class="section main-collection collection-page collection-page--{{ layout }} color-{{ s.color_scheme }}"
-    style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --pagination-space: {{ s.pagination_space | default: 80 }};"
+    class="section main-collection collection-page collection-page--{{ layout }}"
+    style="--pagination-space: {{ s.pagination_space | default: 48 }}; --pagination-space-bottom: {{ s.pagination_space_bottom | default: 64 }};"
     data-section="{{ section.id }}"
     data-form="{{ form_id }}"
     data-drawer="{{ drawer_id }}"
@@ -310,22 +312,7 @@
               {%- endif -%}
             </div>
           {%- else -%}
-            {%- if pagination != 'numbers' and paginate.previous -%}
-              <div class="load-previous" data-previous>
-                <a
-                  class="button button--secondary"
-                  href="{{ paginate.previous.url }}"
-                  data-load-previous
-                  data-label-loading="{{ 'general.pagination.loading' | t | escape }}"
-                >
-                  <span data-load-label>{{ 'general.pagination.load_previous' | t }}</span>
-                </a>
-                <p class="load-more__error caption" hidden data-load-error>
-                  {{ 'general.pagination.error' | t }}
-                  <button type="button" class="button-link" data-load-retry>{{ 'general.pagination.retry' | t }}</button>
-                </p>
-              </div>
-            {%- endif -%}
+            {% render 'pagination', paginate: paginate, style: pagination, button_style: s.pagination_button_style, position: 'before' %}
             <ul
               id="product-grid-{{ section.id }}"
               class="grid product-grid collection-products collection-products--mobile-{{ columns_mobile }}"
@@ -350,13 +337,7 @@
                 {%- endfor -%}
               {%- endfor -%}
             </ul>
-            {% render 'pagination',
-              paginate: paginate,
-              style: pagination,
-              show_count: true,
-              show_progress: s.show_progress,
-              auto_pages: s.auto_pages
-            %}
+            {% render 'pagination', paginate: paginate, style: pagination, button_style: s.pagination_button_style %}
           {%- endif -%}
         </div>
       </div>
@@ -622,23 +603,16 @@
       "default": "numbers"
     },
     {
-      "type": "checkbox",
-      "id": "show_progress",
-      "label": "t:sections.main_collection.settings.show_progress.label",
-      "info": "t:sections.main_collection.settings.show_progress.info",
-      "default": true,
-      "visible_if": "{{ section.settings.pagination_type != 'numbers' }}"
-    },
-    {
-      "type": "range",
-      "id": "auto_pages",
-      "min": 1,
-      "max": 5,
-      "step": 1,
-      "label": "t:sections.main_collection.settings.auto_pages.label",
-      "info": "t:sections.main_collection.settings.auto_pages.info",
-      "default": 3,
-      "visible_if": "{{ section.settings.pagination_type == 'infinite' }}"
+      "type": "select",
+      "id": "pagination_button_style",
+      "label": "t:labels.button_style",
+      "info": "t:sections.main_collection.settings.pagination_button_style.info",
+      "options": [
+        { "value": "primary", "label": "t:options.button_style.primary" },
+        { "value": "secondary", "label": "t:options.button_style.secondary" },
+        { "value": "tertiary", "label": "t:options.button_style.tertiary" }
+      ],
+      "default": "secondary"
     },
     {
       "type": "range",
@@ -649,7 +623,18 @@
       "unit": "px",
       "label": "t:sections.main_collection.settings.pagination_space.label",
       "info": "t:sections.main_collection.settings.pagination_space.info",
-      "default": 80
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "pagination_space_bottom",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.main_collection.settings.pagination_space_bottom.label",
+      "info": "t:sections.main_collection.settings.pagination_space_bottom.info",
+      "default": 64
     },
     {
       "type": "header",

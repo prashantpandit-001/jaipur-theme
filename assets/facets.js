@@ -6,9 +6,9 @@
  *   closed by a click outside, Escape or tabbing away) and accordions in the sidebar and drawer
  * - Active filter chips, clear all and page links load in place
  * - Load more appends the next page (and "Load previous" prepends the one before); infinite scroll
- *   loads pages one at a time near the end of the grid, then hands over to the button so the
- *   footer stays reachable. Both keep filters and sort, update ?page=, announce what loaded and
- *   show a retry on failure
+ *   loads pages one at a time as the end of the grid nears and stops after the last page. Both
+ *   keep filters and sort, update ?page=, fade the new cards in and announce what loaded; after
+ *   a failure a short message shows and the Load more button tries again
  * - History: every change gets its own URL; back and forward re-render the results
  * - Focus stays on the control that changed; after links, focus moves to the results count;
  *   the new result count is announced
@@ -54,7 +54,7 @@ class CollectionFacets extends HTMLElement {
     this.formHome = this.form?.parentElement || null;
     // The bar styles the form as a row of dropdowns; in the drawer it is plain accordions.
     this.barForm = Boolean(this.form?.classList.contains('facets--bar'));
-    this.autoLoads = 0;
+    this.infiniteFailed = false;
     this.sortGroup = this.querySelector('[data-sort-slot] [data-facet-sort]');
     this.sortHome = this.sortGroup?.parentElement || null;
     this.querySelector('[data-facets-open]')?.addEventListener('click', () => this.placeForm(true), { signal });
@@ -294,13 +294,6 @@ class CollectionFacets extends HTMLElement {
       return;
     }
 
-    const retry = event.target.closest('[data-load-retry]');
-    if (retry) {
-      const link = retry.closest('[data-pagination], [data-previous]')?.querySelector('[data-load-more], [data-load-previous]');
-      if (link instanceof HTMLAnchorElement) this.loadMore(link, { prepend: link.hasAttribute('data-load-previous') });
-      return;
-    }
-
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
 
     const loadMore = event.target.closest('[data-load-more], [data-load-previous]');
@@ -338,22 +331,22 @@ class CollectionFacets extends HTMLElement {
   }
 
   /**
-   * Infinite scroll: the pagination block under the grid is the sentinel. Pages load one at a
-   * time while it is within 400px of the viewport; after the set number of automatic loads the
-   * Load more button shows instead, so the footer can be reached.
+   * Infinite scroll: the pagination block under the grid is the sentinel. A page loads when it
+   * comes within 600px of the viewport, one at a time; the block is gone after the last page, so
+   * loading stops. After a failure the hidden Load more button shows and takes over.
    */
   observeInfinite() {
     this.infinite?.disconnect();
     const block = this.querySelector('[data-infinite]');
     const link = block?.querySelector('[data-load-more]');
-    if (!(block instanceof HTMLElement) || !(link instanceof HTMLAnchorElement) || !('IntersectionObserver' in window)) return;
-    const limit = Number(block.dataset.autoPages) || 3;
-    const auto = this.autoLoads < limit;
-    block.classList.toggle('is-auto', auto);
-    if (!auto) return;
+    if (!(block instanceof HTMLElement) || !(link instanceof HTMLAnchorElement)) return;
+    if (this.infiniteFailed || !('IntersectionObserver' in window)) {
+      link.hidden = false;
+      return;
+    }
     this.infinite = new IntersectionObserver((entries) => {
       if (entries.some((entry) => entry.isIntersecting)) this.loadMore(link, { auto: true });
-    }, { rootMargin: '400px 0px' });
+    }, { rootMargin: '600px 0px' });
     this.infinite.observe(block);
   }
 
@@ -376,8 +369,8 @@ class CollectionFacets extends HTMLElement {
       this.swap(source);
       if (push) window.history.pushState({ facets: true }, '', url);
       this.applyColumns();
-      // New results start from their first page: appended pages are gone, auto loading restarts.
-      this.autoLoads = 0;
+      // New results start from their first page: appended pages are gone, infinite scroll restarts.
+      this.infiniteFailed = false;
       this.observeInfinite();
 
       const count = this.querySelector('[data-update-key="count"]') || source.querySelector('[data-update-key="count"]');
@@ -411,7 +404,7 @@ class CollectionFacets extends HTMLElement {
 
   /**
    * Appends the next page (or prepends the previous one) to the grid. Only the clicked link
-   * changes while it loads: it is marked disabled and reads "Loading…".
+   * changes while it loads: it is marked disabled and reads "Loading".
    * @param {HTMLAnchorElement} link
    * @param {{ auto?: boolean, prepend?: boolean }} [options]
    */
@@ -428,7 +421,7 @@ class CollectionFacets extends HTMLElement {
     if (error) error.hidden = true;
     link.setAttribute('aria-disabled', 'true');
     block.setAttribute('aria-busy', 'true');
-    if (link.dataset.labelLoading) label.textContent = link.dataset.labelLoading;
+    if (!auto && link.dataset.labelLoading) label.textContent = link.dataset.labelLoading;
 
     try {
       const url = new URL(link.href);
@@ -436,6 +429,7 @@ class CollectionFacets extends HTMLElement {
       const items = [...(doc.querySelector('[data-product-grid]')?.children || [])];
       if (!items.length) throw new Error('No products');
       const products = items.filter((item) => !item.hasAttribute('data-editorial-tile'));
+      this.fadeIn(items);
 
       if (prepend) {
         grid.prepend(...items);
@@ -449,12 +443,9 @@ class CollectionFacets extends HTMLElement {
         else block.remove();
         // Reloading or coming back keeps the visitor on the page they reached.
         window.history.replaceState({ facets: true }, '', `${url.pathname}${url.search}`);
-        if (auto) this.autoLoads += 1;
       }
 
-      const status = this.querySelector('[data-load-count]')?.textContent?.trim() || '';
-      const loaded = t(products.length === 1 ? 'products_loaded_one' : 'products_loaded_other', { count: products.length });
-      announce(`${loaded} ${status}`.trim());
+      announce(t(products.length === 1 ? 'products_loaded_one' : 'products_loaded_other', { count: products.length }));
       // A click moves focus to the first new product; automatic loads leave focus alone.
       const firstLink = products[0]?.querySelector('a[href]:not([tabindex="-1"])');
       if (!auto && firstLink instanceof HTMLElement) firstLink.focus();
@@ -463,16 +454,36 @@ class CollectionFacets extends HTMLElement {
       link.removeAttribute('aria-disabled');
       if (error) {
         error.hidden = false;
-        announce(error.firstChild?.textContent?.trim() || '');
+        announce(error.textContent?.trim() || '');
       }
-      // After a failure the button takes over from automatic loading.
-      this.autoLoads = Number.POSITIVE_INFINITY;
+      // After a failure the button takes over from infinite scroll; a click tries again.
+      if (!prepend) this.infiniteFailed = true;
     } finally {
       // On success the block was replaced; after a failure it stays and is no longer busy.
       block.removeAttribute('aria-busy');
       this.loadingMore = false;
       this.observeInfinite();
     }
+  }
+
+  /**
+   * New cards fade in, opacity only, 40ms apart (capped so a page is in within half a second).
+   * Skipped when motion is reduced. @param {Element[]} items
+   */
+  fadeIn(items) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    items.forEach((item, index) => {
+      if (!(item instanceof HTMLElement)) return;
+      item.style.setProperty('--enter-index', String(Math.min(index, 6)));
+      item.classList.add('is-entering');
+      const done = (/** @type {AnimationEvent} */ event) => {
+        if (event.target !== item) return;
+        item.classList.remove('is-entering');
+        item.style.removeProperty('--enter-index');
+        item.removeEventListener('animationend', done);
+      };
+      item.addEventListener('animationend', done);
+    });
   }
 }
 

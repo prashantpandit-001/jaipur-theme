@@ -1759,17 +1759,16 @@
           },
           "options__infinite": "Infinite scroll"
         },
-        "show_progress": {
-          "label": "Show progress bar",
-          "info": "A thin bar under the product count shows how much of the collection is on the page."
-        },
-        "auto_pages": {
-          "label": "Auto-load pages before showing a button",
-          "info": "After this many pages load on scroll, a Load more button shows so the footer stays reachable."
+        "pagination_button_style": {
+          "info": "Applies to the Load more, Load previous, Previous page and Next page buttons. With infinite scroll the button shows only if a page fails to load."
         },
         "pagination_space": {
-          "label": "Pagination spacing",
-          "info": "Space between the products and the pagination, on desktop. Smaller screens scale it down."
+          "label": "Space above pagination",
+          "info": "Space between the products and the pagination buttons, on desktop. Smaller screens scale it down."
+        },
+        "pagination_space_bottom": {
+          "label": "Space below pagination",
+          "info": "Space between the end of the product grid and the footer, on desktop. Smaller screens scale it down."
         },
         "header_filters": {
           "content": "Filtering and sorting"

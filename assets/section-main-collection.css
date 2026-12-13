@@ -131,6 +131,7 @@ read-more.is-clamped .read-more__content {
 
 .select--inline {
   width: auto;
+  block-size: auto;
   min-height: var(--button-height-compact);
   padding-block: 0;
   border-color: transparent;
@@ -496,82 +497,31 @@ collection-facets[aria-busy='true'] .collection-results {
   border-block-start: 1px solid var(--color-border);
 }
 
-/* Load more and infinite scroll */
-/* Load more: the count line, a thin progress bar, then the button. Infinite scroll shows a quiet
-   "Loading…" caption while a page loads (aria-busy on the block), and a short closing line at
-   the end. The space above comes from --pagination-space (base.css). */
-.load-more {
+/* Load more, infinite scroll and Previous page / Next page: the theme's buttons, centered, with
+   the space above from --pagination-space (base.css). The Button style setting picks the class. */
+.load-more,
+.load-previous {
   display: grid;
   justify-items: center;
-  gap: 1rem;
+  gap: 0.75rem;
   text-align: center;
 }
 
-.load-more__button {
+.load-more .button,
+.load-previous .button {
   min-width: min(14rem, 100%);
 }
 
-.load-more__loading {
-  display: none;
-  margin: 0;
-  color: var(--color-muted);
+.pagination-steps .button {
+  min-width: min(11rem, 100%);
 }
 
-.load-more.is-auto[aria-busy='true'] .load-more__loading {
-  display: block;
-}
-
-.load-more__end {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  color: var(--color-muted);
-}
-
-.load-more__end::before,
-.load-more__end::after {
-  content: '';
-  width: 2.5rem;
-  border-block-start: 1px solid var(--color-border);
-}
-
-.load-more__count,
-.load-more__end,
 .load-more__error {
   margin: 0;
+  color: var(--color-muted);
 }
 
-.load-more__bar {
-  width: min(12rem, 60%);
-  height: 1px;
-  background: var(--color-border);
-}
-
-.load-more__bar > span {
-  display: block;
-  height: 100%;
-  background: var(--color-foreground);
-  transform: scaleX(var(--progress, 0));
-  transform-origin: left;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .load-more__bar > span {
-    animation: load-more-fill 400ms var(--motion-ease) both;
-  }
-}
-
-@keyframes load-more-fill {
-  from {
-    transform: scaleX(var(--progress-from, 0));
-  }
-}
-
-[dir='rtl'] .load-more__bar > span {
-  transform-origin: right;
-}
-
-/* While a page loads the link only stops taking clicks; its label reads "Loading…". */
+/* While a page loads the link only stops taking clicks and reads "Loading": no spinner, no dimming. */
 [data-load-more][aria-disabled='true'],
 [data-load-previous][aria-disabled='true'] {
   opacity: 1;
@@ -579,17 +529,41 @@ collection-facets[aria-busy='true'] .collection-results {
   cursor: default;
 }
 
-/* Infinite scroll: the button waits until the automatic pages are used up. */
-.load-more.is-auto .load-more__button {
-  display: none;
+.load-previous {
+  margin-block-end: clamp(2rem, 4vw, 3rem);
 }
 
-.load-previous {
-  display: grid;
-  justify-items: center;
-  gap: 1rem;
-  margin-block-end: clamp(2rem, 4vw, 3rem);
-  text-align: center;
+.pagination-steps {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+@media (max-width: 749px) {
+  .load-more .button,
+  .load-previous .button {
+    width: 100%;
+  }
+
+  .pagination-steps .button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+/* Appended pages fade in, opacity only, each card a little after the one before. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-product-grid] > .is-entering {
+    animation: fade-in 300ms var(--motion-ease) calc(var(--enter-index, 0) * 40ms) both;
+  }
+}
+
+/* Space below the grid and its pagination, before the footer (--pagination-space-bottom, px).
+   The section root is a custom element, inline by default, where block padding moves nothing. */
+.collection-page {
+  display: block;
+  padding-block: 0 calc(var(--pagination-space-bottom, 64) * clamp(0.6px, 0.0694vw, 1px));
 }
 
 /* List collections */
@@ -937,11 +911,6 @@ collection-facets[aria-busy='true'] .collection-results__progress::before {
     animation: none;
     opacity: 0.6;
   }
-}
-
-.pagination-nav__count {
-  margin: 0 0 1rem;
-  text-align: center;
 }
 
 /* ---------- Editorial tiles in the grid ----------

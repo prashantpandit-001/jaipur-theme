@@ -53,9 +53,13 @@
   overflow: hidden;
 }
 
+/* The space above "Read article" sits outside its box, so its label stays centered. */
+.article-card__info > :has(+ .article-card__more) {
+  margin-block-end: 0.4rem;
+}
+
 .article-card__more {
   margin-block-start: auto;
-  padding-block-start: 0.4rem;
 }
 
 @media (hover: hover) {

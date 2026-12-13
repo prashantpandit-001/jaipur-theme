@@ -60,10 +60,6 @@
       {%- if rule.max -%}{{ 'products.product.quantity.maximum_of' | t: quantity: rule.max }}{%- endif -%}
     </p>
   {%- endif -%}
-  {%- assign in_cart = cart | item_count_for_variant: variant.id -%}
-  {%- if in_cart > 0 -%}
-    <p class="stepper__rules caption">{{ 'products.product.quantity.in_cart' | t: quantity: in_cart }}</p>
-  {%- endif -%}
   {%- if variant.quantity_price_breaks.size > 0 -%}
     <details class="volume-pricing">
       <summary class="volume-pricing__summary caption">{{ 'products.product.volume_pricing.title' | t }}</summary>

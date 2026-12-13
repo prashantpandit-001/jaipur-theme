@@ -5,7 +5,10 @@
 }
 
 .search-form__input {
+  block-size: auto;
+  min-block-size: var(--button-height);
   border: 0;
+  padding-block: 0.75rem;
   padding-inline: 0 3.25rem;
   background: transparent;
   font-family: var(--font-heading-family);

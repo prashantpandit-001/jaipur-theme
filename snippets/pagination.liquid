@@ -1,68 +1,88 @@
 {%- doc -%}
-  Accessible pagination: numbered links, a load more button that appends the next page, or
-  infinite scroll (pages load as the visitor nears the end, then the button takes over).
-  Load more is a real link to the next page, so visitors without JavaScript and crawlers reach
-  every product.
+  Accessible pagination in four styles. Every style is built from real links to other pages, so
+  visitors without JavaScript and crawlers reach every product.
+  - numbers: numbered links in one joined box (blog, article comments, account pages)
+  - next_previous: a "Previous page" and a "Next page" button side by side
+  - load_more: one button that appends the next page
+  - infinite: pages append as the visitor nears the end; the button shows only if a page fails
 
   @param {object} paginate - The paginate object
-  @param {string} [style] - numbers, load_more or infinite. Default numbers.
-  @param {boolean} [show_count] - With numbers, show "Showing 25–48 of 120" above the links
-  @param {boolean} [show_progress] - With load more and infinite scroll, show a thin progress bar
-  @param {number} [auto_pages] - With infinite scroll, pages loaded on scroll before the button shows (default 3)
+  @param {string} [style] - numbers, next_previous, load_more or infinite. Default numbers.
+  @param {string} [button_style] - primary, secondary or tertiary, for every style but numbers. Default secondary.
+  @param {string} [position] - before: render only the "Load previous products" button that goes above
+    the grid, for load more and infinite scroll opened on page 2 or later. Default: the pagination under the grid.
 {%- enddoc -%}
 {%- if paginate.pages > 1 -%}
-  {%- if style == 'load_more' or style == 'infinite' -%}
-    {%- liquid
-      assign shown = paginate.current_offset | plus: paginate.page_size | at_most: paginate.items
-      assign progress = shown | times: 1.0 | divided_by: paginate.items
-      assign progress_from = paginate.current_offset | times: 1.0 | divided_by: paginate.items
-      assign auto_pages = auto_pages | default: 3
-    -%}
-    <div
-      class="load-more"
-      data-pagination
-      {% if style == 'infinite' %}
-        data-infinite data-auto-pages="{{ auto_pages }}"
-      {% endif %}
-    >
-      <p class="caption load-more__count" data-load-count>
-        {{- 'general.pagination.showing' | t: shown: shown, total: paginate.items -}}
-      </p>
-      {%- if show_progress -%}
-        <div class="load-more__bar" aria-hidden="true"><span style="--progress: {{ progress }}; --progress-from: {{ progress_from }};"></span></div>
+  {%- liquid
+    case button_style
+      when 'primary'
+        assign button_class = 'button'
+      when 'tertiary'
+        assign button_class = 'button-link button-link--plain'
+      else
+        assign button_class = 'button button--secondary'
+    endcase
+  -%}
+  {%- if position == 'before' -%}
+    {%- if style == 'load_more' or style == 'infinite' -%}
+      {%- if paginate.previous -%}
+        <div class="load-previous" data-previous>
+          <a
+            class="{{ button_class }} load-more__button"
+            href="{{ paginate.previous.url }}"
+            data-load-previous
+            data-label-loading="{{ 'general.pagination.loading' | t | escape }}"
+          >
+            <span data-load-label>{{ 'general.pagination.load_previous' | t }}</span>
+          </a>
+          <p class="load-more__error caption" hidden data-load-error>{{ 'general.pagination.error' | t }}</p>
+        </div>
       {%- endif -%}
-      {%- if style == 'infinite' and paginate.next -%}
-        <p class="caption load-more__loading" aria-hidden="true">{{ 'general.pagination.loading' | t }}</p>
-      {%- endif -%}
-      {%- if paginate.next -%}
-        {%- comment -%} A real link: it loads the next page without JavaScript and for crawlers. {%- endcomment -%}
+    {%- endif -%}
+  {%- elsif style == 'load_more' or style == 'infinite' -%}
+    {%- comment -%} On the last page nothing renders, so no empty space is left under the grid. {%- endcomment -%}
+    {%- if paginate.next -%}
+      <div class="load-more" data-pagination{% if style == 'infinite' %} data-infinite{% endif %}>
+        {%- comment -%}
+          A real link to the next page. With infinite scroll it stays hidden while pages load on
+          scroll and shows only after a failed load; the noscript copy serves visitors without JavaScript.
+        {%- endcomment -%}
         <a
-          class="button button--secondary load-more__button"
+          class="{{ button_class }} load-more__button"
           href="{{ paginate.next.url }}"
           data-load-more
           data-label-loading="{{ 'general.pagination.loading' | t | escape }}"
+          {% if style == 'infinite' %}
+            hidden
+          {% endif %}
         >
           <span data-load-label>{{ 'general.pagination.load_more' | t }}</span>
         </a>
-        <p class="load-more__error caption" hidden data-load-error>
-          {{ 'general.pagination.error' | t }}
-          <button type="button" class="button-link" data-load-retry>{{ 'general.pagination.retry' | t }}</button>
-        </p>
-      {%- else -%}
-        <p class="caption load-more__end">{{ 'general.pagination.end' | t }}</p>
+        {%- if style == 'infinite' -%}
+          <noscript>
+            <a class="{{ button_class }} load-more__button" href="{{ paginate.next.url }}">
+              <span>{{ 'general.pagination.load_more' | t }}</span>
+            </a>
+          </noscript>
+        {%- endif -%}
+        <p class="load-more__error caption" hidden data-load-error>{{ 'general.pagination.error' | t }}</p>
+      </div>
+    {%- endif -%}
+  {%- elsif style == 'next_previous' -%}
+    <nav class="pagination-nav pagination-steps" aria-label="{{ 'general.pagination.label' | t }}" data-pagination>
+      {%- if paginate.previous -%}
+        <a class="{{ button_class }} pagination-steps__link" href="{{ paginate.previous.url }}" rel="prev">
+          <span>{{ 'general.pagination.previous' | t }}</span>
+        </a>
       {%- endif -%}
-    </div>
+      {%- if paginate.next -%}
+        <a class="{{ button_class }} pagination-steps__link" href="{{ paginate.next.url }}" rel="next">
+          <span>{{ 'general.pagination.next' | t }}</span>
+        </a>
+      {%- endif -%}
+    </nav>
   {%- else -%}
     <nav class="pagination-nav" aria-label="{{ 'general.pagination.label' | t }}" data-pagination>
-      {%- if show_count -%}
-        {%- liquid
-          assign first_item = paginate.current_offset | plus: 1
-          assign last_item = paginate.current_offset | plus: paginate.page_size | at_most: paginate.items
-        -%}
-        <p class="caption pagination-nav__count">
-          {{- 'general.pagination.showing_range' | t: from: first_item, to: last_item, total: paginate.items -}}
-        </p>
-      {%- endif -%}
       {%- liquid
         # One joined row of cells. Below 750px only the first and last page and the current page
         # with one neighbour each side show: parts further out carry pagination__wide, and an

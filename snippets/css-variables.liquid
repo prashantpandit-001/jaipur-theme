@@ -157,6 +157,14 @@
     --button-duration: 300ms;
     --button-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
     --radius-input: {{ settings.input_radius }}px;
+    /* Form fields (text fields, selects, text areas, the signup form). Sizes live here; colors
+       come with each color scheme below. The field matches the button height, so a field and its
+       button line up; touch screens raise both to 44px (base.css). */
+    --field-height: var(--button-height);
+    --field-padding-inline: 1rem;
+    --field-font-size: max(16px, var(--text-m));
+    --field-placeholder-size: max(0.875rem, var(--text-s));
+    --field-duration: 200ms;
     --logo-width: {{ settings.logo_width }}px;
     --logo-width-mobile: {{ settings.logo_width_mobile }}px;
 
@@ -192,6 +200,11 @@
       --color-secondary-button-text: {{ scheme.settings.secondary_button_label }};
       --color-border: {{ scheme.settings.border }};
       --color-input-border: {{ scheme.settings.muted }};
+      /* Field colors: the border is --color-input-border, focus darkens it to the text color, and
+         the placeholder is Secondary text moved 20% toward the text color, so it never drops under
+         the contrast of Secondary text itself. */
+      --field-border-focus: {{ fg }};
+      --field-placeholder: color-mix(in srgb, {{ scheme.settings.muted }} 80%, {{ fg }});
       --color-muted-border: color-mix(in srgb, {{ scheme.settings.muted }} 45%, transparent);
       --color-decorative: {{ scheme.settings.decorative }};
       --color-badge: {{ scheme.settings.badge }};

@@ -356,35 +356,94 @@
   display: none;
 }
 
-/* Dynamic checkout belongs to Shopify: only its height and corners follow Add to cart,
-   through Shopify's accelerated checkout variables. Colors come from the store's settings. */
+/* Dynamic checkout belongs to Shopify. Its height and corners follow Add to cart through Shopify's
+   accelerated checkout variables; branded buttons (Shop Pay, Apple Pay, Google Pay, PayPal) draw
+   their own inside that box. The box keeps the button height while the buttons load, so nothing
+   moves when they appear. */
 .buy-actions shopify-accelerated-checkout {
   --shopify-accelerated-checkout-button-block-size: var(--button-height);
   --shopify-accelerated-checkout-button-border-radius: var(--radius-button);
 }
 
-.shopify-payment-button__button {
+.buy-actions .shopify-payment-button {
   min-height: var(--button-height);
-  border-radius: var(--radius-button);
-  font-family: var(--font-body-family);
 }
 
-/* The unbranded "Buy it now" button has no store colors of its own: give it the
-   color scheme's secondary button colors so its text keeps 4.5:1 contrast. */
-.shopify-payment-button__button--unbranded {
+/* The unbranded "Buy it now" button: Shopify gives it display: block and 1em 2em padding inside a
+   box of fixed height, which pushes the label down at small heights. Here it takes the theme's
+   button type, centers the label with flex and keeps padding only at the sides. With no store
+   colors of its own it uses the scheme's secondary button colors (4.5:1) and the secondary hover. */
+.buy-actions .shopify-payment-button__button--unbranded {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--button-height);
+  margin: 0;
+  padding-block: 0;
+  padding-inline: calc(var(--button-height) * 0.6667);
+  border: 1px solid var(--color-secondary-button-text);
+  border-radius: var(--radius-button);
   background-color: transparent;
   color: var(--color-secondary-button-text);
-  border: 1px solid var(--color-secondary-button-text);
-  transition:
-    background-color var(--hover-duration) var(--motion-ease),
-    color var(--hover-duration) var(--motion-ease);
+  font-family: var(--font-body-family);
+  font-size: var(--text-xs);
+  font-weight: var(--font-body-weight-medium);
+  letter-spacing: var(--label-letter-spacing);
+  text-transform: var(--label-text-transform);
+  transition-duration: var(--button-duration);
+  transition-property: background-color, color, border-color, translate, scale;
+  transition-timing-function: var(--button-ease);
 }
 
 @media (hover: hover) {
-  .shopify-payment-button__button--unbranded:hover:not([disabled]) {
-    background-color: var(--color-secondary-button-text);
-    color: var(--color-background);
+  .buy-actions .shopify-payment-button__button--unbranded:hover:not([disabled]) {
+    border-color: var(--color-foreground);
+    background-color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
+    color: var(--color-foreground);
   }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :root[data-button-hover='lift'] .buy-actions .shopify-payment-button__button--unbranded:hover:not([disabled]) {
+    translate: 0 -2px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .buy-actions .shopify-payment-button__button--unbranded:active:not([disabled]) {
+    translate: 0 0;
+    scale: 0.985;
+    transition-duration: 100ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buy-actions .shopify-payment-button__button--unbranded {
+    transition-property: background-color, color, border-color;
+  }
+}
+
+.buy-actions .shopify-payment-button__button--unbranded:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 5px var(--color-background);
+}
+
+/* "More payment options": a centered text link with the compact control height. */
+.buy-actions .shopify-payment-button__more-options {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--button-height-compact);
+  margin: 0;
+  padding-block: 0;
+  color: var(--color-foreground);
+  font-family: var(--font-body-family);
+  font-size: var(--text-xs);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 
 /* "Notify me" replaces the row; the hidden submit button still marks the variant as not buyable. */

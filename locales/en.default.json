@@ -173,12 +173,8 @@
       "next": "Next page",
       "page": "Page {{ number }}",
       "load_more": "Load more",
-      "showing": "Showing {{ shown }} of {{ total }} products",
-      "showing_range": "Showing {{ from }}–{{ to }} of {{ total }}",
-      "loading": "Loading…",
-      "end": "You've seen all products",
+      "loading": "Loading",
       "error": "Couldn't load more products.",
-      "retry": "Try again",
       "load_previous": "Load previous products",
       "loaded_one": "{{ count }} more product loaded.",
       "loaded_other": "{{ count }} more products loaded."
@@ -346,7 +342,6 @@
         "multiples_of": "Sold in multiples of {{ quantity }}.",
         "minimum_of": "Minimum of {{ quantity }}.",
         "maximum_of": "Maximum of {{ quantity }}.",
-        "in_cart": "{{ quantity }} in cart",
         "stock_limit": "Only {{ quantity }} available."
       },
       "selling_plans": {
