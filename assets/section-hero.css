@@ -169,9 +169,9 @@
     .hero .hero__media .scroll-zoom {
       animation:
         hero-settle calc(var(--motion-duration) * 6) var(--motion-ease) both,
-        scroll-zoom linear both;
+        theme-zoom linear both;
       animation-timeline: auto, view();
-      animation-range: normal, entry 0% cover 60%;
+      animation-range: normal, cover 0% cover 100%;
     }
   }
 }
