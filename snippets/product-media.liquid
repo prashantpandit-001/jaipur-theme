@@ -13,12 +13,12 @@
 -%}
 {%- case media.media_type -%}
   {%- when 'image' -%}
-    {% render 'responsive-image', image: media, sizes: sizes, widths: widths, priority: priority, scroll_zoom: false %}
+    {% render 'responsive-image', image: media, sizes: sizes, widths: widths, priority: priority %}
   {%- when 'video', 'external_video', 'model' -%}
     <poster-media class="product-media__deferred">
       <button type="button" class="product-media__poster" data-deferred-trigger>
         {%- if poster -%}
-          {% render 'responsive-image', image: poster, sizes: sizes, widths: widths, priority: priority, alt: '', scroll_zoom: false %}
+          {% render 'responsive-image', image: poster, sizes: sizes, widths: widths, priority: priority, alt: '' %}
         {%- endif -%}
         <span class="product-media__play">
           {%- if media.media_type == 'model' -%}

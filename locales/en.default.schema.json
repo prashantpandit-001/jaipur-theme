@@ -419,7 +419,7 @@
         },
         "image_scroll_zoom": {
           "label": "Image zoom on scroll",
-          "info": "Hero, split banner, image with text and collection grid images grow slightly as they scroll into view. Not used on the first section, slideshows, carousels, products or video.",
+          "info": "Large images in every section grow slightly as visitors scroll down and shrink back as they scroll up. Not used on slideshows, product galleries, lookbooks or video.",
           "options__1": {
             "label": "Off"
           },

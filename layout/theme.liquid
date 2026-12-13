@@ -11,6 +11,7 @@
   dir="{{ text_direction }}"
   class="card-{{ settings.card_style }}"
   {% if settings.smooth_scroll != false %}data-smooth-scroll{% endif %}
+  data-motion="{{ settings.image_scroll_zoom | default: 'off' }}"
 >
   <head>
     {%- render 'meta-tags' -%}
@@ -47,8 +48,7 @@
           "@theme/quantity-stepper": "{{ 'quantity-stepper.js' | asset_url }}",
           "@theme/price-tally": "{{ 'price-tally.js' | asset_url }}",
           "@theme/cart": "{{ 'cart.js' | asset_url }}",
-          "@theme/viewed-products": "{{ 'viewed-products.js' | asset_url }}",
-          "@theme/scroll-zoom": "{{ 'scroll-zoom.js' | asset_url }}"
+          "@theme/viewed-products": "{{ 'viewed-products.js' | asset_url }}"
         }
       }
     </script>
@@ -102,11 +102,7 @@
     </script>
     <script src="{{ 'theme.js' | asset_url }}" type="module"></script>
     {%- if settings.image_scroll_zoom == 'zoom_in' -%}
-      <script type="module">
-        if (!CSS.supports('animation-timeline: view()') && (document.querySelector('.scroll-zoom') || window.Shopify?.designMode)) {
-          import('@theme/scroll-zoom');
-        }
-      </script>
+      <script src="{{ 'scroll-zoom.js' | asset_url }}" type="module"></script>
     {%- endif -%}
 
     {{ content_for_header }}

@@ -12,7 +12,6 @@
   @param {string} [placeholder] - Placeholder SVG name, default lifestyle-1
   @param {string} [sizes] - The image sizes attribute, default 100vw (narrower in a split banner)
   @param {string} [sizes_mobile] - The mobile image sizes attribute (under 750px), default 100vw
-  @param {boolean} [scroll_zoom] - Pass false to opt out of Image zoom on scroll (always off with a video)
   @param {boolean} [suspended] - The video waits until a script lifts data-suspended (slideshow slides after the first)
 {%- enddoc -%}
 {%- liquid
@@ -26,7 +25,6 @@
   assign tag = 'div'
   if video != blank
     assign tag = 'ambient-video'
-    assign scroll_zoom = false
   endif
 -%}
 <{{ tag }} class="hero__media media"{% if video != blank and suspended %} data-suspended{% endif %}>
@@ -40,13 +38,13 @@
         width="{{ image_mobile.width }}"
         height="{{ image_mobile.height }}"
       >
-      {% render 'responsive-image', image: image, sizes: sizes, priority: priority, scroll_zoom: scroll_zoom %}
+      {% render 'responsive-image', image: image, sizes: sizes, priority: priority %}
     </picture>
   {%- else -%}
-    {% render 'responsive-image', image: image, sizes: sizes, priority: priority, scroll_zoom: scroll_zoom %}
+    {% render 'responsive-image', image: image, sizes: sizes, priority: priority %}
   {%- endif -%}
 {%- elsif image_mobile != blank -%}
-  {% render 'responsive-image', image: image_mobile, sizes: sizes, priority: priority, scroll_zoom: scroll_zoom %}
+  {% render 'responsive-image', image: image_mobile, sizes: sizes, priority: priority %}
 {%- else -%}
   {{ placeholder | placeholder_svg_tag: 'placeholder-svg' }}
 {%- endif -%}

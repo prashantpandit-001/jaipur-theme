@@ -157,25 +157,6 @@
   }
 }
 
-/* With Image zoom on scroll the settle and the zoom run together:
-   the settle moves transform on the page timeline, the zoom moves scale on the view timeline. The
-   hero clips with overflow: clip so it is not a scroll container that would capture the timeline. */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .hero:has(.scroll-zoom) {
-      overflow: clip;
-    }
-
-    .hero .hero__media .scroll-zoom {
-      animation:
-        hero-settle calc(var(--motion-duration) * 6) var(--motion-ease) both,
-        theme-zoom linear both;
-      animation-timeline: auto, --theme-zoom;
-      animation-range: normal, var(--zoom-range, cover 0% cover 100%);
-    }
-  }
-}
-
 @keyframes hero-settle {
   from {
     transform: scale(1.03);

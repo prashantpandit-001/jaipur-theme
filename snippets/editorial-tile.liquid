@@ -23,10 +23,8 @@
     assign tag = 'a'
   endif
   assign media_tag = 'div'
-  assign still_image = true
   if b.video != blank
     assign media_tag = 'collection-video'
-    assign still_image = false
   endif
 
   # Sizes: small (1x1), wide (2x1), large (2x2). Any other saved value, such as the removed
@@ -60,7 +58,7 @@
   >
     <{{ media_tag }} class="editorial-tile__media media media--zoom">
       {%- if image != blank -%}
-        {% render 'responsive-image', image: image, sizes: sizes, alt: image.alt, class: 'editorial-tile__image', scroll_zoom: still_image %}
+        {% render 'responsive-image', image: image, sizes: sizes, alt: image.alt, class: 'editorial-tile__image' %}
       {%- else -%}
         {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
       {%- endif -%}
