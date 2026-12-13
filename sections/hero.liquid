@@ -37,7 +37,7 @@
   class="hero hero--{{ section.settings.height }} color-{{ section.settings.color_scheme }}"
   style="--overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};"
 >
-  {% render 'hero-media', image: section.settings.image, image_mobile: section.settings.image_mobile, video: section.settings.video, priority: priority, scroll_zoom: true %}
+  {% render 'hero-media', image: section.settings.image, image_mobile: section.settings.image_mobile, video: section.settings.video, priority: priority %}
   <div class="hero__overlay hero__overlay--{{ position | replace: '_', '-' }} site-width">
     <div class="hero__content content-stack content-align-{{ align }}">
       {% content_for 'blocks' %}

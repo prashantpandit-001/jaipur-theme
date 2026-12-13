@@ -157,7 +157,7 @@
   }
 }
 
-/* With Image zoom on scroll (never on the first, LCP hero) the settle and the zoom run together:
+/* With Image zoom on scroll the settle and the zoom run together:
    the settle moves transform on the page timeline, the zoom moves scale on the view timeline. The
    hero clips with overflow: clip so it is not a scroll container that would capture the timeline. */
 @supports (animation-timeline: view()) {
@@ -170,8 +170,8 @@
       animation:
         hero-settle calc(var(--motion-duration) * 6) var(--motion-ease) both,
         theme-zoom linear both;
-      animation-timeline: auto, view();
-      animation-range: normal, cover 0% cover 100%;
+      animation-timeline: auto, --theme-zoom;
+      animation-range: normal, var(--zoom-range, cover 0% cover 100%);
     }
   }
 }

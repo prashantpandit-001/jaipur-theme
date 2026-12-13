@@ -166,11 +166,7 @@
               assign has_info = true
             endif
             assign media_tag = 'span'
-            # Scroll zoom only in a grid: in a carousel the track is the scroller and the image would sit zoomed.
-            assign still_image = false
-            if layout_desktop == 'grid' and layout_mobile == 'grid'
-              assign still_image = true
-            endif
+            assign still_image = true
             if video != blank
               assign media_tag = 'collection-video'
               assign still_image = false

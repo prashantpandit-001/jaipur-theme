@@ -69,12 +69,18 @@
                   assign triple = image_width | times: 3
                   assign image_widths = image_width | append: ', ' | append: double | append: ', ' | append: triple
                   assign image_sizes = image_width | append: 'px'
+                  # Small and medium footer images (160px or less) do not zoom.
+                  assign zoom_footer = false
+                  if image_width > 160
+                    assign zoom_footer = true
+                  endif
                 -%}
-                <div class="footer__image" style="--footer-image-width: {{ image_width }}px;">
+                <div class="footer__image{% if image_width > 160 %} zoom-frame{% endif %}" style="--footer-image-width: {{ image_width }}px;">
                   {% render 'responsive-image',
                     image: block.settings.image,
                     widths: image_widths,
-                    sizes: image_sizes
+                    sizes: image_sizes,
+                    scroll_zoom: zoom_footer
                   %}
                 </div>
               {%- endif -%}

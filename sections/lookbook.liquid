@@ -14,7 +14,7 @@
   <div class="site-width lookbook__grid">
     <div class="lookbook__media media ratio-{{ section.settings.image_ratio }}">
       {%- if section.settings.image != blank -%}
-        {% render 'responsive-image', image: section.settings.image, sizes: '(min-width: 990px) 58vw, 100vw' %}
+        {% render 'responsive-image', image: section.settings.image, sizes: '(min-width: 990px) 58vw, 100vw', scroll_zoom: false %}
       {%- else -%}
         {{ 'lifestyle-2' | placeholder_svg_tag: 'placeholder-svg' }}
       {%- endif -%}
@@ -46,7 +46,7 @@
             <div class="lookbook__popover-card">
               <span class="media ratio-portrait">
                 {%- if product.featured_media -%}
-                  {% render 'responsive-image', image: product.featured_media.preview_image, sizes: '7rem', widths: '160, 240, 320', alt: '' %}
+                  {% render 'responsive-image', image: product.featured_media.preview_image, sizes: '7rem', widths: '160, 240, 320', alt: '', scroll_zoom: false %}
                 {%- endif -%}
               </span>
               <div class="lookbook__popover-info">

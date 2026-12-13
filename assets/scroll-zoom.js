@@ -1,8 +1,10 @@
 /**
  * Image zoom on scroll, for browsers without CSS view timelines (Firefox, Safari before 26).
- * Loaded by layout/theme.liquid only then. Sets --zoom-progress (0 when an image's frame enters at
- * the bottom of the viewport, 1 when it leaves at the top) and base.css scales the image from it.
- * Only images on screen are measured, once per frame, and the scroll listener is off when none are.
+ * Loaded by layout/theme.liquid only then. Sets --zoom-progress on each image frame (0 when it
+ * enters at the bottom of the viewport, 1 when it leaves at the top; for the LCP image, 0 until it
+ * reaches the top) and base.css scales the images inside from it, slides added later included.
+ * Only frames on screen are measured, all reads before all writes, once per animation frame; the
+ * scroll listener is off when none are on screen.
  */
 import { prefersReducedMotion } from '@theme/utils';
 
@@ -10,16 +12,21 @@ const visible = new Set();
 let frame = 0;
 let listening = false;
 
-const frameOf = (image) => image.closest('.media') || image;
+const frameOf = (image) => image.closest('.media, .zoom-frame') || image;
+
+function progressOf(zoomFrame, rect, viewport) {
+  const value = zoomFrame.querySelector('.scroll-zoom--lead')
+    ? -rect.top / rect.height
+    : (viewport - rect.top) / (viewport + rect.height);
+  return Math.min(1, Math.max(0, value));
+}
 
 function update() {
   frame = 0;
   const viewport = window.innerHeight;
-  for (const image of visible) {
-    const rect = frameOf(image).getBoundingClientRect();
-    const progress = Math.min(1, Math.max(0, (viewport - rect.top) / (viewport + rect.height)));
-    image.style.setProperty('--zoom-progress', progress.toFixed(4));
-  }
+  const frames = [...visible];
+  const values = frames.map((zoomFrame) => progressOf(zoomFrame, zoomFrame.getBoundingClientRect(), viewport));
+  frames.forEach((zoomFrame, index) => zoomFrame.style.setProperty('--zoom-progress', values[index].toFixed(4)));
 }
 
 function schedule() {
@@ -48,20 +55,23 @@ const observer = new IntersectionObserver((entries) => {
   if (visible.size) schedule();
 });
 
+/** Observing an element twice is a no-op, so re-running this after an editor change adds nothing. */
 function watch(root) {
-  for (const image of root.querySelectorAll('.scroll-zoom')) observer.observe(image);
+  for (const image of root.querySelectorAll('.scroll-zoom')) observer.observe(frameOf(image));
 }
 
 function forget(root) {
   for (const image of root.querySelectorAll('.scroll-zoom')) {
-    observer.unobserve(image);
-    visible.delete(image);
+    observer.unobserve(frameOf(image));
+    visible.delete(frameOf(image));
   }
   listen(visible.size > 0);
 }
 
 if (!prefersReducedMotion()) {
   watch(document);
-  document.addEventListener('shopify:section:load', (event) => watch(/** @type {Element} */ (event.target)));
-  document.addEventListener('shopify:section:unload', (event) => forget(/** @type {Element} */ (event.target)));
+  const target = (event) => /** @type {Element} */ (event.target);
+  document.addEventListener('shopify:section:load', (event) => watch(target(event)));
+  document.addEventListener('shopify:section:unload', (event) => forget(target(event)));
+  document.addEventListener('shopify:block:select', (event) => watch(target(event)));
 }
