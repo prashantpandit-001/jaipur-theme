@@ -33,6 +33,19 @@ html:has(dialog[open].is-modal) {
   scrollbar-gutter: stable;
 }
 
+/* Smooth scrolling (Theme settings > Art direction): anchor links and scripted scrolls glide;
+   wheel, trackpad and touch scrolling stay native. Behind an open drawer or modal the page never
+   moves smoothly. Anchor offsets under the sticky header come from scroll-margin above. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-smooth-scroll] {
+    scroll-behavior: smooth;
+  }
+
+  html[data-smooth-scroll]:has(dialog[open].is-modal) {
+    scroll-behavior: auto;
+  }
+}
+
 body {
   display: flex;
   flex-direction: column;
@@ -832,6 +845,36 @@ collection-video.is-playing > .card-video {
 a:hover > .media--zoom img,
 a:focus-visible > .media--zoom img {
   transform: scale(1.03);
+}
+
+/* Image zoom on scroll (Theme settings > Art direction): snippets/responsive-image.liquid adds
+   .scroll-zoom only when the setting is Zoom in, so it costs nothing when Off. The image grows from 1
+   to 1.08 as it scrolls into view; its frame (.media) keeps its size and clips it, so nothing moves
+   or overflows. The frame clips with overflow: clip, which looks the same as hidden but is not a
+   scroll container, so the view timeline follows the page. The scale property adds to the hover
+   zoom's transform. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .media:has(.scroll-zoom) {
+      overflow: clip;
+    }
+
+    .scroll-zoom {
+      animation: scroll-zoom linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 60%;
+    }
+  }
+}
+
+@keyframes scroll-zoom {
+  from {
+    scale: 1;
+  }
+
+  to {
+    scale: 1.08;
+  }
 }
 
 .ratio-portrait {

@@ -7,6 +7,9 @@
   @param {boolean} [priority] - Eager load with high fetch priority (LCP image only)
   @param {string} [alt] - Alt text override; defaults to image.alt
   @param {string} [class] - Class for the img element
+  @param {boolean} [scroll_zoom] - Grow slightly as it scrolls into view when Theme settings >
+    Art direction > Image zoom on scroll is Zoom in; the image's parent must be a .media frame.
+    Not for the LCP image, carousels, product media or video.
 
   @example
   {% render 'responsive-image', image: section.settings.image, sizes: '100vw', priority: true %}
@@ -23,6 +26,9 @@
   endif
   assign focal = image.presentation.focal_point | default: 'center'
   assign style = 'object-position: ' | append: focal
+  if scroll_zoom and priority != true and settings.image_scroll_zoom == 'zoom_in'
+    assign class = class | append: ' scroll-zoom' | strip
+  endif
 -%}
 {{
   image

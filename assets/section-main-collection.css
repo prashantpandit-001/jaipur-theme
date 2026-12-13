@@ -915,6 +915,13 @@ collection-facets[aria-busy='true'] .collection-results__progress::before {
   overflow: hidden;
 }
 
+/* Image zoom on scroll: clip without becoming a scroll container, so the view timeline follows the page. */
+@supports (animation-timeline: view()) {
+  .editorial-tile:has(.scroll-zoom) {
+    overflow: clip;
+  }
+}
+
 .editorial-tile--wide {
   --tile-cols: 2;
 }

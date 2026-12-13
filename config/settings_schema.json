@@ -472,6 +472,30 @@
         "default": "lively"
       },
       {
+        "type": "checkbox",
+        "id": "smooth_scroll",
+        "label": "t:settings_schema.art_direction.settings.smooth_scroll.label",
+        "info": "t:settings_schema.art_direction.settings.smooth_scroll.info",
+        "default": true
+      },
+      {
+        "type": "select",
+        "id": "image_scroll_zoom",
+        "label": "t:settings_schema.art_direction.settings.image_scroll_zoom.label",
+        "info": "t:settings_schema.art_direction.settings.image_scroll_zoom.info",
+        "options": [
+          {
+            "value": "off",
+            "label": "t:settings_schema.art_direction.settings.image_scroll_zoom.options__1.label"
+          },
+          {
+            "value": "zoom_in",
+            "label": "t:settings_schema.art_direction.settings.image_scroll_zoom.options__2.label"
+          }
+        ],
+        "default": "off"
+      },
+      {
         "type": "range",
         "id": "button_radius",
         "min": 0,

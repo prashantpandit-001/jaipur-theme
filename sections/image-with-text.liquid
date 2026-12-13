@@ -39,6 +39,11 @@
       assign poster = video.preview_image
     endif
   endif
+  # Scroll zoom is for the image mode only, never a video's poster.
+  assign still_image = false
+  if video == blank
+    assign still_image = true
+  endif
 -%}
 
 <div
@@ -48,7 +53,7 @@
   <div class="{% unless full_width %}site-width {% endunless %}image-with-text__grid">
     <{{ media_tag }} class="image-with-text__media media{% if video == blank %} media--zoom{% endif %} ratio-{{ section.settings.image_ratio }}">
       {%- if poster != blank -%}
-        {% render 'responsive-image', image: poster, sizes: image_sizes %}
+        {% render 'responsive-image', image: poster, sizes: image_sizes, scroll_zoom: still_image %}
       {%- else -%}
         {{ 'lifestyle-2' | placeholder_svg_tag: 'placeholder-svg' }}
       {%- endif -%}

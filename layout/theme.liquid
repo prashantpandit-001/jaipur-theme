@@ -10,6 +10,7 @@
   lang="{{ request.locale.iso_code }}"
   dir="{{ text_direction }}"
   class="card-{{ settings.card_style }}"
+  {% if settings.smooth_scroll != false %}data-smooth-scroll{% endif %}
 >
   <head>
     {%- render 'meta-tags' -%}

@@ -43,7 +43,7 @@
   display: grid;
   container-type: inline-size;
   min-block-size: var(--split-height);
-  overflow: hidden;
+  overflow: clip;
   isolation: isolate;
   color: var(--block-text);
 }

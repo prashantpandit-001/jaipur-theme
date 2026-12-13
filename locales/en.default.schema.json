@@ -413,6 +413,20 @@
             "label": "None"
           }
         },
+        "smooth_scroll": {
+          "label": "Smooth scrolling",
+          "info": "Anchor links and back to top glide to their place. Scrolling with a mouse, trackpad or touch is unchanged."
+        },
+        "image_scroll_zoom": {
+          "label": "Image zoom on scroll",
+          "info": "Hero, split banner, image with text and collection grid images grow slightly as they scroll into view. Not used on the first section, slideshows, carousels, products or video.",
+          "options__1": {
+            "label": "Off"
+          },
+          "options__2": {
+            "label": "Zoom in"
+          }
+        },
         "button_radius": {
           "label": "Button corner radius"
         },
