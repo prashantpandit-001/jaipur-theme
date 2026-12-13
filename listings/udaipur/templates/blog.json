@@ -1,0 +1,17 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-blog",
+      "settings": {
+        "card_style": "below",
+        "image_ratio": "portrait",
+        "alignment": "center",
+        "heading_size": "heading-xl",
+        "feature_first": false
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

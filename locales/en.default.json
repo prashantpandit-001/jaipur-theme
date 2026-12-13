@@ -549,9 +549,15 @@
     "article": {
       "read_more": "Read article",
       "tags": "Article tags",
-      "pager_label": "More articles",
+      "pager_label": "Previous and next articles",
       "newer": "Newer article",
-      "older": "Older article"
+      "older": "Older article",
+      "related": "More articles",
+      "by_author": "By {{ author }}",
+      "reading_time": {
+        "one": "{{ count }} min read",
+        "other": "{{ count }} min read"
+      }
     },
     "comments": {
       "title": {

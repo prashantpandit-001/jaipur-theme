@@ -1,0 +1,16 @@
+{
+  "sections": {
+    "main": {
+      "type": "main-article",
+      "settings": {
+        "alignment": "center",
+        "content_width": "narrow",
+        "image_ratio": "standard",
+        "heading_size": "heading-xl"
+      }
+    }
+  },
+  "order": [
+    "main"
+  ]
+}

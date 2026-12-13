@@ -2,7 +2,11 @@
   "sections": {
     "main": {
       "type": "main-blog",
-      "settings": {}
+      "settings": {
+        "card_style": "overlay",
+        "alignment": "start",
+        "heading_size": "heading-2xl"
+      }
     }
   },
   "order": [

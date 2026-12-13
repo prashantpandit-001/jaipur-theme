@@ -2,7 +2,12 @@
   "sections": {
     "main": {
       "type": "main-article",
-      "settings": {}
+      "settings": {
+        "alignment": "start",
+        "content_width": "medium",
+        "image_ratio": "wide",
+        "heading_size": "heading-2xl"
+      }
     }
   },
   "order": [

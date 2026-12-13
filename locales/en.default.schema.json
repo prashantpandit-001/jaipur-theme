@@ -1950,6 +1950,17 @@
         },
         "show_share": {
           "label": "Show share links"
+        },
+        "show_reading_time": {
+          "label": "Show reading time"
+        },
+        "show_related": {
+          "label": "Show more articles"
+        },
+        "content_width": {
+          "label": "Text width",
+          "options__narrow": "Narrow",
+          "options__medium": "Medium"
         }
       }
     },

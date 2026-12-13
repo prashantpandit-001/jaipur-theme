@@ -1,4 +1,7 @@
 {% render 'stylesheet', file: 'section-content.css', section: section %}
+{%- if section.settings.show_related -%}
+  {% render 'stylesheet', file: 'component-article-card.css', section: section %}
+{%- endif -%}
 
 {%- liquid
   assign s = section.settings
@@ -12,48 +15,69 @@
   if section.index == 1
     assign priority = true
   endif
+  # Saved ratios from before 4:3 existed fall back to 16:9.
+  assign ratio = 'wide'
+  if s.image_ratio == 'standard'
+    assign ratio = 'standard'
+  endif
+  assign width = 'medium'
+  if s.content_width == 'narrow'
+    assign width = 'narrow'
+  endif
+
+  # Reading time at about 200 words a minute, rounded up.
+  assign words = article.content | strip_html | split: ' ' | size
+  assign minutes = words | plus: 199 | divided_by: 200 | at_least: 1
+
+  assign show_meta = false
+  if s.show_date or s.show_author or s.show_reading_time
+    assign show_meta = true
+  endif
 -%}
 <article
-  class="section main-article color-{{ s.color_scheme }}"
+  class="section main-article main-article--{{ width }} color-{{ s.color_scheme }}"
   style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }};"
 >
-  <div class="site-width--narrow">
+  <div class="main-article__column">
     {%- if settings.show_breadcrumbs -%}
       {% render 'breadcrumbs' %}
     {%- endif -%}
     <header class="content-header main-article__header content-stack content-align-{{ s.alignment }}">
-      {%- if s.show_date or s.show_author -%}
-        <p class="caption text-muted">
-          {%- if s.show_date -%}{{ article.published_at | time_tag: format: 'date' }}{%- endif -%}
-          {%- if s.show_date and s.show_author %} · {% endif -%}
-          {%- if s.show_author -%}{{ article.author | escape }}{%- endif -%}
-        </p>
+      {%- if s.show_tags and article.tags.size > 0 -%}
+        <p class="eyebrow main-article__tags">{{ article.tags | join: ', ' | escape }}</p>
       {%- endif -%}
       <h1 class="content-header__title {{ s.heading_size }}">{{ article.title | escape }}</h1>
+      {%- if show_meta -%}
+        <p class="main-article__meta caption text-muted">
+          {%- if s.show_date -%}
+            <span>{{ article.published_at | time_tag: format: 'date' }}</span>
+          {%- endif -%}
+          {%- if s.show_author -%}
+            <span>{{ 'blogs.article.by_author' | t: author: article.author }}</span>
+          {%- endif -%}
+          {%- if s.show_reading_time -%}
+            <span>{{ 'blogs.article.reading_time' | t: count: minutes }}</span>
+          {%- endif -%}
+        </p>
+      {%- endif -%}
     </header>
   </div>
 
   {%- if s.show_image and article.image -%}
-    <div class="site-width main-article__media">
-      <div class="media ratio-{{ s.image_ratio }}">
-        {% render 'responsive-image', image: article.image, sizes: '(min-width: 1360px) 1300px, 100vw', priority: priority %}
+    <div class="main-article__media">
+      <div class="media ratio-{{ ratio }}">
+        {% render 'responsive-image', image: article.image, sizes: '(min-width: 1200px) 1100px, 100vw', priority: priority %}
       </div>
     </div>
   {%- endif -%}
 
-  <div class="site-width--narrow">
+  <div class="main-article__column">
     <div class="rte main-article__content text-{{ s.text_size }}">{{ article.content }}</div>
 
-    {%- if s.show_tags and article.tags.size > 0 -%}
-      <ul class="main-article__tags" role="list" aria-label="{{ 'blogs.article.tags' | t }}">
-        {%- for tag in article.tags -%}
-          <li><a href="{{ blog.url }}/tagged/{{ tag | handle }}" class="chip"><span>{{ tag | escape }}</span></a></li>
-        {%- endfor -%}
-      </ul>
-    {%- endif -%}
-
     {%- if s.show_share -%}
-      {% render 'share-links', url: article.url, title: article.title, image: article.image %}
+      <div class="main-article__share">
+        {% render 'share-links', url: article.url, title: article.title, image: article.image %}
+      </div>
     {%- endif -%}
 
     {%- if blog.previous_article or blog.next_article -%}
@@ -72,8 +96,33 @@
         {%- endif -%}
       </nav>
     {%- endif -%}
+  </div>
 
-    {%- if blog.comments_enabled? -%}
+  {%- if s.show_related and blog.articles_count > 1 -%}
+    <section class="main-article__related site-width" aria-labelledby="related-title-{{ section.id }}">
+      <h2 class="heading-m" id="related-title-{{ section.id }}">{{ 'blogs.article.related' | t }}</h2>
+      <ul class="main-article__related-list grid" role="list">
+        {%- assign shown = 0 -%}
+        {%- for related in blog.articles -%}
+          {%- if related.id == article.id -%}{%- continue -%}{%- endif -%}
+          <li class="main-article__related-item">
+            {% render 'article-card',
+              article: related,
+              sizes: '(min-width: 990px) 30vw, (min-width: 750px) 50vw, 100vw',
+              show_date: s.show_date,
+              read_more: '',
+              heading_tag: 'h3'
+            %}
+          </li>
+          {%- assign shown = shown | plus: 1 -%}
+          {%- if shown == 3 -%}{%- break -%}{%- endif -%}
+        {%- endfor -%}
+      </ul>
+    </section>
+  {%- endif -%}
+
+  {%- if blog.comments_enabled? -%}
+    <div class="main-article__column">
       <section class="main-article__comments" id="comments-{{ section.id }}" aria-labelledby="comments-title-{{ section.id }}">
         <h2 class="heading-m" id="comments-title-{{ section.id }}">
           {{- 'blogs.comments.title' | t: count: article.comments_count -}}
@@ -123,8 +172,8 @@
           <button type="submit" class="button"><span>{{ 'blogs.comments.submit' | t }}</span></button>
         {%- endform -%}
       </section>
-    {%- endif -%}
-  </div>
+    </div>
+  {%- endif -%}
 </article>
 
 {% schema %}
@@ -153,15 +202,18 @@
           "label": "t:options.ratio.wide"
         },
         {
-          "value": "landscape",
-          "label": "t:options.ratio.landscape"
-        },
-        {
-          "value": "adapt",
-          "label": "t:options.ratio.adapt"
+          "value": "standard",
+          "label": "t:options.ratio.standard"
         }
       ],
-      "default": "wide"
+      "default": "wide",
+      "visible_if": "{{ section.settings.show_image }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "t:sections.main_article.settings.show_tags.label",
+      "default": true
     },
     {
       "type": "checkbox",
@@ -177,8 +229,8 @@
     },
     {
       "type": "checkbox",
-      "id": "show_tags",
-      "label": "t:sections.main_article.settings.show_tags.label",
+      "id": "show_reading_time",
+      "label": "t:sections.main_article.settings.show_reading_time.label",
       "default": true
     },
     {
@@ -186,6 +238,16 @@
       "id": "show_share",
       "label": "t:sections.main_article.settings.show_share.label",
       "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_related",
+      "label": "t:sections.main_article.settings.show_related.label",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.main_blog.settings.header_heading.content"
     },
     {
       "type": "select",
@@ -246,6 +308,22 @@
         }
       ],
       "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "content_width",
+      "label": "t:sections.main_article.settings.content_width.label",
+      "options": [
+        {
+          "value": "narrow",
+          "label": "t:sections.main_article.settings.content_width.options__narrow"
+        },
+        {
+          "value": "medium",
+          "label": "t:sections.main_article.settings.content_width.options__medium"
+        }
+      ],
+      "default": "medium"
     },
     {
       "type": "header",
