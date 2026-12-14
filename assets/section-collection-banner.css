@@ -1,14 +1,15 @@
-/* Collection with banner (sections/collection-banner.liquid): a media panel beside a 2 x 2 grid
-   of product cards. The media panel is a split banner block (section-split-banner.css: positions,
+/* Collection with banner (sections/collection-banner.liquid): a media panel beside product cards,
+   two per row. The media panel is a split banner block (section-split-banner.css: positions,
    text color, overlay, link) holding the shared hero media (section-hero.css).
    Variables on the root: --banner-gap (between media and products), --product-gap (between cards,
-   unset to follow the theme's grid spacing), --media-min and --media-min-mobile (media heights). */
+   unset to follow the theme's grid spacing), --media-min and --media-min-mobile (media heights),
+   --sticky-offset (sticky media) and --box-height (scroll box). */
 .collection-banner__layout {
   display: grid;
   gap: var(--banner-gap, 2rem);
 }
 
-/* The product grid is always two columns: four cards in a 2 x 2 square. */
+/* The product grid is always two columns: four cards make a 2 x 2 square, more add rows. */
 .collection-banner__grid {
   --columns: 2;
   --columns-tablet: 2;
@@ -88,4 +89,91 @@
 
 .collection-banner--height-adapt .collection-banner__layout {
   align-items: start;
+}
+
+/* ---------- More than 4 products, from 750px (phones keep the plain stacked layout) ----------
+   Nothing between the media and the page scroll clips overflow, so sticky works; the media's own
+   overflow only clips its image. */
+@media (min-width: 750px) {
+  /* Sticky media: it stays below the header (its measured height, plus the island's float and the
+     section's offset) while the rows scroll past, never taller than the screen, and stops where the
+     section's layout ends. */
+  .collection-banner--many-sticky .collection-banner__media {
+    --sticky-top: calc(var(--header-height, 0px) + var(--header-island-space, 0px) + var(--sticky-offset, 0px));
+    position: sticky;
+    inset-block-start: var(--sticky-top);
+    align-self: start;
+    max-block-size: calc(100vh - var(--sticky-top));
+  }
+
+  /* Match products: as tall as the rows allow, which is the screen below the header. A minimum
+     never pushes it past the screen (a minimum wins over a maximum). */
+  .collection-banner--many-sticky.collection-banner--height-match .collection-banner__media {
+    block-size: calc(100vh - var(--sticky-top));
+    min-block-size: min(var(--media-min), calc(100vh - var(--sticky-top)));
+  }
+
+  /* Scroll box: the rows scroll inside a box beside the media; View all stays under the box. */
+  .collection-banner--many-scroll .collection-banner__products {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .collection-banner__scroller {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .collection-banner--box-fixed .collection-banner__scroller {
+    block-size: var(--box-height);
+  }
+
+  /* Match media height: the products add no height of their own (size containment), so the row
+     takes the media's height and the box fills what View all leaves. */
+  .collection-banner--box-match .collection-banner__products {
+    contain: size;
+    align-self: stretch;
+  }
+
+  .collection-banner--box-match .collection-banner__scroller {
+    flex: 1 1 0;
+    min-block-size: 0;
+  }
+
+  .collection-banner--no-scrollbar .collection-banner__scroller {
+    scrollbar-width: none;
+  }
+
+  .collection-banner--no-scrollbar .collection-banner__scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* A soft fade over the bottom edge while more rows wait below. Where scroll-driven animations
+     run, it fades out at the end of the list and never shows when nothing scrolls; elsewhere the
+     zero-length animation ends hidden. */
+  .collection-banner__scroller::after {
+    content: '';
+    position: sticky;
+    inset-block-end: 0;
+    display: block;
+    block-size: 4rem;
+    margin-block-start: -4rem;
+    background: linear-gradient(to bottom, rgb(var(--color-background-rgb) / 0), var(--color-background));
+    pointer-events: none;
+    opacity: 0;
+    animation: collection-banner-fade linear both;
+    animation-timeline: scroll(nearest block);
+  }
+}
+
+@keyframes collection-banner-fade {
+  0%,
+  92% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
 }

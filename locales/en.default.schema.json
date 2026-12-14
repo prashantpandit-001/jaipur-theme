@@ -1187,10 +1187,39 @@
           "content": "Products"
         },
         "collection": {
-          "info": "Shows the first 4 products in a 2 x 2 grid. Without a collection, example cards show."
+          "info": "Shows the collection's first products, two per row. Without a collection, example cards show."
+        },
+        "products_to_show": {
+          "label": "Products to show",
+          "info": "Two per row. 4 makes a 2 x 2 grid; more add rows."
+        },
+        "many_products": {
+          "label": "Behavior with many products",
+          "info": "On desktop. On mobile the media sits on top and the products follow as a normal grid.",
+          "options__sticky": "Sticky media",
+          "options__scroll": "Scroll box"
+        },
+        "sticky_offset": {
+          "label": "Sticky top offset",
+          "info": "Space under the header while the media sticks. The header's height is always added, so the media never hides under it."
+        },
+        "box_match_media": {
+          "label": "Match media height",
+          "info": "The box is as tall as the media: its minimum height, or the image's shape with Adapt to image. Turn off to set your own height."
+        },
+        "box_height": {
+          "label": "Box height",
+          "info": "The products scroll inside a box of this height."
+        },
+        "hide_scrollbar": {
+          "label": "Hide scrollbar",
+          "info": "The box still scrolls with a mouse wheel, touch or the keyboard."
         }
       },
       "blocks": {
+        "intro": {
+          "name": "Introduction"
+        },
         "button": {
           "name": "Button",
           "settings": {

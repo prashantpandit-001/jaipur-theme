@@ -245,7 +245,9 @@
       "carousel_label": "Collections"
     },
     "collection_banner": {
-      "media_link": "Shop the collection"
+      "media_link": "Shop the collection",
+      "products_region": "Products from {{ title }}",
+      "products_region_default": "Products"
     },
     "featured_collection": {
       "placeholder_title": "Product title",

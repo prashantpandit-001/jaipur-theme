@@ -1,6 +1,7 @@
 {%- comment -%}
-  Collection with banner: one media panel (image or Shopify-hosted video) beside four product
-  cards in a 2 x 2 grid, with an optional introduction above both. The media panel uses the split
+  Collection with banner: one media panel (image or Shopify-hosted video) beside product cards
+  two per row (4 make a 2 x 2 grid), with an optional introduction block above both. With more
+  than 4 products the media sticks while the rows scroll past, or the rows scroll in a box. The media panel uses the split
   banner's block styles (info positions, text color, overlay, whole-image link) and the shared
   hero media snippet; the products use the shared product card, so quick add, swatches, gallery
   arrows, info alignment and hover follow Theme settings > Product cards, as in Featured collection.
@@ -21,7 +22,28 @@
 {%- liquid
   assign s = section.settings
   assign collection = s.collection
-  assign limit = 4
+  # Products: two per row, 2 to 24 in steps of 2 (older saved sections have no value: 4).
+  assign limit = s.products_to_show | default: 4 | at_least: 2 | at_most: 24
+  assign shown = limit
+  if collection != blank
+    assign shown = collection.products_count | at_most: limit
+  endif
+  # A longer list that comes up one short keeps its last row full; up to 4 behaves as before.
+  assign odd = shown | modulo: 2
+  if limit > 4 and odd == 1 and shown > 1
+    assign shown = shown | minus: 1
+  endif
+
+  # With more than 4 products: the media sticks beside the rows, or the rows scroll in a box.
+  assign many = 'none'
+  if limit > 4
+    assign many = 'sticky'
+    if s.many_products == 'scroll'
+      assign many = 'scroll'
+    endif
+  endif
+  assign sticky_offset = s.sticky_offset | default: 0 | at_least: 0 | at_most: 160
+  assign box_height = s.box_height | default: 640 | at_least: 400 | at_most: 1000
 
   # Layout. Unknown values fall back to the defaults, so no class is ever left empty.
   assign media_position = 'left'
@@ -93,7 +115,7 @@
   assign media_link = blank
   assign first_button_label = blank
   for block in section.blocks
-    if block.settings.label != blank and block.settings.link != blank
+    if block.type == 'button' and block.settings.label != blank and block.settings.link != blank
       assign media_link = block.settings.link
       assign first_button_label = block.settings.label
       break
@@ -128,16 +150,39 @@
   if s.full_width
     assign root_class = root_class | append: ' collection-banner--full'
   endif
+  if many != 'none'
+    assign root_class = root_class | append: ' collection-banner--many-' | append: many
+  endif
+  if many == 'scroll'
+    if s.box_match_media == false
+      assign root_class = root_class | append: ' collection-banner--box-fixed'
+    else
+      assign root_class = root_class | append: ' collection-banner--box-match'
+    endif
+    if s.hide_scrollbar
+      assign root_class = root_class | append: ' collection-banner--no-scrollbar'
+    endif
+  endif
+
+  assign region_label = 'sections.collection_banner.products_region_default' | t
+  if collection.title != blank
+    assign region_label = 'sections.collection_banner.products_region' | t: title: collection.title
+  endif
 -%}
 
 <div
   class="{{ root_class | replace: '_', '-' }} color-{{ s.color_scheme }}"
-  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --banner-gap: {{ gap }}px; --media-min: {{ media_min }}px; --media-min-mobile: {{ media_min_mobile }}px;{% if product_gap != '' %} --product-gap: {{ product_gap }};{% endif %}"
+  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --banner-gap: {{ gap }}px; --media-min: {{ media_min }}px; --media-min-mobile: {{ media_min_mobile }}px;{% if product_gap != '' %} --product-gap: {{ product_gap }};{% endif %}{% if many == 'sticky' %} --sticky-offset: {{ sticky_offset }}px;{% elsif many == 'scroll' %} --box-height: {{ box_height }}px;{% endif %}"
 >
-  {%- capture intro -%}{% render 'section-intro', section: section %}{%- endcapture -%}
-  {%- if intro != blank -%}
-    <div class="site-width">{{ intro }}</div>
-  {%- endif -%}
+  {%- for block in section.blocks -%}
+    {%- if block.type == 'intro' -%}
+      {%- capture intro -%}{% render 'section-intro', section: block %}{%- endcapture -%}
+      {%- if intro != blank -%}
+        <div class="site-width" {{ block.shopify_attributes }}>{{ intro }}</div>
+      {%- endif -%}
+      {%- break -%}
+    {%- endif -%}
+  {%- endfor -%}
 
   <div class="collection-banner__layout{% unless s.full_width %} site-width{% endunless %}">
     <div
@@ -164,6 +209,7 @@
 
       {%- capture buttons -%}
         {%- for block in section.blocks -%}
+          {%- if block.type != 'button' -%}{%- continue -%}{%- endif -%}
           {%- liquid
             assign b = block.settings
             case b.style
@@ -204,9 +250,12 @@
     </div>
 
     <div class="collection-banner__products">
+      {%- if many == 'scroll' -%}
+        <div class="collection-banner__scroller" tabindex="0" role="region" aria-label="{{ region_label | escape }}">
+      {%- endif -%}
       <ul class="grid product-grid collection-banner__grid{% if card_ratio == 'adapt' %} grid--top{% endif %}" role="list">
         {%- if has_products -%}
-          {%- for product in collection.products limit: limit -%}
+          {%- for product in collection.products limit: shown -%}
             <li class="reveal">
               {% render 'shop-card', product: product, sizes: card_sizes, info_alignment: info_alignment, image_ratio: card_ratio %}
             </li>
@@ -217,8 +266,11 @@
           {%- endfor -%}
         {%- endif -%}
       </ul>
+      {%- if many == 'scroll' -%}
+        </div>
+      {%- endif -%}
 
-      {%- if s.show_view_all and collection != blank and collection.products_count > limit -%}
+      {%- if s.show_view_all and collection != blank and collection.products_count > shown -%}
         {% render 'view-all-button',
           url: collection.url,
           label: s.view_all_label,
@@ -235,7 +287,7 @@
 {
   "name": "t:sections.collection_banner.name",
   "class": "section-collection-banner",
-  "max_blocks": 2,
+  "max_blocks": 3,
   "settings": [
     {
       "type": "header",
@@ -553,6 +605,74 @@
       "info": "t:sections.collection_banner.settings.collection.info"
     },
     {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 24,
+      "step": 2,
+      "label": "t:sections.collection_banner.settings.products_to_show.label",
+      "info": "t:sections.collection_banner.settings.products_to_show.info",
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "many_products",
+      "label": "t:sections.collection_banner.settings.many_products.label",
+      "info": "t:sections.collection_banner.settings.many_products.info",
+      "options": [
+        {
+          "value": "sticky",
+          "label": "t:sections.collection_banner.settings.many_products.options__sticky"
+        },
+        {
+          "value": "scroll",
+          "label": "t:sections.collection_banner.settings.many_products.options__scroll"
+        }
+      ],
+      "default": "sticky",
+      "visible_if": "{{ section.settings.products_to_show > 4 }}"
+    },
+    {
+      "type": "range",
+      "id": "sticky_offset",
+      "min": 0,
+      "max": 160,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.collection_banner.settings.sticky_offset.label",
+      "info": "t:sections.collection_banner.settings.sticky_offset.info",
+      "default": 0,
+      "visible_if": "{{ section.settings.products_to_show > 4 and section.settings.many_products == 'sticky' }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "box_match_media",
+      "label": "t:sections.collection_banner.settings.box_match_media.label",
+      "info": "t:sections.collection_banner.settings.box_match_media.info",
+      "default": true,
+      "visible_if": "{{ section.settings.products_to_show > 4 and section.settings.many_products == 'scroll' }}"
+    },
+    {
+      "type": "range",
+      "id": "box_height",
+      "min": 400,
+      "max": 1000,
+      "step": 20,
+      "unit": "px",
+      "label": "t:sections.collection_banner.settings.box_height.label",
+      "info": "t:sections.collection_banner.settings.box_height.info",
+      "default": 640,
+      "visible_if": "{{ section.settings.products_to_show > 4 and section.settings.many_products == 'scroll' and section.settings.box_match_media == false }}"
+    },
+    {
+      "type": "checkbox",
+      "id": "hide_scrollbar",
+      "label": "t:sections.collection_banner.settings.hide_scrollbar.label",
+      "info": "t:sections.collection_banner.settings.hide_scrollbar.info",
+      "default": false,
+      "visible_if": "{{ section.settings.products_to_show > 4 and section.settings.many_products == 'scroll' }}"
+    },
+    {
       "type": "select",
       "id": "card_image_ratio",
       "label": "t:labels.card_image_ratio",
@@ -657,119 +777,6 @@
     },
     {
       "type": "header",
-      "content": "t:labels.header_intro"
-    },
-    {
-      "type": "text",
-      "id": "eyebrow",
-      "label": "t:labels.eyebrow"
-    },
-    {
-      "type": "inline_richtext",
-      "id": "heading",
-      "label": "t:labels.heading"
-    },
-    {
-      "type": "select",
-      "id": "heading_size",
-      "label": "t:labels.heading_size",
-      "options": [
-        {
-          "value": "heading-s",
-          "label": "t:options.size.s"
-        },
-        {
-          "value": "heading-m",
-          "label": "t:options.size.m"
-        },
-        {
-          "value": "heading-l",
-          "label": "t:options.size.l"
-        },
-        {
-          "value": "heading-2xl",
-          "label": "t:options.size.xl"
-        }
-      ],
-      "default": "heading-m",
-      "visible_if": "{{ section.settings.heading != blank }}"
-    },
-    {
-      "type": "select",
-      "id": "heading_tag",
-      "label": "t:labels.heading_tag",
-      "options": [
-        {
-          "value": "h2",
-          "label": "t:options.heading_tag.h2"
-        },
-        {
-          "value": "h3",
-          "label": "t:options.heading_tag.h3"
-        },
-        {
-          "value": "p",
-          "label": "t:options.heading_tag.p"
-        }
-      ],
-      "default": "h2",
-      "visible_if": "{{ section.settings.heading != blank }}"
-    },
-    {
-      "type": "richtext",
-      "id": "text",
-      "label": "t:labels.text"
-    },
-    {
-      "type": "select",
-      "id": "text_size",
-      "label": "t:labels.text_size",
-      "options": [
-        {
-          "value": "s",
-          "label": "t:options.size.s"
-        },
-        {
-          "value": "m",
-          "label": "t:options.size.m"
-        },
-        {
-          "value": "l",
-          "label": "t:options.size.l"
-        }
-      ],
-      "default": "m",
-      "visible_if": "{{ section.settings.text != blank }}"
-    },
-    {
-      "type": "select",
-      "id": "alignment",
-      "label": "t:labels.content_alignment",
-      "options": [
-        {
-          "value": "start",
-          "label": "t:options.alignment.left"
-        },
-        {
-          "value": "center",
-          "label": "t:options.alignment.center"
-        }
-      ],
-      "default": "start"
-    },
-    {
-      "type": "text",
-      "id": "link_label",
-      "label": "t:labels.link_label"
-    },
-    {
-      "type": "url",
-      "id": "link",
-      "label": "t:labels.link",
-      "visible_if": "{{ section.settings.link_label != blank }}"
-    },
-    {
-      "type": "header",
       "content": "t:labels.header_style"
     },
     {
@@ -829,6 +836,122 @@
   ],
   "blocks": [
     {
+      "type": "intro",
+      "name": "t:sections.collection_banner.blocks.intro.name",
+      "limit": 1,
+      "settings": [
+        {
+          "type": "text",
+          "id": "eyebrow",
+          "label": "t:labels.eyebrow"
+        },
+        {
+          "type": "inline_richtext",
+          "id": "heading",
+          "label": "t:labels.heading"
+        },
+        {
+          "type": "select",
+          "id": "heading_size",
+          "label": "t:labels.heading_size",
+          "options": [
+            {
+              "value": "heading-s",
+              "label": "t:options.size.s"
+            },
+            {
+              "value": "heading-m",
+              "label": "t:options.size.m"
+            },
+            {
+              "value": "heading-l",
+              "label": "t:options.size.l"
+            },
+            {
+              "value": "heading-2xl",
+              "label": "t:options.size.xl"
+            }
+          ],
+          "default": "heading-m",
+          "visible_if": "{{ section.settings.heading != blank }}"
+        },
+        {
+          "type": "select",
+          "id": "heading_tag",
+          "label": "t:labels.heading_tag",
+          "options": [
+            {
+              "value": "h2",
+              "label": "t:options.heading_tag.h2"
+            },
+            {
+              "value": "h3",
+              "label": "t:options.heading_tag.h3"
+            },
+            {
+              "value": "p",
+              "label": "t:options.heading_tag.p"
+            }
+          ],
+          "default": "h2",
+          "visible_if": "{{ section.settings.heading != blank }}"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "t:labels.text"
+        },
+        {
+          "type": "select",
+          "id": "text_size",
+          "label": "t:labels.text_size",
+          "options": [
+            {
+              "value": "s",
+              "label": "t:options.size.s"
+            },
+            {
+              "value": "m",
+              "label": "t:options.size.m"
+            },
+            {
+              "value": "l",
+              "label": "t:options.size.l"
+            }
+          ],
+          "default": "m",
+          "visible_if": "{{ section.settings.text != blank }}"
+        },
+        {
+          "type": "select",
+          "id": "alignment",
+          "label": "t:labels.content_alignment",
+          "options": [
+            {
+              "value": "start",
+              "label": "t:options.alignment.left"
+            },
+            {
+              "value": "center",
+              "label": "t:options.alignment.center"
+            }
+          ],
+          "default": "start"
+        },
+        {
+          "type": "text",
+          "id": "link_label",
+          "label": "t:labels.link_label"
+        },
+        {
+          "type": "url",
+          "id": "link",
+          "label": "t:labels.link",
+          "visible_if": "{{ section.settings.link_label != blank }}"
+        }
+      ]
+    },
+    {
       "type": "button",
       "name": "t:sections.collection_banner.blocks.button.name",
       "limit": 2,
@@ -873,11 +996,16 @@
     {
       "name": "t:sections.collection_banner.presets.name",
       "settings": {
-        "heading": "Shop the edit",
         "media_eyebrow": "New season",
         "media_heading": "Pieces for every day"
       },
       "blocks": [
+        {
+          "type": "intro",
+          "settings": {
+            "heading": "Shop the edit"
+          }
+        },
         {
           "type": "button",
           "settings": {
