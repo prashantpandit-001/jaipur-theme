@@ -128,6 +128,33 @@ export function whenVisible(element, callback, rootMargin = '200px 0px') {
   observer.observe(element);
 }
 
+/** Resolves after `ms` milliseconds. @param {number} ms */
+export const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * Loads and decodes the images inside `element` (lazy ones are switched to eager first), so a
+ * slide never appears empty or half-drawn. Resolves when all are ready or failed, or at `timeout`,
+ * so a slow image never holds a change for good.
+ * @param {Element} element
+ * @param {'high' | 'auto'} [priority] 'high' also raises the fetch priority of lazy images
+ * @param {number} [timeout]
+ */
+export function prepareImages(element, priority = 'auto', timeout = 4000) {
+  const jobs = [...element.querySelectorAll('img')].map((img) => {
+    if (img.loading === 'lazy') {
+      if (priority === 'high') img.fetchPriority = 'high';
+      img.loading = 'eager';
+    }
+    const decode = () => img.decode().catch(() => {});
+    if (img.complete) return decode();
+    return new Promise((resolve) => {
+      img.addEventListener('load', resolve, { once: true });
+      img.addEventListener('error', resolve, { once: true });
+    }).then(decode);
+  });
+  return Promise.race([Promise.all(jobs), wait(timeout)]);
+}
+
 /** True when the visitor prefers reduced motion. */
 export const prefersReducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 

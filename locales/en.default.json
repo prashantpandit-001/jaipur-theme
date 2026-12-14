@@ -297,6 +297,10 @@
     "blog_posts": {
       "no_blog": "Choose a blog to show its posts. This message shows in the theme editor only.",
       "empty_blog": "This blog has no posts yet. This message shows in the theme editor only."
+    },
+    "hover_banner": {
+      "nav_label": "Banner slides",
+      "slide": "Slide {{ index }}"
     }
   },
   "localization": {

@@ -1234,6 +1234,165 @@
         "name": "Collection with banner"
       }
     },
+    "hover_banner": {
+      "name": "Hover banner",
+      "settings": {
+        "header_navigation": {
+          "content": "Navigation"
+        },
+        "nav_layout": {
+          "label": "Navigation layout",
+          "info": "The list of slide headings that switches the banner. On mobile it becomes a row that scrolls sideways.",
+          "options__vertical_left": "Vertical, left",
+          "options__vertical_right": "Vertical, right",
+          "options__horizontal_center": "Horizontal, middle center",
+          "options__horizontal_bottom": "Horizontal, bottom"
+        },
+        "info_position": {
+          "label": "Info position",
+          "info": "Auto pairs the text with the navigation: right of a list on the left, left of a list on the right, below a list in the middle, in the middle above a list at the bottom. Other positions place the text in the space the list leaves free. Text alignment follows the position.",
+          "options__auto": "Auto",
+          "options__top_left": "Top left",
+          "options__top_center": "Top center",
+          "options__top_right": "Top right",
+          "options__middle_left": "Middle left",
+          "options__middle_center": "Middle center",
+          "options__middle_right": "Middle right",
+          "options__bottom_left": "Bottom left",
+          "options__bottom_center": "Bottom center",
+          "options__bottom_right": "Bottom right"
+        },
+        "nav_title_size": {
+          "label": "Navigation heading size"
+        },
+        "show_numbers": {
+          "label": "Show numbers"
+        },
+        "number_size": {
+          "label": "Number size"
+        },
+        "nav_spacing": {
+          "label": "Space between items",
+          "info": "Between the items of the navigation."
+        },
+        "text_color": {
+          "label": "Text color",
+          "info": "For the navigation and the text where they sit on the image. On mobile, a list or text outside the image uses the color scheme.",
+          "options__light": "Light",
+          "options__dark": "Dark",
+          "options__scheme": "Color scheme"
+        },
+        "header_banner": {
+          "content": "Banner"
+        },
+        "height": {
+          "label": "Banner height",
+          "info": "Adapt to image gives the banner the first slide's image shape; the other slides fill it."
+        },
+        "full_width": {
+          "label": "Full width",
+          "info": "The banner meets the screen edges."
+        },
+        "image_zoom": {
+          "label": "Image zoom on scroll",
+          "info": "Works when Theme settings > Art direction > Image zoom on scroll is on. Turn off to keep this banner still."
+        },
+        "header_behavior": {
+          "content": "Behavior"
+        },
+        "trigger": {
+          "label": "Switch on",
+          "info": "Hover works with a mouse. Touch screens always switch on tap, and the keyboard on focus and with the arrow keys.",
+          "options__hover": "Hover",
+          "options__click": "Click"
+        },
+        "transition_effect": {
+          "label": "Transition effect",
+          "info": "Slide moves a higher number in from the right and a lower one from the left. With reduced motion turned on, slides change at once.",
+          "options__fade": "Fade",
+          "options__slide": "Slide"
+        },
+        "transition_speed": {
+          "label": "Transition speed",
+          "info": "The text follows in 500 to 700ms."
+        },
+        "autoplay": {
+          "label": "Autoplay",
+          "info": "Pauses on hover and on focus, and shows a pause button."
+        },
+        "autoplay_speed": {
+          "label": "Change slides every"
+        },
+        "header_mobile": {
+          "content": "Mobile"
+        },
+        "height_mobile": {
+          "label": "Banner height on mobile",
+          "info": "Adapt to image uses the first slide's mobile image, or its image."
+        },
+        "mobile_nav": {
+          "label": "Navigation position on mobile",
+          "info": "A row that scrolls sideways, outside the image.",
+          "options__top": "Above the banner",
+          "options__bottom": "Below the banner"
+        },
+        "mobile_info": {
+          "label": "Text position on mobile",
+          "info": "Over the image sits at its foot.",
+          "options__over": "Over the image",
+          "options__below": "Below the image"
+        }
+      },
+      "blocks": {
+        "slide": {
+          "name": "Slide",
+          "settings": {
+            "pre_heading": {
+              "label": "Pre-heading",
+              "info": "Small label above the heading in the navigation."
+            },
+            "heading": {
+              "info": "Shown in the navigation, and on the banner unless you set a banner heading."
+            },
+            "image_mobile": {
+              "label": "Mobile image",
+              "info": "Optional. Shown under 750px."
+            },
+            "video": {
+              "label": "Video",
+              "info": "Shopify-hosted. Plays muted on a loop while the slide shows, over the image. The image shows first, and stays with reduced motion turned on."
+            },
+            "overlay_opacity": {
+              "label": "Overlay opacity",
+              "info": "0% shows no overlay."
+            },
+            "heading_override": {
+              "label": "Banner heading",
+              "info": "Optional. Replaces the heading on the banner only."
+            },
+            "text": {
+              "label": "Banner text"
+            },
+            "link": {
+              "label": "Link the whole banner",
+              "info": "The whole slide links here. Its buttons then show as labels, not separate links."
+            },
+            "header_button_1": {
+              "content": "Button 1"
+            },
+            "header_button_2": {
+              "content": "Button 2"
+            },
+            "button_label": {
+              "info": "A button needs a label and a link."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Hover banner"
+      }
+    },
     "featured_collection": {
       "name": "Featured collection",
       "settings": {

@@ -25,12 +25,10 @@
  *   animating (first paint, theme editor selection). Reduced motion layers every effect and
  *   uses a short plain fade. Timing comes from --slide-time (set by the section).
  */
-import { prefersReducedMotion } from '@theme/utils';
+import { prefersReducedMotion, prepareImages as prepare, wait } from '@theme/utils';
 
 const LAYERED = ['fade', 'fade_zoom', 'reveal'];
 const SWIPE_PX = 40;
-/** Longest wait for a slide's images; past it the change runs anyway, so nothing gets stuck. */
-const READY_TIMEOUT = 4000;
 
 /**
  * CSS cubic-bezier(x1, y1, x2, y2) as a function of progress (0 to 1).
@@ -53,29 +51,6 @@ function cubicBezier(x1, y1, x2, y2) {
   };
 }
 const ease = cubicBezier(0.22, 0.61, 0.36, 1);
-
-const wait = (/** @type {number} */ ms) => new Promise((resolve) => setTimeout(resolve, ms));
-
-/**
- * Loads and decodes a slide's images. Resolves when all are ready or failed, or at the timeout.
- * @param {HTMLElement} slide
- * @param {'high' | 'auto'} [priority]
- */
-function prepare(slide, priority = 'auto') {
-  const jobs = [...slide.querySelectorAll('img')].map((img) => {
-    if (img.loading === 'lazy') {
-      if (priority === 'high') img.fetchPriority = 'high';
-      img.loading = 'eager';
-    }
-    const decode = () => img.decode().catch(() => {});
-    if (img.complete) return decode();
-    return new Promise((resolve) => {
-      img.addEventListener('load', resolve, { once: true });
-      img.addEventListener('error', resolve, { once: true });
-    }).then(decode);
-  });
-  return Promise.race([Promise.all(jobs), wait(READY_TIMEOUT)]);
-}
 
 class SlideShow extends HTMLElement {
   connectedCallback() {
