@@ -873,7 +873,7 @@
             }
           ],
           "default": "heading-m",
-          "visible_if": "{{ section.settings.heading != blank }}"
+          "visible_if": "{{ block.settings.heading != blank }}"
         },
         {
           "type": "select",
@@ -894,7 +894,7 @@
             }
           ],
           "default": "h2",
-          "visible_if": "{{ section.settings.heading != blank }}"
+          "visible_if": "{{ block.settings.heading != blank }}"
         },
         {
           "type": "richtext",
@@ -920,7 +920,7 @@
             }
           ],
           "default": "m",
-          "visible_if": "{{ section.settings.text != blank }}"
+          "visible_if": "{{ block.settings.text != blank }}"
         },
         {
           "type": "select",
@@ -947,7 +947,7 @@
           "type": "url",
           "id": "link",
           "label": "t:labels.link",
-          "visible_if": "{{ section.settings.link_label != blank }}"
+          "visible_if": "{{ block.settings.link_label != blank }}"
         }
       ]
     },
