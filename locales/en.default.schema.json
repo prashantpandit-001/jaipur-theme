@@ -925,18 +925,55 @@
         "search_drawer_width": {
           "label": "Drawer width",
           "info": "Share of the screen width on desktop. Tablet and mobile always open the drawer full screen."
+        },
+        "dropdown_icon": {
+          "label": "Dropdown icon",
+          "info": "Shows beside main menu items that open a dropdown or mega menu, and in the mobile menu.",
+          "options__plus_minus": "Plus and minus",
+          "options__chevron": "Chevron",
+          "options__none": "None"
         }
       },
       "blocks": {
+        "mega_menu": {
+          "name": "Mega menu",
+          "settings": {
+            "paragraph": {
+              "content": "Turns a main menu item into a full-width mega menu on a 6-column grid. Add Mega menu image blocks with the same menu item for the image cards."
+            },
+            "menu_columns": {
+              "label": "Menu columns",
+              "info": "The menu links are split evenly over these columns."
+            },
+            "image_columns": {
+              "label": "Image columns",
+              "info": "Menu and image columns share 6 columns: image columns are reduced to fit. 0 shows the menu only, at full width."
+            }
+          }
+        },
         "mega_tile": {
           "name": "Mega menu image",
           "settings": {
             "paragraph": {
-              "content": "Shows an image tile inside the mega menu of a main menu item. Requires the centered layout."
+              "content": "Shows an image card in the mega menu of a main menu item. A menu item with image cards, or a Mega menu block, opens a full-width mega menu; other menu items open a dropdown. Cards without an image are not shown."
             },
             "menu_item": {
               "label": "Main menu item",
               "info": "Enter the menu item name exactly as it appears, for example Women."
+            },
+            "text_on_image": {
+              "label": "Text on image",
+              "info": "Off shows the heading below the image."
+            },
+            "text_position": {
+              "label": "Text position",
+              "options__bottom_left": "Bottom left",
+              "options__center": "Center",
+              "options__bottom_center": "Bottom center"
+            },
+            "overlay_opacity": {
+              "label": "Overlay opacity",
+              "info": "0% shows no overlay."
             }
           }
         },

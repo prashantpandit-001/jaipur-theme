@@ -5,6 +5,13 @@
   assign layout = section.settings.layout
   assign menu = section.settings.menu
   assign tiles = section.blocks | where: 'type', 'mega_tile'
+  assign mega_menus = section.blocks | where: 'type', 'mega_menu'
+  case section.settings.dropdown_icon
+    when 'chevron', 'none'
+      assign dropdown_icon = section.settings.dropdown_icon
+    else
+      assign dropdown_icon = 'plus_minus'
+  endcase
   assign show_localization = false
   if section.settings.show_country_selector and localization.available_countries.size > 1
     assign show_localization = true
@@ -120,39 +127,189 @@
         <ul class="header__nav-list" role="list">
           {%- for link in menu.links -%}
             <li class="header__nav-item">
-              {%- if link.links.size > 0 and horizontal_menu -%}
+              {%- if link.links.size > 0 -%}
                 {%- liquid
+                  # A menu item is a mega menu when a Mega menu block or a Mega menu image block names it;
+                  # any other submenu is a compact dropdown.
                   assign link_handle = link.title | handleize
+                  assign mega_block = false
+                  for block in mega_menus
+                    assign block_handle = block.settings.menu_item | handleize
+                    if block_handle == link_handle
+                      assign mega_block = block
+                      break
+                    endif
+                  endfor
+                  assign is_mega = false
+                  if mega_block
+                    assign is_mega = true
+                  endif
+                  # Image cards without an image are left out, so they leave no gap.
                   assign link_tiles = ''
                   for block in tiles
                     assign tile_handle = block.settings.menu_item | handleize
                     if tile_handle == link_handle
-                      assign link_tiles = link_tiles | append: block.id | append: ','
+                      assign is_mega = true
+                      if block.settings.image != blank
+                        assign link_tiles = link_tiles | append: block.id | append: ','
+                      endif
                     endif
                   endfor
                 -%}
-                <details class="mega" data-mega>
-                  <summary class="header__nav-link{% if link.child_active or link.active %} is-active{% endif %}">
-                    <span>{{ link.title | escape }}</span>
-                    {% render 'icon', icon: 'chevron-down' %}
-                  </summary>
-                  <div class="mega__panel color-{{ section.settings.menu_color_scheme }}">
-                    <div class="mega__inner site-width">
-                      <ul class="mega__columns" role="list">
+                {%- if is_mega -%}
+                  {%- liquid
+                    # The 6-column grid of a Mega menu block: menu columns first, image columns take
+                    # what is left (never more than 6 together). Without one, today's layout stays.
+                    assign grid = false
+                    assign image_ratio = 'portrait'
+                    if mega_block
+                      assign grid = true
+                      assign menu_columns = mega_block.settings.menu_columns | default: 4 | at_least: 1 | at_most: 6
+                      assign image_room = 6 | minus: menu_columns
+                      assign image_columns = mega_block.settings.image_columns | default: 0 | at_least: 0 | at_most: image_room
+                      if image_columns == 0
+                        assign link_tiles = ''
+                      endif
+                      if link_tiles == ''
+                        assign image_columns = 0
+                      endif
+                      case mega_block.settings.image_ratio
+                        when 'square', 'landscape', 'adapt'
+                          assign image_ratio = mega_block.settings.image_ratio
+                      endcase
+                    endif
+                  -%}
+                  <details class="mega" data-mega>
+                    <summary class="header__nav-link{% if link.child_active or link.active %} is-active{% endif %}">
+                      <span class="header__nav-text">{{ link.title | escape }}</span>
+                      {%- render 'menu-toggle-icon', style: dropdown_icon -%}
+                    </summary>
+                    <div class="mega__panel color-{{ section.settings.menu_color_scheme }}">
+                      <div
+                        class="mega__inner site-width{% if grid %} mega__inner--grid{% endif %}"
+                        {% if grid %}
+                          style="--mega-menu-columns: {{ menu_columns }}; --mega-menu-span: {{ 6 | minus: image_columns }}; --mega-image-columns: {{ image_columns }};"
+                          {{ mega_block.shopify_attributes }}
+                        {% endif %}
+                      >
+                        <ul class="mega__columns" role="list">
+                          {%- for child in link.links -%}
+                            <li class="mega__column">
+                              <a
+                                href="{{ child.url }}"
+                                class="mega__heading"
+                                {% if child.current %}aria-current="page"{% endif %}
+                              >
+                                {{- child.title | escape -}}
+                              </a>
+                              {%- if child.links.size > 0 -%}
+                                <ul class="mega__links" role="list">
+                                  {%- for grandchild in child.links -%}
+                                    <li>
+                                      <a href="{{ grandchild.url }}" {% if grandchild.current %}aria-current="page"{% endif %}>
+                                        {{- grandchild.title | escape -}}
+                                      </a>
+                                    </li>
+                                  {%- endfor -%}
+                                </ul>
+                              {%- endif -%}
+                            </li>
+                          {%- endfor -%}
+                          {%- if link.url != '#' -%}
+                            <li class="mega__column mega__column--all">
+                              <a href="{{ link.url }}" class="button-link">
+                                <span>{{- 'sections.header.view_all' | t: title: link.title -}}</span>
+                              </a>
+                            </li>
+                          {%- endif -%}
+                        </ul>
+
+                        {%- if link_tiles != '' -%}
+                          <ul class="mega__tiles" role="list">
+                            {%- for block in tiles -%}
+                              {%- if link_tiles contains block.id -%}
+                                {%- liquid
+                                  assign t = block.settings
+                                  assign heading = t.heading | strip
+                                  assign on_image = false
+                                  if t.text_on_image and heading != blank
+                                    assign on_image = true
+                                  endif
+                                  case t.text_position
+                                    when 'center', 'bottom_center'
+                                      assign text_position = t.text_position
+                                    else
+                                      assign text_position = 'bottom_left'
+                                  endcase
+                                  assign overlay = t.overlay_opacity | default: 0 | at_least: 0 | at_most: 80
+                                  assign image_alt = ''
+                                  if heading == blank
+                                    assign image_alt = t.image.alt | default: link.title
+                                  endif
+                                -%}
+                                <li class="mega__tile" {{ block.shopify_attributes }}>
+                                  <a
+                                    href="{{ t.link | default: link.url }}"
+                                    class="mega__tile-link{% if on_image %} mega__tile-link--on-image mega__tile-link--{{ text_position | replace: '_', '-' }}{% endif %}"
+                                  >
+                                    <span
+                                      class="media media--zoom ratio-{{ image_ratio }}"
+                                      {% if image_ratio == 'adapt' %}
+                                        style="{% render 'image-ratio', image: t.image %}"
+                                      {% endif %}
+                                    >
+                                      {{
+                                        t.image
+                                        | image_url: width: 600
+                                        | image_tag:
+                                          widths: '240, 360, 480, 600',
+                                          sizes: '(min-width: 990px) 15vw, 50vw',
+                                          loading: 'lazy',
+                                          alt: image_alt
+                                      }}
+                                      {%- if on_image -%}
+                                        {%- if overlay > 0 -%}
+                                          <span class="mega__tile-overlay" style="--overlay: {{ overlay | divided_by: 100.0 }};"></span>
+                                        {%- endif -%}
+                                        <span class="mega__tile-heading"><span>{{ heading | escape }}</span></span>
+                                      {%- endif -%}
+                                    </span>
+                                    {%- if heading != blank and on_image == false -%}
+                                      <span class="mega__tile-heading"><span>{{ heading | escape }}</span></span>
+                                    {%- endif -%}
+                                  </a>
+                                </li>
+                              {%- endif -%}
+                            {%- endfor -%}
+                          </ul>
+                        {%- endif -%}
+                      </div>
+                    </div>
+                  </details>
+                {%- else -%}
+                  {%- assign dropdown_id = 'HeaderDropdown-' | append: section.id | append: '-' | append: forloop.index -%}
+                  <div class="dropdown" data-dropdown>
+                    <button
+                      type="button"
+                      class="header__nav-link{% if link.child_active or link.active %} is-active{% endif %}"
+                      aria-expanded="false"
+                      aria-controls="{{ dropdown_id }}"
+                    >
+                      <span class="header__nav-text">{{ link.title | escape }}</span>
+                      {%- render 'menu-toggle-icon', style: dropdown_icon -%}
+                    </button>
+                    <div id="{{ dropdown_id }}" class="dropdown__panel color-{{ section.settings.menu_color_scheme }}">
+                      <ul class="dropdown__list" role="list">
                         {%- for child in link.links -%}
-                          <li class="mega__column">
-                            <a
-                              href="{{ child.url }}"
-                              class="mega__heading"
-                              {% if child.current %}aria-current="page"{% endif %}
-                            >
+                          <li>
+                            <a href="{{ child.url }}" class="dropdown__link" {% if child.current %}aria-current="page"{% endif %}>
                               {{- child.title | escape -}}
                             </a>
                             {%- if child.links.size > 0 -%}
-                              <ul class="mega__links" role="list">
+                              <ul class="dropdown__sublist" role="list">
                                 {%- for grandchild in child.links -%}
                                   <li>
-                                    <a href="{{ grandchild.url }}" {% if grandchild.current %}aria-current="page"{% endif %}>
+                                    <a href="{{ grandchild.url }}" class="dropdown__link dropdown__link--sub" {% if grandchild.current %}aria-current="page"{% endif %}>
                                       {{- grandchild.title | escape -}}
                                     </a>
                                   </li>
@@ -162,52 +319,23 @@
                           </li>
                         {%- endfor -%}
                         {%- if link.url != '#' -%}
-                          <li class="mega__column mega__column--all">
-                            <a href="{{ link.url }}" class="button-link">
-                              <span>{{- 'sections.header.view_all' | t: title: link.title -}}</span>
+                          <li class="dropdown__all">
+                            <a href="{{ link.url }}" class="dropdown__link" {% if link.current %}aria-current="page"{% endif %}>
+                              {{- 'sections.header.view_all' | t: title: link.title -}}
                             </a>
                           </li>
                         {%- endif -%}
                       </ul>
-
-                      {%- if link_tiles != '' -%}
-                        <ul class="mega__tiles" role="list">
-                          {%- for block in tiles -%}
-                            {%- if link_tiles contains block.id -%}
-                              <li class="mega__tile" {{ block.shopify_attributes }}>
-                                <a href="{{ block.settings.link | default: link.url }}" class="mega__tile-link">
-                                  <span class="media media--zoom ratio-portrait">
-                                    {%- if block.settings.image -%}
-                                      {{
-                                        block.settings.image
-                                        | image_url: width: 600
-                                        | image_tag:
-                                          widths: '240, 360, 480, 600',
-                                          sizes: '(min-width: 990px) 15vw, 50vw',
-                                          loading: 'lazy',
-                                          alt: ''
-                                      }}
-                                    {%- else -%}
-                                      {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
-                                    {%- endif -%}
-                                  </span>
-                                  <span class="mega__tile-heading"><span>{{ block.settings.heading | escape }}</span></span>
-                                </a>
-                              </li>
-                            {%- endif -%}
-                          {%- endfor -%}
-                        </ul>
-                      {%- endif -%}
                     </div>
                   </div>
-                </details>
+                {%- endif -%}
               {%- else -%}
                 <a
                   href="{{ link.url }}"
                   class="header__nav-link{% if link.child_active or link.active %} is-active{% endif %}"
                   {% if link.current %}aria-current="page"{% endif %}
                 >
-                  {{- link.title | escape -}}
+                  <span class="header__nav-text">{{ link.title | escape }}</span>
                 </a>
               {%- endif -%}
             </li>
@@ -240,7 +368,7 @@
           {%- comment -%} Replaces the signed-out icon only; the signed-in avatar comes from Shopify. {%- endcomment -%}
           <span slot="signed-out-avatar" class="header__account-avatar">
             {%- if text_actions -%}
-              <span class="header__action-text">{{ 'sections.header.account' | t }}</span>
+              <span class="header__action-text"><span>{{ 'sections.header.account' | t }}</span></span>
             {%- else -%}
               {% render 'header-icon', icon: 'account' %}
             {%- endif -%}
@@ -322,7 +450,7 @@
                 <details class="nav-drawer__details">
                   <summary class="nav-drawer__link">
                     {{ link.title | escape }}
-                    {% render 'icon', icon: 'plus' %}
+                    {% render 'menu-toggle-icon', style: dropdown_icon %}
                   </summary>
                   <ul class="nav-drawer__sublist" role="list">
                     {%- if link.url != '#' -%}
@@ -338,7 +466,7 @@
                           <details class="nav-drawer__details">
                             <summary class="nav-drawer__sublink">
                               {{ child.title | escape }}
-                              {% render 'icon', icon: 'plus' %}
+                              {% render 'menu-toggle-icon', style: dropdown_icon %}
                             </summary>
                             <ul class="nav-drawer__sublist" role="list">
                               <li>
@@ -411,10 +539,22 @@
       "label": "t:sections.header.settings.layout.label",
       "info": "t:sections.header.settings.layout.info",
       "options": [
-        { "value": "center_mega", "label": "t:sections.header.settings.layout.options__center_mega" },
-        { "value": "logo_left", "label": "t:sections.header.settings.layout.options__logo_left" },
-        { "value": "menu_left", "label": "t:sections.header.settings.layout.options__menu_left" },
-        { "value": "drawer", "label": "t:sections.header.settings.layout.options__drawer" }
+        {
+          "value": "center_mega",
+          "label": "t:sections.header.settings.layout.options__center_mega"
+        },
+        {
+          "value": "logo_left",
+          "label": "t:sections.header.settings.layout.options__logo_left"
+        },
+        {
+          "value": "menu_left",
+          "label": "t:sections.header.settings.layout.options__menu_left"
+        },
+        {
+          "value": "drawer",
+          "label": "t:sections.header.settings.layout.options__drawer"
+        }
       ],
       "default": "center_mega"
     },
@@ -429,6 +569,27 @@
       "id": "menu",
       "label": "t:sections.header.settings.menu.label",
       "default": "main-menu"
+    },
+    {
+      "type": "select",
+      "id": "dropdown_icon",
+      "label": "t:sections.header.settings.dropdown_icon.label",
+      "info": "t:sections.header.settings.dropdown_icon.info",
+      "options": [
+        {
+          "value": "plus_minus",
+          "label": "t:sections.header.settings.dropdown_icon.options__plus_minus"
+        },
+        {
+          "value": "chevron",
+          "label": "t:sections.header.settings.dropdown_icon.options__chevron"
+        },
+        {
+          "value": "none",
+          "label": "t:sections.header.settings.dropdown_icon.options__none"
+        }
+      ],
+      "default": "plus_minus"
     },
     {
       "type": "link_list",
@@ -448,8 +609,14 @@
       "label": "t:sections.header.settings.sticky_style.label",
       "info": "t:sections.header.settings.sticky_style.info",
       "options": [
-        { "value": "standard", "label": "t:sections.header.settings.sticky_style.options__standard" },
-        { "value": "island", "label": "t:sections.header.settings.sticky_style.options__island" }
+        {
+          "value": "standard",
+          "label": "t:sections.header.settings.sticky_style.options__standard"
+        },
+        {
+          "value": "island",
+          "label": "t:sections.header.settings.sticky_style.options__island"
+        }
       ],
       "default": "standard",
       "visible_if": "{{ section.settings.sticky }}"
@@ -554,8 +721,14 @@
       "id": "transparent_scope",
       "label": "t:sections.header.settings.transparent_scope.label",
       "options": [
-        { "value": "home", "label": "t:sections.header.settings.transparent_scope.options__home" },
-        { "value": "all", "label": "t:sections.header.settings.transparent_scope.options__all" }
+        {
+          "value": "home",
+          "label": "t:sections.header.settings.transparent_scope.options__home"
+        },
+        {
+          "value": "all",
+          "label": "t:sections.header.settings.transparent_scope.options__all"
+        }
       ],
       "default": "home",
       "visible_if": "{{ section.settings.transparent }}"
@@ -584,8 +757,14 @@
       "id": "actions_style",
       "label": "t:sections.header.settings.actions_style.label",
       "options": [
-        { "value": "icons", "label": "t:sections.header.settings.actions_style.options__icons" },
-        { "value": "text", "label": "t:sections.header.settings.actions_style.options__text" }
+        {
+          "value": "icons",
+          "label": "t:sections.header.settings.actions_style.options__icons"
+        },
+        {
+          "value": "text",
+          "label": "t:sections.header.settings.actions_style.options__text"
+        }
       ],
       "default": "icons"
     },
@@ -594,8 +773,14 @@
       "id": "actions_letter_spacing",
       "label": "t:sections.header.settings.actions_letter_spacing.label",
       "options": [
-        { "value": "normal", "label": "t:sections.header.settings.actions_letter_spacing.options__normal" },
-        { "value": "wide", "label": "t:sections.header.settings.actions_letter_spacing.options__wide" }
+        {
+          "value": "normal",
+          "label": "t:sections.header.settings.actions_letter_spacing.options__normal"
+        },
+        {
+          "value": "wide",
+          "label": "t:sections.header.settings.actions_letter_spacing.options__wide"
+        }
       ],
       "default": "wide",
       "visible_if": "{{ section.settings.actions_style == 'text' }}"
@@ -623,8 +808,14 @@
       "id": "search_style",
       "label": "t:sections.header.settings.search_style.label",
       "options": [
-        { "value": "drawer", "label": "t:sections.header.settings.search_style.options__drawer" },
-        { "value": "inline", "label": "t:sections.header.settings.search_style.options__inline" }
+        {
+          "value": "drawer",
+          "label": "t:sections.header.settings.search_style.options__drawer"
+        },
+        {
+          "value": "inline",
+          "label": "t:sections.header.settings.search_style.options__inline"
+        }
       ],
       "default": "drawer",
       "visible_if": "{{ section.settings.show_search }}"
@@ -678,8 +869,14 @@
       "label": "t:sections.header.settings.search_panel_width.label",
       "info": "t:sections.header.settings.search_panel_width.info",
       "options": [
-        { "value": "full", "label": "t:sections.header.settings.search_panel_width.options__full" },
-        { "value": "narrow", "label": "t:sections.header.settings.search_panel_width.options__narrow" }
+        {
+          "value": "full",
+          "label": "t:sections.header.settings.search_panel_width.options__full"
+        },
+        {
+          "value": "narrow",
+          "label": "t:sections.header.settings.search_panel_width.options__narrow"
+        }
       ],
       "default": "full",
       "visible_if": "{{ section.settings.show_search and section.settings.predictive_enabled and section.settings.search_style == 'inline' }}"
@@ -737,6 +934,67 @@
       ]
     },
     {
+      "type": "mega_menu",
+      "name": "t:sections.header.blocks.mega_menu.name",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "t:sections.header.blocks.mega_menu.settings.paragraph.content"
+        },
+        {
+          "type": "text",
+          "id": "menu_item",
+          "label": "t:sections.header.blocks.mega_tile.settings.menu_item.label",
+          "info": "t:sections.header.blocks.mega_tile.settings.menu_item.info"
+        },
+        {
+          "type": "range",
+          "id": "menu_columns",
+          "min": 1,
+          "max": 6,
+          "step": 1,
+          "label": "t:sections.header.blocks.mega_menu.settings.menu_columns.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.menu_columns.info",
+          "default": 4
+        },
+        {
+          "type": "range",
+          "id": "image_columns",
+          "min": 0,
+          "max": 5,
+          "step": 1,
+          "label": "t:sections.header.blocks.mega_menu.settings.image_columns.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_columns.info",
+          "default": 2
+        },
+        {
+          "type": "select",
+          "id": "image_ratio",
+          "label": "t:labels.image_ratio",
+          "options": [
+            {
+              "value": "portrait",
+              "label": "t:options.ratio.portrait"
+            },
+            {
+              "value": "square",
+              "label": "t:options.ratio.square"
+            },
+            {
+              "value": "landscape",
+              "label": "t:options.ratio.landscape"
+            },
+            {
+              "value": "adapt",
+              "label": "t:options.ratio.adapt"
+            }
+          ],
+          "default": "portrait",
+          "visible_if": "{{ block.settings.image_columns > 0 }}"
+        }
+      ]
+    },
+    {
       "type": "mega_tile",
       "name": "t:sections.header.blocks.mega_tile.name",
       "settings": [
@@ -765,6 +1023,46 @@
           "type": "url",
           "id": "link",
           "label": "t:labels.link"
+        },
+        {
+          "type": "checkbox",
+          "id": "text_on_image",
+          "label": "t:sections.header.blocks.mega_tile.settings.text_on_image.label",
+          "info": "t:sections.header.blocks.mega_tile.settings.text_on_image.info",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "text_position",
+          "label": "t:sections.header.blocks.mega_tile.settings.text_position.label",
+          "options": [
+            {
+              "value": "bottom_left",
+              "label": "t:sections.header.blocks.mega_tile.settings.text_position.options__bottom_left"
+            },
+            {
+              "value": "center",
+              "label": "t:sections.header.blocks.mega_tile.settings.text_position.options__center"
+            },
+            {
+              "value": "bottom_center",
+              "label": "t:sections.header.blocks.mega_tile.settings.text_position.options__bottom_center"
+            }
+          ],
+          "default": "bottom_left",
+          "visible_if": "{{ block.settings.text_on_image }}"
+        },
+        {
+          "type": "range",
+          "id": "overlay_opacity",
+          "min": 0,
+          "max": 80,
+          "step": 5,
+          "unit": "%",
+          "label": "t:sections.header.blocks.mega_tile.settings.overlay_opacity.label",
+          "info": "t:sections.header.blocks.mega_tile.settings.overlay_opacity.info",
+          "default": 20,
+          "visible_if": "{{ block.settings.text_on_image }}"
         }
       ]
     }

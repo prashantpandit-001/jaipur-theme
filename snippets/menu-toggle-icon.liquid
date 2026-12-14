@@ -1,0 +1,29 @@
+{%- doc -%}
+  The icon beside a menu item that opens a dropdown, mega menu or drawer sublist (header,
+  Dropdown icon setting). Plus and minus is one plus sign whose upright bar folds away when the
+  menu opens (assets/section-header.css), so the icon keeps its box and nothing moves. Chevron
+  turns over when open. None renders nothing.
+
+  @param {string} [style] - plus_minus (default), chevron or none
+{%- enddoc -%}
+{%- case style -%}
+  {%- when 'none' -%}
+  {%- when 'chevron' -%}
+    {% render 'icon', icon: 'chevron-down' %}
+  {%- else -%}
+    <svg
+      class="icon icon--toggle"
+      aria-hidden="true"
+      focusable="false"
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      stroke-linecap="round"
+    >
+      <path d="M5 12h14"/>
+      <path class="icon-toggle__bar" d="M12 5v14"/>
+    </svg>
+{%- endcase -%}
