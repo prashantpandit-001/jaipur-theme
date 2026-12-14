@@ -59,6 +59,30 @@
       assign info_x = 'center'
   endcase
 
+  # Text alignment inside the copy: Auto follows the position's horizontal part. Logical values,
+  # so Left and Right turn around in right-to-left languages.
+  assign info_align = info_x
+  case s.info_alignment
+    when 'left'
+      assign info_align = 'start'
+    when 'center'
+      assign info_align = 'center'
+    when 'right'
+      assign info_align = 'end'
+  endcase
+  case s.nav_alignment
+    when 'center'
+      assign nav_align = 'center'
+    when 'right'
+      assign nav_align = 'end'
+    else
+      assign nav_align = 'start'
+  endcase
+  assign info_border = ''
+  if s.show_info_border and s.info_border_color != blank
+    assign info_border = s.info_border_color
+  endif
+
   case s.height
     when 'small', 'medium', 'full', 'adapt'
       assign height = s.height
@@ -110,6 +134,16 @@
   assign root_class = 'section hover-banner hover-banner--' | append: nav_layout | append: ' hover-banner--height-' | append: height
   assign root_class = root_class | append: ' hover-banner--mobile-height-' | append: height_mobile
   assign root_class = root_class | append: ' hover-banner--effect-' | append: effect | append: ' hover-banner--text-' | append: text_color
+  # Older saved sections have no value here: the border shows, as before.
+  if s.show_nav_border != false
+    assign root_class = root_class | append: ' hover-banner--nav-border'
+  endif
+  if s.show_info_border
+    assign root_class = root_class | append: ' hover-banner--info-border'
+  endif
+  unless s.info_alignment == 'left' or s.info_alignment == 'center' or s.info_alignment == 'right'
+    assign root_class = root_class | append: ' hover-banner--info-align-auto'
+  endunless
   if s.mobile_nav == 'bottom'
     assign root_class = root_class | append: ' hover-banner--mobile-nav-bottom'
   endif
@@ -139,7 +173,7 @@
 
 <hover-banner
   class="{{ root_class | replace: '_', '-' }} color-{{ s.color_scheme }}"
-  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --hb-speed: {{ speed }}ms; --hb-info-speed: {{ info_speed }}ms; --hb-nav-gap: {{ nav_spacing }}px; --info-x: {{ info_x }}; --info-y: {{ info_y }};{% if ratio_style != blank %} {{ ratio_style }}{% endif %}"
+  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --hb-speed: {{ speed }}ms; --hb-info-speed: {{ info_speed }}ms; --hb-nav-gap: {{ nav_spacing }}px; --info-x: {{ info_x }}; --info-y: {{ info_y }}; --nav-align: {{ nav_align }};{% if info_border != '' %} --info-border: {{ info_border }};{% endif %}{% if ratio_style != blank %} {{ ratio_style }}{% endif %}"
   data-trigger="{{ trigger }}"
   {% if interval > 0 %}
     data-interval="{{ interval }}"
@@ -271,7 +305,7 @@
             assign banner_heading = b.heading_override | default: b.heading
           -%}
           <div
-            class="hover-banner__info{% if info_x != 'start' %} content-align-{{ info_x }}{% endif %}{% if forloop.first %} is-active{% endif %}"
+            class="hover-banner__info{% if info_align != 'start' %} content-align-{{ info_align }}{% endif %}{% if forloop.first %} is-active{% endif %}"
             {% if slide_count > 1 %}
               role="tabpanel"
               id="HoverBannerPanel-{{ section.id }}-{{ forloop.index }}"
@@ -340,10 +374,22 @@
       "label": "t:sections.hover_banner.settings.nav_layout.label",
       "info": "t:sections.hover_banner.settings.nav_layout.info",
       "options": [
-        { "value": "vertical_left", "label": "t:sections.hover_banner.settings.nav_layout.options__vertical_left" },
-        { "value": "vertical_right", "label": "t:sections.hover_banner.settings.nav_layout.options__vertical_right" },
-        { "value": "horizontal_center", "label": "t:sections.hover_banner.settings.nav_layout.options__horizontal_center" },
-        { "value": "horizontal_bottom", "label": "t:sections.hover_banner.settings.nav_layout.options__horizontal_bottom" }
+        {
+          "value": "vertical_left",
+          "label": "t:sections.hover_banner.settings.nav_layout.options__vertical_left"
+        },
+        {
+          "value": "vertical_right",
+          "label": "t:sections.hover_banner.settings.nav_layout.options__vertical_right"
+        },
+        {
+          "value": "horizontal_center",
+          "label": "t:sections.hover_banner.settings.nav_layout.options__horizontal_center"
+        },
+        {
+          "value": "horizontal_bottom",
+          "label": "t:sections.hover_banner.settings.nav_layout.options__horizontal_bottom"
+        }
       ],
       "default": "vertical_left"
     },
@@ -353,16 +399,71 @@
       "label": "t:sections.hover_banner.settings.info_position.label",
       "info": "t:sections.hover_banner.settings.info_position.info",
       "options": [
-        { "value": "auto", "label": "t:sections.hover_banner.settings.info_position.options__auto" },
-        { "value": "top_left", "label": "t:sections.hover_banner.settings.info_position.options__top_left" },
-        { "value": "top_center", "label": "t:sections.hover_banner.settings.info_position.options__top_center" },
-        { "value": "top_right", "label": "t:sections.hover_banner.settings.info_position.options__top_right" },
-        { "value": "middle_left", "label": "t:sections.hover_banner.settings.info_position.options__middle_left" },
-        { "value": "middle_center", "label": "t:sections.hover_banner.settings.info_position.options__middle_center" },
-        { "value": "middle_right", "label": "t:sections.hover_banner.settings.info_position.options__middle_right" },
-        { "value": "bottom_left", "label": "t:sections.hover_banner.settings.info_position.options__bottom_left" },
-        { "value": "bottom_center", "label": "t:sections.hover_banner.settings.info_position.options__bottom_center" },
-        { "value": "bottom_right", "label": "t:sections.hover_banner.settings.info_position.options__bottom_right" }
+        {
+          "value": "auto",
+          "label": "t:sections.hover_banner.settings.info_position.options__auto"
+        },
+        {
+          "value": "top_left",
+          "label": "t:sections.hover_banner.settings.info_position.options__top_left"
+        },
+        {
+          "value": "top_center",
+          "label": "t:sections.hover_banner.settings.info_position.options__top_center"
+        },
+        {
+          "value": "top_right",
+          "label": "t:sections.hover_banner.settings.info_position.options__top_right"
+        },
+        {
+          "value": "middle_left",
+          "label": "t:sections.hover_banner.settings.info_position.options__middle_left"
+        },
+        {
+          "value": "middle_center",
+          "label": "t:sections.hover_banner.settings.info_position.options__middle_center"
+        },
+        {
+          "value": "middle_right",
+          "label": "t:sections.hover_banner.settings.info_position.options__middle_right"
+        },
+        {
+          "value": "bottom_left",
+          "label": "t:sections.hover_banner.settings.info_position.options__bottom_left"
+        },
+        {
+          "value": "bottom_center",
+          "label": "t:sections.hover_banner.settings.info_position.options__bottom_center"
+        },
+        {
+          "value": "bottom_right",
+          "label": "t:sections.hover_banner.settings.info_position.options__bottom_right"
+        }
+      ],
+      "default": "auto"
+    },
+    {
+      "type": "select",
+      "id": "info_alignment",
+      "label": "t:sections.hover_banner.settings.info_alignment.label",
+      "info": "t:sections.hover_banner.settings.info_alignment.info",
+      "options": [
+        {
+          "value": "auto",
+          "label": "t:sections.hover_banner.settings.info_position.options__auto"
+        },
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
       ],
       "default": "auto"
     },
@@ -371,9 +472,18 @@
       "id": "nav_title_size",
       "label": "t:sections.hover_banner.settings.nav_title_size.label",
       "options": [
-        { "value": "heading-s", "label": "t:options.size.s" },
-        { "value": "heading-m", "label": "t:options.size.m" },
-        { "value": "heading-l", "label": "t:options.size.l" }
+        {
+          "value": "heading-s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "heading-m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "heading-l",
+          "label": "t:options.size.l"
+        }
       ],
       "default": "heading-s"
     },
@@ -388,12 +498,42 @@
       "id": "number_size",
       "label": "t:sections.hover_banner.settings.number_size.label",
       "options": [
-        { "value": "s", "label": "t:options.size.s" },
-        { "value": "m", "label": "t:options.size.m" },
-        { "value": "l", "label": "t:options.size.l" }
+        {
+          "value": "s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "l",
+          "label": "t:options.size.l"
+        }
       ],
       "default": "m",
       "visible_if": "{{ section.settings.show_numbers }}"
+    },
+    {
+      "type": "select",
+      "id": "nav_alignment",
+      "label": "t:sections.hover_banner.settings.nav_alignment.label",
+      "info": "t:sections.hover_banner.settings.nav_alignment.info",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        },
+        {
+          "value": "right",
+          "label": "t:options.alignment.right"
+        }
+      ],
+      "default": "left"
     },
     {
       "type": "range",
@@ -407,14 +547,30 @@
       "default": 24
     },
     {
+      "type": "checkbox",
+      "id": "show_nav_border",
+      "label": "t:sections.hover_banner.settings.show_nav_border.label",
+      "info": "t:sections.hover_banner.settings.show_nav_border.info",
+      "default": true
+    },
+    {
       "type": "select",
       "id": "text_color",
       "label": "t:sections.hover_banner.settings.text_color.label",
       "info": "t:sections.hover_banner.settings.text_color.info",
       "options": [
-        { "value": "light", "label": "t:sections.hover_banner.settings.text_color.options__light" },
-        { "value": "dark", "label": "t:sections.hover_banner.settings.text_color.options__dark" },
-        { "value": "scheme", "label": "t:sections.hover_banner.settings.text_color.options__scheme" }
+        {
+          "value": "light",
+          "label": "t:sections.hover_banner.settings.text_color.options__light"
+        },
+        {
+          "value": "dark",
+          "label": "t:sections.hover_banner.settings.text_color.options__dark"
+        },
+        {
+          "value": "scheme",
+          "label": "t:sections.hover_banner.settings.text_color.options__scheme"
+        }
       ],
       "default": "light"
     },
@@ -427,10 +583,22 @@
       "id": "heading_size",
       "label": "t:labels.heading_size",
       "options": [
-        { "value": "heading-m", "label": "t:options.size.s" },
-        { "value": "heading-l", "label": "t:options.size.m" },
-        { "value": "heading-xl", "label": "t:options.size.l" },
-        { "value": "heading-2xl", "label": "t:options.size.xl" }
+        {
+          "value": "heading-m",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "heading-l",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "heading-xl",
+          "label": "t:options.size.l"
+        },
+        {
+          "value": "heading-2xl",
+          "label": "t:options.size.xl"
+        }
       ],
       "default": "heading-l"
     },
@@ -440,9 +608,18 @@
       "label": "t:labels.heading_tag",
       "info": "t:labels.heading_tag_info",
       "options": [
-        { "value": "h2", "label": "t:options.heading_tag.h2" },
-        { "value": "h3", "label": "t:options.heading_tag.h3" },
-        { "value": "p", "label": "t:options.heading_tag.p" }
+        {
+          "value": "h2",
+          "label": "t:options.heading_tag.h2"
+        },
+        {
+          "value": "h3",
+          "label": "t:options.heading_tag.h3"
+        },
+        {
+          "value": "p",
+          "label": "t:options.heading_tag.p"
+        }
       ],
       "default": "h2"
     },
@@ -451,11 +628,34 @@
       "id": "text_size",
       "label": "t:labels.text_size",
       "options": [
-        { "value": "s", "label": "t:options.size.s" },
-        { "value": "m", "label": "t:options.size.m" },
-        { "value": "l", "label": "t:options.size.l" }
+        {
+          "value": "s",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "m",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "l",
+          "label": "t:options.size.l"
+        }
       ],
       "default": "m"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_info_border",
+      "label": "t:sections.hover_banner.settings.show_info_border.label",
+      "info": "t:sections.hover_banner.settings.show_info_border.info",
+      "default": false
+    },
+    {
+      "type": "color",
+      "id": "info_border_color",
+      "label": "t:sections.hover_banner.settings.info_border_color.label",
+      "info": "t:sections.hover_banner.settings.info_border_color.info",
+      "visible_if": "{{ section.settings.show_info_border }}"
     },
     {
       "type": "select",
@@ -463,11 +663,26 @@
       "label": "t:sections.hover_banner.settings.height.label",
       "info": "t:sections.hover_banner.settings.height.info",
       "options": [
-        { "value": "small", "label": "t:options.height.small" },
-        { "value": "medium", "label": "t:options.height.medium" },
-        { "value": "large", "label": "t:options.height.large" },
-        { "value": "full", "label": "t:options.height.full" },
-        { "value": "adapt", "label": "t:options.height.adapt" }
+        {
+          "value": "small",
+          "label": "t:options.height.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:options.height.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:options.height.large"
+        },
+        {
+          "value": "full",
+          "label": "t:options.height.full"
+        },
+        {
+          "value": "adapt",
+          "label": "t:options.height.adapt"
+        }
       ],
       "default": "large"
     },
@@ -495,8 +710,14 @@
       "label": "t:sections.hover_banner.settings.trigger.label",
       "info": "t:sections.hover_banner.settings.trigger.info",
       "options": [
-        { "value": "hover", "label": "t:sections.hover_banner.settings.trigger.options__hover" },
-        { "value": "click", "label": "t:sections.hover_banner.settings.trigger.options__click" }
+        {
+          "value": "hover",
+          "label": "t:sections.hover_banner.settings.trigger.options__hover"
+        },
+        {
+          "value": "click",
+          "label": "t:sections.hover_banner.settings.trigger.options__click"
+        }
       ],
       "default": "hover"
     },
@@ -506,8 +727,14 @@
       "label": "t:sections.hover_banner.settings.transition_effect.label",
       "info": "t:sections.hover_banner.settings.transition_effect.info",
       "options": [
-        { "value": "fade", "label": "t:sections.hover_banner.settings.transition_effect.options__fade" },
-        { "value": "slide", "label": "t:sections.hover_banner.settings.transition_effect.options__slide" }
+        {
+          "value": "fade",
+          "label": "t:sections.hover_banner.settings.transition_effect.options__fade"
+        },
+        {
+          "value": "slide",
+          "label": "t:sections.hover_banner.settings.transition_effect.options__slide"
+        }
       ],
       "default": "fade"
     },
@@ -550,11 +777,26 @@
       "label": "t:sections.hover_banner.settings.height_mobile.label",
       "info": "t:sections.hover_banner.settings.height_mobile.info",
       "options": [
-        { "value": "small", "label": "t:options.height.small" },
-        { "value": "medium", "label": "t:options.height.medium" },
-        { "value": "large", "label": "t:options.height.large" },
-        { "value": "full", "label": "t:options.height.full" },
-        { "value": "adapt", "label": "t:options.height.adapt" }
+        {
+          "value": "small",
+          "label": "t:options.height.small"
+        },
+        {
+          "value": "medium",
+          "label": "t:options.height.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:options.height.large"
+        },
+        {
+          "value": "full",
+          "label": "t:options.height.full"
+        },
+        {
+          "value": "adapt",
+          "label": "t:options.height.adapt"
+        }
       ],
       "default": "medium"
     },
@@ -564,8 +806,14 @@
       "label": "t:sections.hover_banner.settings.mobile_nav.label",
       "info": "t:sections.hover_banner.settings.mobile_nav.info",
       "options": [
-        { "value": "top", "label": "t:sections.hover_banner.settings.mobile_nav.options__top" },
-        { "value": "bottom", "label": "t:sections.hover_banner.settings.mobile_nav.options__bottom" }
+        {
+          "value": "top",
+          "label": "t:sections.hover_banner.settings.mobile_nav.options__top"
+        },
+        {
+          "value": "bottom",
+          "label": "t:sections.hover_banner.settings.mobile_nav.options__bottom"
+        }
       ],
       "default": "bottom"
     },
@@ -575,8 +823,14 @@
       "label": "t:sections.hover_banner.settings.mobile_info.label",
       "info": "t:sections.hover_banner.settings.mobile_info.info",
       "options": [
-        { "value": "over", "label": "t:sections.hover_banner.settings.mobile_info.options__over" },
-        { "value": "below", "label": "t:sections.hover_banner.settings.mobile_info.options__below" }
+        {
+          "value": "over",
+          "label": "t:sections.hover_banner.settings.mobile_info.options__over"
+        },
+        {
+          "value": "below",
+          "label": "t:sections.hover_banner.settings.mobile_info.options__below"
+        }
       ],
       "default": "over"
     },
@@ -595,10 +849,22 @@
       "id": "spacing_top",
       "label": "t:labels.spacing_top",
       "options": [
-        { "value": "0", "label": "t:options.spacing.none" },
-        { "value": "0.5", "label": "t:options.size.s" },
-        { "value": "1", "label": "t:options.size.m" },
-        { "value": "1.4", "label": "t:options.size.l" }
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
       ],
       "default": "0"
     },
@@ -607,10 +873,22 @@
       "id": "spacing_bottom",
       "label": "t:labels.spacing_bottom",
       "options": [
-        { "value": "0", "label": "t:options.spacing.none" },
-        { "value": "0.5", "label": "t:options.size.s" },
-        { "value": "1", "label": "t:options.size.m" },
-        { "value": "1.4", "label": "t:options.size.l" }
+        {
+          "value": "0",
+          "label": "t:options.spacing.none"
+        },
+        {
+          "value": "0.5",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "1",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "1.4",
+          "label": "t:options.size.l"
+        }
       ],
       "default": "0"
     }
@@ -698,9 +976,18 @@
           "id": "button_style_1",
           "label": "t:labels.button_style",
           "options": [
-            { "value": "primary", "label": "t:options.button_style.primary" },
-            { "value": "secondary", "label": "t:options.button_style.secondary" },
-            { "value": "tertiary", "label": "t:options.button_style.tertiary" }
+            {
+              "value": "primary",
+              "label": "t:options.button_style.primary"
+            },
+            {
+              "value": "secondary",
+              "label": "t:options.button_style.secondary"
+            },
+            {
+              "value": "tertiary",
+              "label": "t:options.button_style.tertiary"
+            }
           ],
           "default": "primary",
           "visible_if": "{{ block.settings.button_label_1 != blank }}"
@@ -726,9 +1013,18 @@
           "id": "button_style_2",
           "label": "t:labels.button_style",
           "options": [
-            { "value": "primary", "label": "t:options.button_style.primary" },
-            { "value": "secondary", "label": "t:options.button_style.secondary" },
-            { "value": "tertiary", "label": "t:options.button_style.tertiary" }
+            {
+              "value": "primary",
+              "label": "t:options.button_style.primary"
+            },
+            {
+              "value": "secondary",
+              "label": "t:options.button_style.secondary"
+            },
+            {
+              "value": "tertiary",
+              "label": "t:options.button_style.tertiary"
+            }
           ],
           "default": "secondary",
           "visible_if": "{{ block.settings.button_label_2 != blank }}"

@@ -1262,6 +1262,10 @@
           "options__bottom_center": "Bottom center",
           "options__bottom_right": "Bottom right"
         },
+        "info_alignment": {
+          "label": "Info text alignment",
+          "info": "For the banner heading, text and buttons. Auto follows the info position. Left and right swap in right-to-left languages."
+        },
         "nav_title_size": {
           "label": "Navigation heading size"
         },
@@ -1271,9 +1275,17 @@
         "number_size": {
           "label": "Number size"
         },
+        "nav_alignment": {
+          "label": "Navigation text alignment",
+          "info": "For the pre-heading and heading of each item. Left and right swap in right-to-left languages."
+        },
         "nav_spacing": {
           "label": "Space between items",
           "info": "Between the items of the navigation."
+        },
+        "show_nav_border": {
+          "label": "Show navigation border",
+          "info": "A 1px line beside or under the selected item. Without it, the selected item shows at full opacity and the others at half."
         },
         "text_color": {
           "label": "Text color",
@@ -1341,6 +1353,14 @@
           "info": "Over the image sits at its foot.",
           "options__over": "Over the image",
           "options__below": "Below the image"
+        },
+        "show_info_border": {
+          "label": "Show info border",
+          "info": "A 1px border with inner space around the banner heading, text and buttons."
+        },
+        "info_border_color": {
+          "label": "Border color",
+          "info": "Leave empty to use the text color, softened."
         }
       },
       "blocks": {
