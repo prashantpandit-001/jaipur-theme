@@ -723,6 +723,7 @@
         "type": "select",
         "id": "card_image_ratio",
         "label": "t:settings_schema.product_cards.settings.card_image_ratio.label",
+        "info": "t:settings_schema.product_cards.settings.card_image_ratio.info",
         "options": [
           {
             "value": "portrait",
@@ -735,6 +736,10 @@
           {
             "value": "square",
             "label": "t:settings_schema.product_cards.settings.card_image_ratio.options__3.label"
+          },
+          {
+            "value": "adapt",
+            "label": "t:options.ratio.adapt"
           }
         ],
         "default": "portrait"

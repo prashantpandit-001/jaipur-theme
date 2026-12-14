@@ -2,7 +2,8 @@
    The root carries carousel--desktop-{grid|carousel} and carousel--mobile-{grid|carousel};
    the list is a CSS grid with the .carousel-track class. The section sets:
    --carousel-gap (the track's column gap), --columns, --columns-tablet and --tile-ratio
-   (image height / width, used to center side arrows on the images). */
+   (image height / width, used to center side arrows on the images; with Adapt to image the
+   root adds .carousel--adapt and the arrows center on the track). */
 slide-rail {
   display: block;
 }
@@ -175,6 +176,12 @@ slide-rail {
   .carousel-arrows--sides {
     --visible: var(--columns);
   }
+}
+
+/* Adapt to image: each image has its own height, so the arrows center on the track instead.
+   From 750px, where arrows show, the dots are hidden and the track fills the carousel body. */
+.carousel--adapt .carousel-arrows--sides {
+  inset-block-start: 50%;
 }
 
 .carousel-arrows--sides .arrow-button {

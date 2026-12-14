@@ -17,8 +17,8 @@
   endif
   # Saved ratios from before 4:3 existed fall back to 16:9.
   assign ratio = 'wide'
-  if s.image_ratio == 'standard'
-    assign ratio = 'standard'
+  if s.image_ratio == 'standard' or s.image_ratio == 'adapt'
+    assign ratio = s.image_ratio
   endif
   assign width = 'medium'
   if s.content_width == 'narrow'
@@ -65,7 +65,7 @@
 
   {%- if s.show_image and article.image -%}
     <div class="main-article__media">
-      <div class="media ratio-{{ ratio }}">
+      <div class="media ratio-{{ ratio }}"{% if ratio == 'adapt' %} style="{% render 'image-ratio', image: article.image %}"{% endif %}>
         {% render 'responsive-image', image: article.image, sizes: '(min-width: 1200px) 1100px, 100vw', priority: priority %}
       </div>
     </div>
@@ -196,6 +196,7 @@
       "type": "select",
       "id": "image_ratio",
       "label": "t:labels.image_ratio",
+      "info": "t:labels.image_ratio_info",
       "options": [
         {
           "value": "wide",
@@ -204,6 +205,10 @@
         {
           "value": "standard",
           "label": "t:options.ratio.standard"
+        },
+        {
+          "value": "adapt",
+          "label": "t:options.ratio.adapt"
         }
       ],
       "default": "wide",

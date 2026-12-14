@@ -52,7 +52,7 @@
 
     {%- paginate blog.articles by s.articles_per_page -%}
       {%- if blog.articles.size > 0 -%}
-        <ul class="main-blog__grid" role="list" style="--columns: {{ s.columns_desktop }};">
+        <ul class="main-blog__grid{% if s.image_ratio == 'adapt' %} grid--top{% endif %}" role="list" style="--columns: {{ s.columns_desktop }};">
           {%- for article in blog.articles -%}
             {%- liquid
               assign featured = false
@@ -176,6 +176,7 @@
       "type": "select",
       "id": "image_ratio",
       "label": "t:labels.image_ratio",
+      "info": "t:labels.image_ratio_info",
       "options": [
         {
           "value": "landscape",
@@ -188,6 +189,10 @@
         {
           "value": "square",
           "label": "t:options.ratio.square"
+        },
+        {
+          "value": "adapt",
+          "label": "t:options.ratio.adapt"
         }
       ],
       "default": "landscape"

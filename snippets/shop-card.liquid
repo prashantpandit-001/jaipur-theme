@@ -9,6 +9,7 @@
   @param {boolean} [priority] - Load the first image with high priority (first row of a top section)
   @param {string} [heading_tag] - Tag for the product title, default h3
   @param {string} [info_alignment] - 'start' or 'center'; defaults to the theme setting
+  @param {string} [image_ratio] - portrait, tall, square or adapt; defaults to the theme setting
 {%- enddoc -%}
 {%- liquid
   assign heading_tag = heading_tag | default: 'h3'
@@ -84,6 +85,7 @@
   endunless
 
   assign info_alignment = info_alignment | default: settings.card_info_alignment
+  assign image_ratio = image_ratio | default: settings.card_image_ratio
   assign class = 'card card--align-' | append: info_alignment
   if secondary
     assign class = class | append: ' card--has-secondary'
@@ -97,7 +99,11 @@
 -%}
 <shop-card class="product-card">
   <article class="{{ class }}">
-    <div class="card__media media ratio-{{ settings.card_image_ratio }}">
+    {%- comment -%}
+      The first image's ratio is always printed: "Adapt to image" uses it, and a section that
+      loads cards later (featured collection tabs) can switch the ratio class alone.
+    {%- endcomment -%}
+    <div class="card__media media ratio-{{ image_ratio }}"{% if slides.size > 0 %} style="{% render 'image-ratio', image: slides.first.preview_image %}"{% endif %}>
       {%- if slides.size > 0 -%}
         <div class="card__track" data-card-track>
           {%- for media in slides limit: 1 -%}

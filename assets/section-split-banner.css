@@ -213,6 +213,25 @@
   }
 }
 
+/* ---------- Adapt to image ----------
+   Each block takes its own image's shape (--image-ratio, and --image-ratio-mobile on phones, from
+   snippets/image-ratio.liquid), so nothing is cropped; blocks line up at the top. Copy taller than
+   the image still makes a block grow: overflow clip, unlike hidden, keeps the automatic minimum. */
+@media (min-width: 750px) {
+  .split-banner--height-adapt {
+    --split-height: 0px;
+  }
+
+  .split-banner--height-adapt .split-banner__grid {
+    align-items: start;
+  }
+
+  .split-banner--height-adapt .split-banner__block {
+    aspect-ratio: var(--image-ratio, 4 / 5);
+    overflow: clip;
+  }
+}
+
 /* ---------- Phones ---------- */
 @media (max-width: 749px) {
   .split-banner {
@@ -229,6 +248,19 @@
 
   .split-banner--mobile-height-full {
     --split-height: calc(100svh - var(--header-height, 0px));
+  }
+
+  .split-banner--mobile-height-adapt {
+    --split-height: 0px;
+  }
+
+  .split-banner--mobile-height-adapt .split-banner__grid {
+    align-items: start;
+  }
+
+  .split-banner--mobile-height-adapt .split-banner__block {
+    aspect-ratio: var(--image-ratio-mobile, var(--image-ratio, 4 / 5));
+    overflow: clip;
   }
 
   .split-banner--mobile-stacked .split-banner__grid {

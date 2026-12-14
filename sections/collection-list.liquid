@@ -110,7 +110,7 @@
 {%- endcapture -%}
 
 <{{ root_tag }}
-  class="section collection-list carousel--desktop-{{ layout_desktop }} carousel--mobile-{{ layout_mobile }} collection-list--info-{{ info_position }}{% if info_position == 'overlay' %} collection-list--content-{{ content_position }}{% endif %} collection-list--text-{{ text_alignment }}{% if info_position == 'overlay' and s.overlay_opacity > 0 %} collection-list--has-overlay{% endif %} color-{{ s.color_scheme }}"
+  class="section collection-list carousel--desktop-{{ layout_desktop }} carousel--mobile-{{ layout_mobile }} collection-list--info-{{ info_position }}{% if info_position == 'overlay' %} collection-list--content-{{ content_position }}{% endif %} collection-list--text-{{ text_alignment }}{% if s.image_ratio == 'adapt' %} carousel--adapt{% endif %}{% if info_position == 'overlay' and s.overlay_opacity > 0 %} collection-list--has-overlay{% endif %} color-{{ s.color_scheme }}"
   {% if has_carousel %}
     data-desktop="{{ layout_desktop }}"
     data-mobile="{{ layout_mobile }}"
@@ -131,7 +131,7 @@
     <div class="carousel-body">
       <ul
         id="{{ track_id }}"
-        class="collection-list__items carousel-track"
+        class="collection-list__items carousel-track{% if s.image_ratio == 'adapt' %} grid--top{% endif %}"
         role="list"
         {% if has_carousel %}
           data-carousel-track
@@ -175,7 +175,7 @@
               {%- unless show_name -%}
                 <span class="visually-hidden">{{ title | escape }}</span>
               {%- endunless -%}
-              <{{ media_tag }} class="collection-tile__media media media--zoom ratio-{{ s.image_ratio }}">
+              <{{ media_tag }} class="collection-tile__media media media--zoom ratio-{{ s.image_ratio }}"{% if s.image_ratio == 'adapt' %} style="{% render 'image-ratio', image: image %}"{% endif %}>
                 {%- if image != blank -%}
                   {% render 'responsive-image', image: image, sizes: sizes, alt: '', class: 'collection-tile__image' %}
                 {%- else -%}
@@ -279,6 +279,7 @@
       "type": "select",
       "id": "image_ratio",
       "label": "t:labels.image_ratio",
+      "info": "t:labels.image_ratio_info",
       "options": [
         {
           "value": "portrait",
@@ -291,6 +292,10 @@
         {
           "value": "landscape",
           "label": "t:options.ratio.landscape"
+        },
+        {
+          "value": "adapt",
+          "label": "t:options.ratio.adapt"
         }
       ],
       "default": "portrait"

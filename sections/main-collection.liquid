@@ -63,6 +63,12 @@
   endif
   assign columns_mobile = s.columns_mobile | default: '2'
 
+  # Product image ratio: the section's own choice, or the theme setting ("Use theme setting").
+  assign card_ratio = s.card_image_ratio
+  unless card_ratio == 'portrait' or card_ratio == 'tall' or card_ratio == 'square' or card_ratio == 'adapt'
+    assign card_ratio = settings.card_image_ratio
+  endunless
+
   # Pagination: "Page numbers" shows a Previous page and a Next page button; the other styles
   # append pages in place. Saved values keep their meaning.
   assign pagination = s.pagination_type
@@ -315,7 +321,7 @@
             {% render 'pagination', paginate: paginate, style: pagination, button_style: s.pagination_button_style, position: 'before' %}
             <ul
               id="product-grid-{{ section.id }}"
-              class="grid product-grid collection-products collection-products--mobile-{{ columns_mobile }}"
+              class="grid product-grid collection-products collection-products--mobile-{{ columns_mobile }}{% if card_ratio == 'adapt' %} grid--top{% endif %}"
               role="list"
               style="--columns: {{ columns }}; --columns-tablet: {{ columns_tablet }}; --columns-mobile: {{ columns_mobile }};"
               data-product-grid
@@ -327,11 +333,11 @@
                     assign card_priority = true
                   endif
                 -%}
-                <li>{% render 'shop-card', product: product, sizes: card_sizes, priority: card_priority, heading_tag: 'h2' %}</li>
+                <li>{% render 'shop-card', product: product, sizes: card_sizes, priority: card_priority, heading_tag: 'h2', image_ratio: card_ratio %}</li>
                 {%- for block in section.blocks -%}
                   {%- if block.settings.position == forloop.parentloop.index -%}
                     {%- if paginate.current_page == 1 or block.settings.repeat -%}
-                      {% render 'editorial-tile', block: block, sizes: card_sizes %}
+                      {% render 'editorial-tile', block: block, sizes: card_sizes, image_ratio: card_ratio %}
                     {%- endif -%}
                   {%- endif -%}
                 {%- endfor -%}
@@ -581,6 +587,20 @@
         }
       ],
       "default": "2"
+    },
+    {
+      "type": "select",
+      "id": "card_image_ratio",
+      "label": "t:labels.card_image_ratio",
+      "info": "t:labels.card_image_ratio_info",
+      "options": [
+        { "value": "theme", "label": "t:options.theme_setting" },
+        { "value": "portrait", "label": "t:options.ratio.portrait" },
+        { "value": "tall", "label": "t:options.ratio.tall" },
+        { "value": "square", "label": "t:options.ratio.square" },
+        { "value": "adapt", "label": "t:options.ratio.adapt" }
+      ],
+      "default": "theme"
     },
     {
       "type": "select",

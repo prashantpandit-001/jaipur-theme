@@ -254,6 +254,7 @@
             <button
               type="button"
               class="gallery__thumb media ratio-{{ ratio }}"
+              {% if ratio == 'adapt' %}style="{% render 'image-ratio', image: media.preview_image %}"{% endif %}
               data-thumb="{{ index0 }}"
               aria-controls="{{ track_id }}"
               aria-label="{{ 'products.product.media.show_item' | t: index: position, count: visible_count }}"

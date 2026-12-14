@@ -32,6 +32,9 @@
     "eyebrow": "Eyebrow",
     "header_intro": "Introduction",
     "header_style": "Style",
+    "card_image_ratio": "Product image ratio",
+    "card_image_ratio_info": "Use theme setting follows Theme settings > Product cards. Adapt to image shows each product's first image in its own shape.",
+    "image_ratio_info": "Adapt to image shows each image in its own shape, without cropping. Without an image, a 4:5 shape is used.",
     "image_ratio": "Image ratio",
     "layout": "Layout",
     "link_label": "Link label",
@@ -100,7 +103,8 @@
       "small": "Small",
       "medium": "Medium",
       "large": "Large",
-      "full": "Full screen"
+      "full": "Full screen",
+      "adapt": "Adapt to image"
     },
     "columns": {
       "one": "One",
@@ -121,6 +125,7 @@
       "landscape": "Landscape",
       "wide": "Wide",
       "adapt": "Adapt to image",
+      "tall": "Tall",
       "standard": "Standard"
     },
     "spacing": {
@@ -503,6 +508,7 @@
         },
         "card_image_ratio": {
           "label": "Image ratio",
+          "info": "Adapt to image shows each product's first image in its own shape, without cropping. Product card sections can override this.",
           "options__1": {
             "label": "Portrait"
           },
@@ -1031,7 +1037,8 @@
           "info": "Optional. Plays muted and looped behind the content. The image shows until the video starts and when motion is reduced. Keep it short and under 10 MB."
         },
         "height": {
-          "label": "Height"
+          "label": "Height",
+          "info": "Adapt to image gives the section the image's own shape, and the mobile image's on phones. Long content makes it taller."
         },
         "content_position": {
           "label": "Content position",
@@ -1118,6 +1125,84 @@
       },
       "presets": {
         "name": "Collection list"
+      }
+    },
+    "collection_banner": {
+      "name": "Collection with banner",
+      "settings": {
+        "header_layout": {
+          "content": "Layout"
+        },
+        "media_position": {
+          "label": "Media position",
+          "info": "On mobile the media sits above the products."
+        },
+        "width_split": {
+          "info": "Media width first, then the products."
+        },
+        "gap": {
+          "label": "Gap between media and products",
+          "info": "Also the space between them on mobile."
+        },
+        "product_gap_theme": {
+          "label": "Use theme grid spacing between products",
+          "info": "Follows Theme settings > Layout. Turn off to set your own gap."
+        },
+        "product_gap": {
+          "label": "Gap between products"
+        },
+        "full_width": {
+          "info": "The media meets the screen edge; the products keep the page margin."
+        },
+        "media_height": {
+          "label": "Media height",
+          "info": "Match products makes the media as tall as the product grid on desktop. Adapt to image gives it the image's own shape everywhere.",
+          "options__match": "Match products"
+        },
+        "media_min_height": {
+          "label": "Minimum media height",
+          "info": "On desktop. The media is never shorter than this, even beside a short grid."
+        },
+        "media_height_mobile": {
+          "label": "Media height on mobile",
+          "info": "Under 750px, where the media sits above the products."
+        },
+        "header_media": {
+          "content": "Media"
+        },
+        "media_eyebrow": {
+          "info": "Small text above the heading on the media."
+        },
+        "media_heading": {
+          "info": "Shown on the media."
+        },
+        "media_text": {
+          "info": "Shown on the media, under the heading."
+        },
+        "link_whole_image": {
+          "label": "Link the whole image",
+          "info": "The media links to the first button's link. The buttons then show as labels, not separate links."
+        },
+        "header_products": {
+          "content": "Products"
+        },
+        "collection": {
+          "info": "Shows the first 4 products in a 2 x 2 grid. Without a collection, example cards show."
+        }
+      },
+      "blocks": {
+        "button": {
+          "name": "Button",
+          "settings": {
+            "label": {
+              "label": "Label",
+              "info": "Shows on the media. A button needs a label and a link; add up to 2."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Collection with banner"
       }
     },
     "featured_collection": {
@@ -1312,6 +1397,9 @@
     "video": {
       "name": "Video",
       "settings": {
+        "ratio": {
+          "info": "Adapt to image uses the cover image, or the video's own first frame. A YouTube or Vimeo link without a cover image shows at 16:9."
+        },
         "video": {
           "label": "Video"
         },
@@ -2093,6 +2181,15 @@
     "slideshow": {
       "name": "Slideshow",
       "settings": {
+        "height": {
+          "info": "Adapt to image gives the slideshow the first slide's image shape, and its mobile image's on phones."
+        },
+        "slide_fit": {
+          "label": "Image fit on the other slides",
+          "info": "Fill crops an image of another shape to fill the slide. Fit shows the whole image, with the color scheme around it.",
+          "options__cover": "Fill",
+          "options__contain": "Fit"
+        },
         "autoplay": {
           "label": "Auto-rotate slides",
           "info": "Off by default. Pauses on hover and focus, and never runs when the visitor prefers reduced motion."
@@ -2248,7 +2345,7 @@
         },
         "height": {
           "label": "Block height",
-          "info": "Full screen fills the window below the header. Long content makes a block taller."
+          "info": "Full screen fills the window below the header. Adapt to image gives each block its image's own shape. Long content makes a block taller."
         },
         "mobile_layout": {
           "label": "Mobile layout",
@@ -2258,7 +2355,7 @@
         },
         "height_mobile": {
           "label": "Block height on mobile",
-          "info": "Under 750px."
+          "info": "Under 750px. Adapt to image uses the mobile image's shape when there is one."
         },
         "mini_cards_paragraph": {
           "content": "Turn on mini cards and add up to three in each banner block. They show directly below the block's text. The look below applies to both blocks."

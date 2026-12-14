@@ -60,3 +60,8 @@
   border: 0;
   object-fit: cover;
 }
+
+/* Adapt to image without a cover image or poster frame (a YouTube or Vimeo link): a video shape. */
+.video-section__media.ratio-adapt {
+  --ratio: var(--image-ratio, 16 / 9);
+}

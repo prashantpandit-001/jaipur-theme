@@ -5,6 +5,7 @@
   @param {number} index - Position in the list, picks one of the sample images
   @param {string} info_alignment - 'start' or 'center'
   @param {boolean} [skeleton] - Plain loading shapes instead of the example content
+  @param {string} [image_ratio] - portrait, tall, square or adapt; defaults to the theme setting
 {%- enddoc -%}
 {%- liquid
   # Shopify offers product-apparel-1 to -4 only, so pick from a fixed list.
@@ -12,10 +13,12 @@
   assign placeholder_index = index | default: 0 | modulo: placeholder_names.size
   assign placeholder_name = placeholder_names[placeholder_index]
   assign info_alignment = info_alignment | default: 'start'
+  # Sample images have no ratio of their own, so "Adapt to image" shows the 4:5 default.
+  assign image_ratio = image_ratio | default: settings.card_image_ratio
 -%}
 {%- if skeleton -%}
   <div class="card card--align-{{ info_alignment }} card-skeleton" aria-hidden="true">
-    <div class="card__media media ratio-{{ settings.card_image_ratio }}"></div>
+    <div class="card__media media ratio-{{ image_ratio }}"></div>
     <div class="card__info">
       <span class="card-skeleton__line"></span>
       <span class="card-skeleton__line card-skeleton__line--short"></span>
@@ -23,7 +26,7 @@
   </div>
 {%- else -%}
   <div class="card card--align-{{ info_alignment }}">
-    <div class="card__media media ratio-{{ settings.card_image_ratio }}">
+    <div class="card__media media ratio-{{ image_ratio }}">
       {{ placeholder_name | placeholder_svg_tag: 'placeholder-svg' }}
     </div>
     <div class="card__info">

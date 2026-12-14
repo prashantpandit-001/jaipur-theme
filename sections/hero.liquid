@@ -24,6 +24,9 @@
     assign position = 'bottom_left'
   endunless
 
+  # Adapt to image: the image's ratio (a mobile image alone shows everywhere, so it sets both).
+  assign ratio_image = section.settings.image | default: section.settings.image_mobile
+
   # Text alignment follows the horizontal part of the position.
   assign align = 'start'
   if position contains 'center'
@@ -35,7 +38,7 @@
 
 <div
   class="hero hero--{{ section.settings.height }}{% if section.settings.link_whole_image %} hero--link-whole link-area{% endif %} color-{{ section.settings.color_scheme }}"
-  style="--overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};"
+  style="--overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};{% if section.settings.height == 'adapt' %} {% render 'image-ratio', image: ratio_image, image_mobile: section.settings.image_mobile, video: section.settings.video %}{% endif %}"
 >
   {% render 'hero-media', image: section.settings.image, image_mobile: section.settings.image_mobile, video: section.settings.video, priority: priority %}
   <div class="hero__overlay hero__overlay--{{ position | replace: '_', '-' }} site-width">
@@ -73,10 +76,12 @@
       "type": "select",
       "id": "height",
       "label": "t:sections.hero.settings.height.label",
+      "info": "t:sections.hero.settings.height.info",
       "options": [
         { "value": "medium", "label": "t:options.height.medium" },
         { "value": "large", "label": "t:options.height.large" },
-        { "value": "full", "label": "t:options.height.full" }
+        { "value": "full", "label": "t:options.height.full" },
+        { "value": "adapt", "label": "t:options.height.adapt" }
       ],
       "default": "large"
     },

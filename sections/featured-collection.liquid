@@ -36,7 +36,12 @@
     assign columns_mobile = 1
   endif
 
-  case settings.card_image_ratio
+  # Product image ratio: the section's own choice, or the theme setting ("Use theme setting").
+  assign card_ratio = s.card_image_ratio
+  unless card_ratio == 'portrait' or card_ratio == 'tall' or card_ratio == 'square' or card_ratio == 'adapt'
+    assign card_ratio = settings.card_image_ratio
+  endunless
+  case card_ratio
     when 'square'
       assign tile_ratio = 1
     when 'tall'
@@ -67,7 +72,10 @@
   assign track_id = 'featured-track-' | append: section.id
   assign track_label = s.heading | strip_html | strip
   if track_label == blank
-    assign track_label = collection.title | default: 'sections.featured_collection.carousel_label' | t
+    assign track_label = collection.title
+  endif
+  if track_label == blank
+    assign track_label = 'sections.featured_collection.carousel_label' | t
   endif
 
   assign has_products = false
@@ -108,7 +116,7 @@
 {%- endcapture -%}
 
 <{{ root_tag }}
-  class="section featured-collection carousel--desktop-{{ layout_desktop }} carousel--mobile-{{ layout_mobile }} color-{{ s.color_scheme }}"
+  class="section featured-collection carousel--desktop-{{ layout_desktop }} carousel--mobile-{{ layout_mobile }}{% if card_ratio == 'adapt' %} carousel--adapt{% endif %} color-{{ s.color_scheme }}"
   {% if has_carousel %}
     data-desktop="{{ layout_desktop }}"
     data-mobile="{{ layout_mobile }}"
@@ -129,7 +137,7 @@
     <div class="carousel-body">
       <ul
         id="{{ track_id }}"
-        class="grid product-grid carousel-track"
+        class="grid product-grid carousel-track{% if card_ratio == 'adapt' %} grid--top{% endif %}"
         style="--columns-mobile: {{ columns_mobile }};"
         role="list"
         {% if has_carousel %}
@@ -141,12 +149,12 @@
         {%- if has_products -%}
           {%- for product in collection.products limit: limit -%}
             <li class="reveal">
-              {% render 'shop-card', product: product, sizes: sizes, info_alignment: info_alignment %}
+              {% render 'shop-card', product: product, sizes: sizes, info_alignment: info_alignment, image_ratio: card_ratio %}
             </li>
           {%- endfor -%}
         {%- else -%}
           {%- for i in (1..limit) -%}
-            <li>{% render 'shop-card-placeholder', index: i, info_alignment: info_alignment %}</li>
+            <li>{% render 'shop-card-placeholder', index: i, info_alignment: info_alignment, image_ratio: card_ratio %}</li>
           {%- endfor -%}
         {%- endif -%}
       </ul>
@@ -254,6 +262,20 @@
       ],
       "default": "2",
       "visible_if": "{{ section.settings.layout_mobile == 'grid' or section.settings.layout_mobile == 'same' and section.settings.layout == 'grid' }}"
+    },
+    {
+      "type": "select",
+      "id": "card_image_ratio",
+      "label": "t:labels.card_image_ratio",
+      "info": "t:labels.card_image_ratio_info",
+      "options": [
+        { "value": "theme", "label": "t:options.theme_setting" },
+        { "value": "portrait", "label": "t:options.ratio.portrait" },
+        { "value": "tall", "label": "t:options.ratio.tall" },
+        { "value": "square", "label": "t:options.ratio.square" },
+        { "value": "adapt", "label": "t:options.ratio.adapt" }
+      ],
+      "default": "theme"
     },
     {
       "type": "select",

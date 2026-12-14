@@ -244,7 +244,11 @@ class CollectionTabs extends HTMLElement {
     return /** @type {HTMLLIElement[]} */ ([...list.children].slice(0, limit));
   }
 
-  /** Gives a fetched card this section's image sizes and info alignment. @param {HTMLElement} item */
+  /**
+   * Gives a fetched card this section's image sizes, info alignment and image ratio (the card
+   * always carries its first image's ratio, so switching the class is enough).
+   * @param {HTMLElement} item
+   */
   adapt(item) {
     const sizes = this.dataset.sizes;
     if (sizes) for (const image of item.querySelectorAll('img[srcset]')) image.setAttribute('sizes', sizes);
@@ -253,6 +257,12 @@ class CollectionTabs extends HTMLElement {
     if (card && align) {
       card.classList.forEach((name) => name.startsWith('card--align-') && card.classList.remove(name));
       card.classList.add(`card--align-${align}`);
+    }
+    const ratio = this.dataset.ratio;
+    const media = item.querySelector('.card__media');
+    if (media && ratio) {
+      media.classList.forEach((name) => name.startsWith('ratio-') && media.classList.remove(name));
+      media.classList.add(`ratio-${ratio}`);
     }
   }
 

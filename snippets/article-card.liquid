@@ -7,7 +7,7 @@
   @param {object} article - The article
   @param {string} [sizes] - The sizes attribute for the image
   @param {string} [style] - 'below' (default): text below the image, or 'overlay': title and date on the image
-  @param {string} [ratio] - Image ratio class suffix: portrait, square or landscape (default)
+  @param {string} [ratio] - Image ratio class suffix: portrait, square, adapt or landscape (default)
   @param {boolean} [show_date] - Show the publish date
   @param {boolean} [show_author] - Show the author
   @param {boolean} [show_excerpt] - Show the excerpt (text below the image only)
@@ -36,7 +36,7 @@
   endif
 -%}
 <article class="article-card article-card--{{ style }} link-area">
-  <div class="article-card__media media media--zoom ratio-{{ ratio }}">
+  <div class="article-card__media media media--zoom ratio-{{ ratio }}"{% if ratio == 'adapt' %} style="{% render 'image-ratio', image: article.image %}"{% endif %}>
     {%- if article.image -%}
       {% render 'responsive-image', image: article.image, sizes: sizes, priority: priority, alt: '' %}
     {%- else -%}

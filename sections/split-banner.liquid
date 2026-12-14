@@ -14,13 +14,13 @@
       assign split = '50_50'
   endcase
   case s.height
-    when 'small', 'large', 'full'
+    when 'small', 'large', 'full', 'adapt'
       assign height = s.height
     else
       assign height = 'medium'
   endcase
   case s.height_mobile
-    when 'small', 'large', 'full'
+    when 'small', 'large', 'full', 'adapt'
       assign height_mobile = s.height_mobile
     else
       assign height_mobile = 'medium'
@@ -128,9 +128,14 @@
         else
           assign placeholder = 'lifestyle-2'
         endif
+        # Adapt to image: the block's image ratio (a mobile image alone shows everywhere, so it sets both).
+        assign ratio_image = b.image | default: b.image_mobile
       -%}
       <div
         class="split-banner__block split-banner__block--{{ position | replace: '_', '-' }} split-banner__block--text-{{ text_color }}"
+        {% if height == 'adapt' or height_mobile == 'adapt' %}
+          style="{% render 'image-ratio', image: ratio_image, image_mobile: b.image_mobile, video: b.video %}"
+        {% endif %}
         {{ block.shopify_attributes }}
       >
         {% render 'hero-media',
@@ -299,6 +304,10 @@
         {
           "value": "full",
           "label": "t:options.height.full"
+        },
+        {
+          "value": "adapt",
+          "label": "t:options.height.adapt"
         }
       ],
       "default": "medium"
@@ -341,6 +350,10 @@
         {
           "value": "full",
           "label": "t:options.height.full"
+        },
+        {
+          "value": "adapt",
+          "label": "t:options.height.adapt"
         }
       ],
       "default": "medium"

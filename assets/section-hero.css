@@ -15,6 +15,27 @@
   --hero-height: calc(100svh - var(--header-height, 0px));
 }
 
+/* Adapt to image (hero and slideshow): the image's own shape sets the height, from --image-ratio
+   (snippets/image-ratio.liquid; the first slide's in a slideshow) and the mobile image's under
+   750px. Copy taller than the image still makes the box grow: overflow clip, unlike hidden, keeps
+   the automatic minimum height. Without an image: 16:9, and 4:5 on phones. */
+.hero--adapt {
+  --hero-height: 0px;
+  --media-ratio: var(--image-ratio, 16 / 9);
+}
+
+@media (max-width: 749px) {
+  .hero--adapt {
+    --media-ratio: var(--image-ratio-mobile, var(--image-ratio, 4 / 5));
+  }
+}
+
+.hero.hero--adapt,
+.hero--adapt .slideshow__slide {
+  aspect-ratio: var(--media-ratio);
+  overflow: clip;
+}
+
 .hero > * {
   grid-area: 1 / 1;
 }

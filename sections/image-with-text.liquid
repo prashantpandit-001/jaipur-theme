@@ -46,7 +46,7 @@
   style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
 >
   <div class="{% unless full_width %}site-width {% endunless %}image-with-text__grid">
-    <{{ media_tag }} class="image-with-text__media media{% if video == blank %} media--zoom{% endif %} ratio-{{ section.settings.image_ratio }}">
+    <{{ media_tag }} class="image-with-text__media media{% if video == blank %} media--zoom{% endif %} ratio-{{ section.settings.image_ratio }}"{% if section.settings.image_ratio == 'adapt' %} style="{% render 'image-ratio', image: poster %}"{% endif %}>
       {%- if poster != blank -%}
         {% render 'responsive-image', image: poster, sizes: image_sizes %}
       {%- else -%}
@@ -181,6 +181,7 @@
       "type": "select",
       "id": "image_ratio",
       "label": "t:labels.image_ratio",
+      "info": "t:labels.image_ratio_info",
       "options": [
         {
           "value": "portrait",
@@ -193,6 +194,10 @@
         {
           "value": "landscape",
           "label": "t:options.ratio.landscape"
+        },
+        {
+          "value": "adapt",
+          "label": "t:options.ratio.adapt"
         }
       ],
       "default": "portrait"

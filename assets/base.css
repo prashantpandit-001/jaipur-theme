@@ -1100,6 +1100,24 @@ a:focus-visible > .media--zoom img {
   --ratio: 4 / 3;
 }
 
+/* Adapt to image: the box takes the image's own ratio, printed inline by snippets/image-ratio.liquid
+   (--image-ratio, and --image-ratio-mobile under 750px when there is a mobile image), so nothing is
+   cropped and the space is reserved before the image loads. Without an image: a safe 4:5. */
+.ratio-adapt {
+  --ratio: var(--image-ratio, 4 / 5);
+}
+
+@media (max-width: 749px) {
+  .ratio-adapt {
+    --ratio: var(--image-ratio-mobile, var(--image-ratio, 4 / 5));
+  }
+}
+
+/* Lists of adapted images line up at the top, each item's info right under its own image. */
+.grid--top {
+  align-items: start;
+}
+
 /* "View all" below a list (snippets/view-all-button.liquid): the gap follows the section spacing. */
 .view-all {
   display: flex;

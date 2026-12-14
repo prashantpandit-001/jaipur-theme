@@ -7,6 +7,7 @@
 
   @param {object} block - The editorial tile block
   @param {string} sizes - The sizes attribute for the image
+  @param {string} [image_ratio] - The section's product image ratio; defaults to the theme setting
 {%- enddoc -%}
 {%- liquid
   assign b = block.settings
@@ -35,7 +36,9 @@
   endunless
 
   # Height of one product image per unit of width, for the fallback height of tile-only rows.
-  case settings.card_image_ratio
+  # The section's product image ratio when it overrides the theme's; Adapt to image uses 4:5 here.
+  assign card_ratio = image_ratio | default: settings.card_image_ratio
+  case card_ratio
     when 'tall'
       assign tile_ratio = 1.5
     when 'square'

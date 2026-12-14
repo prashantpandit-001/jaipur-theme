@@ -1,0 +1,91 @@
+/* Collection with banner (sections/collection-banner.liquid): a media panel beside a 2 x 2 grid
+   of product cards. The media panel is a split banner block (section-split-banner.css: positions,
+   text color, overlay, link) holding the shared hero media (section-hero.css).
+   Variables on the root: --banner-gap (between media and products), --product-gap (between cards,
+   unset to follow the theme's grid spacing), --media-min and --media-min-mobile (media heights). */
+.collection-banner__layout {
+  display: grid;
+  gap: var(--banner-gap, 2rem);
+}
+
+/* The product grid is always two columns: four cards in a 2 x 2 square. */
+.collection-banner__grid {
+  --columns: 2;
+  --columns-tablet: 2;
+  --columns-mobile: 2;
+  row-gap: var(--product-gap, var(--grid-row-gap));
+  column-gap: var(--product-gap, var(--grid-column-gap));
+  margin: 0;
+}
+
+.collection-banner__products {
+  min-width: 0;
+}
+
+/* The block takes its height from these settings, never from the split banner section. */
+.collection-banner__media {
+  --split-height: var(--media-min-mobile);
+}
+
+/* ---------- Phones: media on top, products below ---------- */
+@media (max-width: 749px) {
+  .collection-banner--full .collection-banner__products {
+    padding-inline: var(--page-margin);
+  }
+}
+
+/* ---------- From 750px: side by side; the media matches the grid's height ---------- */
+@media (min-width: 750px) {
+  .collection-banner__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .collection-banner--split-60-40 .collection-banner__layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .collection-banner--split-40-60 .collection-banner__layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  /* Media on the right: the columns swap, the source order (media first) stays. */
+  .collection-banner--media-right .collection-banner__media {
+    order: 2;
+  }
+
+  .collection-banner--media-right.collection-banner--split-60-40 .collection-banner__layout {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+
+  .collection-banner--media-right.collection-banner--split-40-60 .collection-banner__layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .collection-banner__media {
+    --split-height: var(--media-min);
+  }
+
+  /* Full width: the media meets the screen edge, the products keep the page margin there. */
+  .collection-banner--full.collection-banner--media-left .collection-banner__products {
+    padding-inline-end: var(--page-margin);
+  }
+
+  .collection-banner--full.collection-banner--media-right .collection-banner__products {
+    padding-inline-start: var(--page-margin);
+  }
+}
+
+/* ---------- Adapt to image: the media keeps the image's own shape everywhere ----------
+   (--image-ratio from snippets/image-ratio.liquid; 4:5 without an image). The grid lines up at
+   the top beside it. Copy taller than the image still makes the box grow: overflow clip, unlike
+   hidden, keeps the automatic minimum height. */
+.collection-banner--height-adapt .collection-banner__media {
+  --split-height: 0px;
+  aspect-ratio: var(--image-ratio, 4 / 5);
+  overflow: clip;
+}
+
+.collection-banner--height-adapt .collection-banner__layout {
+  align-items: start;
+}

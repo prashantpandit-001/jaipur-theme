@@ -57,6 +57,12 @@
   scroll-snap-stop: always;
 }
 
+/* Adapt to image, Fit: the other slides show their whole image inside the first slide's shape,
+   on the color scheme's surface. The first slide's image already has that shape. */
+.slideshow--fit-contain .hero__media :is(img, .hero__video) {
+  object-fit: contain;
+}
+
 /* ---------- Layered effects: fade, fade with slow zoom, reveal ----------
    The slides share one grid cell. The active slide sits on top; the one it replaces stays
    visible underneath until the change ends. Before the script runs (and with one slide) the

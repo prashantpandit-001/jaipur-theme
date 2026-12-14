@@ -1,0 +1,25 @@
+{%- doc -%}
+  Prints the CSS variables an "Adapt to image" box reads, for use inside a style attribute:
+  --image-ratio from the image (a video without an image uses its poster frame) and
+  --image-ratio-mobile from the mobile image. Without an image nothing prints, so the CSS
+  default ratio applies (base.css .ratio-adapt, and the hero, slideshow and banner heights).
+
+  @param {image} [image] - The image whose ratio the box takes
+  @param {image} [image_mobile] - The image shown under 750px, if there is one
+  @param {video} [video] - A video shown instead of the image; its poster frame is the fallback
+
+  @example
+  <div class="media ratio-adapt" style="{% render 'image-ratio', image: image %}">
+{%- enddoc -%}
+{%- liquid
+  assign source = image
+  if source == blank and video != blank
+    assign source = video.preview_image
+  endif
+  if source != blank
+    echo '--image-ratio: ' | append: source.aspect_ratio | append: ';'
+  endif
+  if image_mobile != blank
+    echo ' --image-ratio-mobile: ' | append: image_mobile.aspect_ratio | append: ';'
+  endif
+-%}

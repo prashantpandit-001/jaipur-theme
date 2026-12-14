@@ -12,7 +12,7 @@
   assign columns_tablet = columns | at_most: 2
   assign posts_count = s.posts_count | default: 3 | at_least: 2 | at_most: 12
   case s.image_ratio
-    when 'portrait', 'square'
+    when 'portrait', 'square', 'adapt'
       assign ratio = s.image_ratio
     else
       assign ratio = 'landscape'
@@ -84,7 +84,7 @@
   {%- endcapture -%}
 
   <{{ root_tag }}
-    class="section blog-posts carousel--desktop-{{ layout }} carousel--mobile-{{ layout }} color-{{ s.color_scheme }}"
+    class="section blog-posts carousel--desktop-{{ layout }} carousel--mobile-{{ layout }}{% if ratio == 'adapt' %} carousel--adapt{% endif %} color-{{ s.color_scheme }}"
     {% if layout == 'carousel' %}
       data-desktop="carousel"
       data-mobile="carousel"
@@ -105,7 +105,7 @@
       <div class="carousel-body">
         <ul
           id="{{ track_id }}"
-          class="blog-posts__list grid carousel-track"
+          class="blog-posts__list grid carousel-track{% if ratio == 'adapt' %} grid--top{% endif %}"
           role="list"
           {% if layout == 'carousel' %}
             data-carousel-track
@@ -232,6 +232,7 @@
       "type": "select",
       "id": "image_ratio",
       "label": "t:labels.image_ratio",
+      "info": "t:labels.image_ratio_info",
       "options": [
         {
           "value": "portrait",
@@ -244,6 +245,10 @@
         {
           "value": "landscape",
           "label": "t:options.ratio.landscape"
+        },
+        {
+          "value": "adapt",
+          "label": "t:options.ratio.adapt"
         }
       ],
       "default": "landscape"
