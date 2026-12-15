@@ -1,0 +1,111 @@
+{%- doc -%}
+  Prints the image cards of a Mega menu block as list items, for the desktop mega menu and the mobile
+  menu. Cards 1 to `count` are read; a card without an image is skipped, so it leaves no gap. A card
+  with a link is one link (the image and its text inside); without a link it is plain content.
+
+  @param {object} block - The Mega menu block
+  @param {number} count - How many cards to read, after the image columns were clamped
+  @param {string} title - The main menu item's title, the image alt of a linked card without text
+  @param {string} sizes - The image sizes attribute
+
+  @example
+  {% render 'mega-menu-cards', block: block, count: 3, title: link.title, sizes: '50vw' %}
+{%- enddoc -%}
+{%- liquid
+  assign s = block.settings
+  case s.image_ratio
+    when 'natural', 'square', 'landscape', 'adapt'
+      assign ratio = s.image_ratio
+    else
+      assign ratio = 'portrait'
+  endcase
+  # Adapt to image: every card takes the shape of the first card with an image.
+  assign shared_ratio = ''
+  if ratio == 'adapt'
+    for i in (1..count)
+      assign key = 'card_' | append: i | append: '_image'
+      if s[key] != blank
+        assign shared_ratio = s[key].aspect_ratio
+        break
+      endif
+    endfor
+  endif
+-%}
+{%- for i in (1..count) -%}
+  {%- liquid
+    assign prefix = 'card_' | append: i | append: '_'
+    assign key = prefix | append: 'image'
+    assign image = s[key]
+    if image == blank
+      continue
+    endif
+    assign key = prefix | append: 'heading'
+    assign heading = s[key] | strip
+    assign key = prefix | append: 'text'
+    assign text = s[key] | strip
+    assign key = prefix | append: 'link'
+    assign url = s[key]
+    assign has_text = false
+    if heading != blank or text != blank
+      assign has_text = true
+    endif
+    assign key = prefix | append: 'text_on_image'
+    assign on_image = false
+    if s[key] and has_text
+      assign on_image = true
+    endif
+    assign key = prefix | append: 'text_position'
+    case s[key]
+      when 'center', 'bottom_center'
+        assign position = s[key] | replace: '_', '-'
+      else
+        assign position = 'bottom-left'
+    endcase
+    assign key = prefix | append: 'overlay_opacity'
+    assign overlay = s[key] | default: 0 | at_least: 0 | at_most: 80
+    # A linked card is named by its text; the image adds nothing to it then.
+    assign alt = image.alt
+    if url != blank
+      if has_text
+        assign alt = ''
+      elsif alt == blank
+        assign alt = title
+      endif
+    endif
+    if ratio == 'natural'
+      assign box_ratio = image.aspect_ratio
+    else
+      assign box_ratio = shared_ratio
+    endif
+  -%}
+  {%- capture content -%}
+    {%- if has_text -%}
+      <span class="mega__card-content">
+        {%- if heading != blank -%}<span class="mega__card-heading">{{ heading | escape }}</span>{%- endif -%}
+        {%- if text != blank -%}<span class="mega__card-text">{{ text | escape }}</span>{%- endif -%}
+      </span>
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- capture card -%}
+    <span
+      class="media{% if url != blank %} media--zoom{% endif %} ratio-{% if ratio == 'natural' %}adapt{% else %}{{ ratio }}{% endif %}"
+      {% if box_ratio != blank %}
+        style="--image-ratio: {{ box_ratio }};"
+      {% endif %}
+    >
+      {{ image | image_url: width: 900 | image_tag: widths: '240, 360, 480, 600, 900', sizes: sizes, loading: 'lazy', alt: alt }}
+      {%- if on_image and overlay > 0 -%}
+        <span class="mega__card-overlay" style="--overlay: {{ overlay | divided_by: 100.0 }};"></span>
+      {%- endif -%}
+      {%- if on_image -%}{{ content }}{%- endif -%}
+    </span>
+    {%- unless on_image -%}{{ content }}{%- endunless -%}
+  {%- endcapture -%}
+  <li class="mega__card{% if on_image %} mega__card--on-image mega__card--{{ position }}{% endif %}">
+    {%- if url != blank -%}
+      <a href="{{ url }}" class="mega__card-inner">{{ card }}</a>
+    {%- else -%}
+      <div class="mega__card-inner">{{ card }}</div>
+    {%- endif -%}
+  </li>
+{%- endfor -%}

@@ -9,6 +9,7 @@
  * - Escape closes the open menu and returns focus to its button
  * - closing when focus leaves the menu, or a click lands outside it
  * - a dropdown that would run past the screen turns to its item's end edge
+ * In the theme editor, selecting a Mega menu block opens its menu and deselecting closes it.
  */
 /** Pointer rest before a dropdown opens, and grace before it closes, in milliseconds. */
 const OPEN_DELAY = 120;
@@ -30,6 +31,9 @@ class HeaderBar extends HTMLElement {
     this.dropdowns.forEach((dropdown) => this.setupDropdown(dropdown, signal));
 
     this.addEventListener('keydown', (event) => this.onKeyDown(event), { signal });
+    // Theme editor: selecting a Mega menu block opens its menu, so the merchant sees what they edit.
+    document.addEventListener('shopify:block:select', (event) => this.onBlockSelect(event, true), { signal });
+    document.addEventListener('shopify:block:deselect', (event) => this.onBlockSelect(event, false), { signal });
     document.addEventListener('click', (event) => this.onDocumentClick(event), { signal });
 
     // Side columns (logo, menu button, actions) share one width so the middle column sits at the true center.
@@ -203,6 +207,13 @@ class HeaderBar extends HTMLElement {
     this.refocusing = true;
     /** @type {HTMLElement | null} */ (dropdown.querySelector(':scope > [aria-controls]'))?.focus();
     this.refocusing = false;
+  }
+
+  /** @param {Event} event @param {boolean} open */
+  onBlockSelect(event, open) {
+    const target = /** @type {Element} */ (event.target);
+    const menu = /** @type {HTMLDetailsElement | null} */ (target.closest?.('details[data-mega]'));
+    if (menu && this.contains(menu)) menu.open = open;
   }
 
   /** @param {MouseEvent} event */

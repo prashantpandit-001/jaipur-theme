@@ -120,6 +120,7 @@
       "end": "Image last"
     },
     "ratio": {
+      "natural": "Natural",
       "portrait": "Portrait",
       "square": "Square",
       "landscape": "Landscape",
@@ -939,7 +940,15 @@
           "name": "Mega menu",
           "settings": {
             "paragraph": {
-              "content": "Turns a main menu item into a full-width mega menu on a 6-column grid. Add Mega menu image blocks with the same menu item for the image cards."
+              "content": "Turns a main menu item into a full-width mega menu. Add one block for each menu item; other menu items open a compact dropdown."
+            },
+            "menu_item": {
+              "label": "Main menu item",
+              "info": "Enter the menu item name exactly as it appears, for example Women."
+            },
+            "total_columns": {
+              "label": "Total columns",
+              "info": "Menu columns and image columns share this grid."
             },
             "menu_columns": {
               "label": "Menu columns",
@@ -947,19 +956,29 @@
             },
             "image_columns": {
               "label": "Image columns",
-              "info": "Menu and image columns share 6 columns: image columns are reduced to fit. 0 shows the menu only, at full width."
-            }
-          }
-        },
-        "mega_tile": {
-          "name": "Mega menu image",
-          "settings": {
-            "paragraph": {
-              "content": "Shows an image card in the mega menu of a main menu item. A menu item with image cards, or a Mega menu block, opens a full-width mega menu; other menu items open a dropdown. Cards without an image are not shown."
+              "info": "0 shows the menu only, at full width. Menu and image columns never go above Total columns: image columns are reduced to fit. Cards without an image are skipped and the menu takes their columns."
             },
-            "menu_item": {
-              "label": "Main menu item",
-              "info": "Enter the menu item name exactly as it appears, for example Women."
+            "image_ratio": {
+              "info": "Natural shows each image at its own shape. Adapt to image gives every card the shape of the first image."
+            },
+            "show_mobile_images": {
+              "label": "Show images on mobile",
+              "info": "Shows the image cards in the mobile menu, below the links."
+            },
+            "card_1": {
+              "content": "Image 1"
+            },
+            "card_2": {
+              "content": "Image 2"
+            },
+            "card_3": {
+              "content": "Image 3"
+            },
+            "card_4": {
+              "content": "Image 4"
+            },
+            "card_5": {
+              "content": "Image 5"
             },
             "text_on_image": {
               "label": "Text on image",
