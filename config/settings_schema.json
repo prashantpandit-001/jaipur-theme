@@ -412,27 +412,6 @@
         "content": "t:settings_schema.art_direction.settings.paragraph.content"
       },
       {
-        "type": "select",
-        "id": "motion_style",
-        "label": "t:settings_schema.art_direction.settings.motion_style.label",
-        "info": "t:settings_schema.art_direction.settings.motion_style.info",
-        "options": [
-          {
-            "value": "lively",
-            "label": "t:settings_schema.art_direction.settings.motion_style.options__1.label"
-          },
-          {
-            "value": "slow",
-            "label": "t:settings_schema.art_direction.settings.motion_style.options__2.label"
-          },
-          {
-            "value": "none",
-            "label": "t:settings_schema.art_direction.settings.motion_style.options__3.label"
-          }
-        ],
-        "default": "lively"
-      },
-      {
         "type": "checkbox",
         "id": "smooth_scroll",
         "label": "t:settings_schema.art_direction.settings.smooth_scroll.label",

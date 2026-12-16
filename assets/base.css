@@ -1054,14 +1054,16 @@ collection-video.is-playing > .card-video {
   object-fit: contain;
 }
 
+/* Hover zoom uses the scale property, so it adds to the scroll zoom (a transform) instead of
+   replacing it. */
 .media--zoom img {
-  transition: transform calc(var(--hover-duration) * 2) var(--motion-ease);
+  transition: scale calc(var(--hover-duration) * 2) var(--motion-ease);
 }
 
 .media--zoom:hover img,
 a:hover > .media--zoom img,
 a:focus-visible > .media--zoom img {
-  transform: scale(1.03);
+  scale: 1.03;
 }
 
 /* Stretched link: one anchor (.stretched-link) whose ::before covers its .link-area, so a whole card
@@ -1095,7 +1097,7 @@ a:focus-visible > .media--zoom img {
 
 @media (hover: hover) {
   .link-area:has(.stretched-link:hover) .media--zoom img {
-    transform: scale(1.03);
+    scale: 1.03;
   }
 }
 
@@ -1355,22 +1357,12 @@ a:focus-visible > .media--zoom img {
   }
 }
 
-/* ---------- Fade-up for headings and text (assets/fade-up.js) ----------
-   The only scroll animation: text that starts below the screen rises a few pixels into place, with
-   opacity and transform only. Without the script, or with reduced motion, text simply shows. */
-@media (prefers-reduced-motion: no-preference) {
-  .fade-up {
-    opacity: 0;
-    transform: translateY(min(var(--motion-distance), 14px));
-    transition:
-      opacity calc(var(--motion-duration) * 1.6) var(--motion-ease) var(--fade-delay, 0ms),
-      transform calc(var(--motion-duration) * 1.6) var(--motion-ease) var(--fade-delay, 0ms);
-  }
-
-  .fade-up.is-shown {
-    opacity: 1;
-    transform: none;
-  }
+/* ---------- Motion (assets/theme-motion.js, GSAP) ----------
+   Once the script runs (.has-motion), it slides and fades drawers and popups itself, so their CSS
+   entry here stands down; the backdrop keeps its fade. Without the script, or with reduced motion,
+   the CSS above (or nothing) applies. */
+.has-motion :is(.drawer, .modal)[open] {
+  animation: none;
 }
 
 /* ---------- Pagination ----------

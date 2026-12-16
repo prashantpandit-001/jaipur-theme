@@ -78,19 +78,6 @@
     echo 'heading-display:' | append: h_display | append: ':0.46'
   endcapture
   assign scale_list = scale_tokens | strip | split: ','
-
-  # ---------- Motion ----------
-  case settings.motion_style
-    when 'slow'
-      assign motion_duration = '700ms'
-      assign motion_distance = '12px'
-    when 'none'
-      assign motion_duration = '0ms'
-      assign motion_distance = '0px'
-    else
-      assign motion_duration = '400ms'
-      assign motion_distance = '20px'
-  endcase
 -%}
 {% style %}
   {{ body_font | font_face: font_display: 'swap' }}
@@ -178,8 +165,7 @@
     --logo-width: {{ settings.logo_width }}px;
     --logo-width-mobile: {{ settings.logo_width_mobile }}px;
 
-    --motion-duration: {{ motion_duration }};
-    --motion-distance: {{ motion_distance }};
+    --motion-duration: 400ms;
     --motion-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     --hover-duration: 450ms;
 

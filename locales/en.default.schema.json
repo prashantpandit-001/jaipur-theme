@@ -383,20 +383,7 @@
       "name": "Art direction",
       "settings": {
         "paragraph": {
-          "content": "These settings shape motion, corners and the signup form across the store."
-        },
-        "motion_style": {
-          "label": "Motion",
-          "info": "Headings and text fade up softly as they scroll into view; Slow fade is gentler, None turns it off. Motion is turned off for visitors who prefer reduced motion.",
-          "options__1": {
-            "label": "Lively"
-          },
-          "options__2": {
-            "label": "Slow fade"
-          },
-          "options__3": {
-            "label": "None"
-          }
+          "content": "These settings shape scrolling, corners and the signup form across the store."
         },
         "smooth_scroll": {
           "label": "Smooth scrolling",

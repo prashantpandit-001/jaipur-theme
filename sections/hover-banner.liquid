@@ -104,13 +104,9 @@
   if s.transition_effect == 'slide'
     assign effect = 'slide'
   endif
-  # The change's length; the copy follows in 500 to 700ms. The theme's motion setting None: instant.
+  # The change's length; the copy follows in 500 to 700ms.
   assign speed = s.transition_speed | default: 800 | at_least: 400 | at_most: 1400
   assign info_speed = speed | times: 0.75 | round | at_least: 500 | at_most: 700
-  if settings.motion_style == 'none'
-    assign speed = 0
-    assign info_speed = 0
-  endif
   assign interval = 0
   if s.autoplay and slide_count > 1
     assign interval = s.autoplay_speed | default: 5 | at_least: 3 | at_most: 10 | times: 1000

@@ -353,6 +353,11 @@
   transition: opacity 200ms var(--motion-ease);
 }
 
+/* With the motion script (assets/theme-motion.js), menus fade and slide by GSAP instead. */
+html.has-motion :is(.dropdown__panel, .mega__panel) {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mega__panel,
   [aria-expanded='true'] + .mega__panel {

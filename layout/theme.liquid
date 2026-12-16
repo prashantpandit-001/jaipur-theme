@@ -101,9 +101,14 @@
       };
     </script>
     <script src="{{ 'theme.js' | asset_url }}" type="module"></script>
-    {%- if settings.motion_style != 'none' -%}
-      <script src="{{ 'fade-up.js' | asset_url }}" type="module"></script>
-    {%- endif -%}
+    {%- comment -%}
+      Motion (assets/theme-motion.js) on GSAP with ScrollTrigger and SplitText: loaded once,
+      deferred, in this order. Without them the page simply shows at once.
+    {%- endcomment -%}
+    <script src="{{ 'gsap.js' | asset_url }}" defer></script>
+    <script src="{{ 'gsap-scroll-trigger.js' | asset_url }}" defer></script>
+    <script src="{{ 'gsap-split-text.js' | asset_url }}" defer></script>
+    <script src="{{ 'theme-motion.js' | asset_url }}" type="module"></script>
 
     {{ content_for_header }}
   </head>
