@@ -124,7 +124,7 @@
     data-drawer="{{ drawer_id }}"
     data-breakpoint="750"
   >
-    {%- if s.show_breadcrumb -%}
+    {%- if settings.show_breadcrumbs -%}
       <div class="site-width">{% render 'breadcrumbs' %}</div>
     {%- endif -%}
 
@@ -422,12 +422,6 @@
       "id": "show_header",
       "label": "t:sections.main_collection.settings.show_header.label",
       "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_breadcrumb",
-      "label": "t:sections.main_collection.settings.show_breadcrumb.label",
-      "default": false
     },
     {
       "type": "select",

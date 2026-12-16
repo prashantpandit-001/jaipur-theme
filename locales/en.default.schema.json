@@ -359,23 +359,23 @@
       "settings": {
         "page_width_percent": {
           "label": "Page width",
-          "info": "Share of the screen the content uses on desktop. Content stops at 1360px on very wide screens, so lines stay easy to read. Tablets and phones use the full width."
+          "info": "Share of the screen the page uses on desktop, after the page margins. 100% fills the screen minus the margins. Full-width banners stay full width, and long paragraphs keep a readable line length. Tablets and phones use the full width."
         },
         "page_margin": {
           "label": "Page margin",
-          "info": "Space between the content and the screen edges. Phones use at most 16px."
+          "info": "Space between the content and the screen edges on desktop and tablet, at every page width. Phones use at most 16px."
         },
         "grid_row_gap": {
           "label": "Row spacing",
-          "info": "Applies to product and collection grids across the theme."
+          "info": "Space between rows in product, collection and content grids, including featured collection, collection list, search, recommendations and recently viewed. Phones use at most 24px."
         },
         "grid_column_gap": {
           "label": "Column spacing",
-          "info": "Applies to product and collection grids across the theme."
+          "info": "Space between columns in the same grids. Phones use at most 12px."
         },
         "show_breadcrumbs": {
           "label": "Show breadcrumbs",
-          "info": "Shown on product, collection, blog, article and page templates."
+          "info": "Shows a trail of links above the content on product, collection, blog, article and page templates."
         }
       }
     },
@@ -2154,9 +2154,6 @@
         },
         "enable_sorting": {
           "label": "Show sort"
-        },
-        "show_breadcrumb": {
-          "label": "Show breadcrumb"
         },
         "show_view_toggle": {
           "label": "Show column switcher",

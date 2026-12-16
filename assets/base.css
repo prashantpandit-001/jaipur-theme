@@ -333,8 +333,9 @@ a {
 }
 
 /* ---------- Layout ---------- */
+/* The page container: Page width share of the screen minus both Page margins (css-variables). */
 .site-width {
-  width: min(100% - var(--page-margin) * 2, var(--site-width));
+  width: var(--site-width);
   margin-inline: auto;
 }
 

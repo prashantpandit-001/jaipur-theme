@@ -128,13 +128,20 @@
     --label-letter-spacing: {{ settings.label_letter_spacing | divided_by: 100.0 }}em;
     --label-text-transform: {{ settings.label_case }};
 
-    {%- comment -%} Page width: a share of the screen on desktop (below), never wider than 1360px. Page margin: 0 to 50px, at most 4vw (16px or less on phones). {%- endcomment %}
-    --site-width: 1360px;
-    --page-margin: clamp(min(16px, {{ settings.page_margin | at_least: 0 | at_most: 50 }}px), 4vw, {{ settings.page_margin | at_least: 0 | at_most: 50 }}px);
+    {%- comment -%}
+      Page margin: the space at the screen edges, exactly the setting (0 to 50px) on tablets and
+      desktops (below), at most 16px on phones. Page width: on desktops (990px and up, below) a
+      share of the screen minus both margins, with no fixed limit, so 100% is the full screen
+      minus the margins. --site-width resolves where it is used: 100% is that element's container.
+    {%- endcomment %}
+    --page-margin: {{ settings.page_margin | at_least: 0 | at_most: 16 }}px;
+    --page-width: 1;
+    --site-width: calc((100% - var(--page-margin) * 2) * var(--page-width));
     {%- comment -%} Inner rhythm inside sections (the gap above View all, the footer's block spacing); each section's own Top and Bottom spacing is set per section. {%- endcomment %}
     --section-space: clamp(48px, 8vw, 112px);
-    --grid-row-gap: clamp(min(24px, {{ settings.grid_row_gap }}px), 4vw, {{ settings.grid_row_gap }}px);
-    --grid-column-gap: clamp(min(12px, {{ settings.grid_column_gap }}px), 2vw, {{ settings.grid_column_gap }}px);
+    {%- comment -%} Row and column spacing of every product, collection and content grid: exactly the settings on tablets and desktops (below); phones use 24px and 12px at most. {%- endcomment %}
+    --grid-row-gap: {{ settings.grid_row_gap | at_most: 24 }}px;
+    --grid-column-gap: {{ settings.grid_column_gap | at_most: 12 }}px;
     --radius-button: {{ settings.button_radius }}px;
     /* Button height (Theme settings > Buttons). --button-height is the active size; compact controls
        (quick add, sticky bar, pagination, toolbar) sit 0.25rem under it, never below 2rem. Touch
@@ -178,9 +185,17 @@
     --announcement-border: 0px;
   }
 
+  @media (min-width: 750px) {
+    :root {
+      --page-margin: {{ settings.page_margin | at_least: 0 | at_most: 50 }}px;
+      --grid-row-gap: {{ settings.grid_row_gap }}px;
+      --grid-column-gap: {{ settings.grid_column_gap }}px;
+    }
+  }
+
   @media (min-width: 990px) {
     :root {
-      --site-width: min(1360px, {{ settings.page_width_percent | default: 100 | at_least: 70 | at_most: 100 }}%);
+      --page-width: {{ settings.page_width_percent | default: 100 | at_least: 70 | at_most: 100 | divided_by: 100.0 }};
     }
   }
 
