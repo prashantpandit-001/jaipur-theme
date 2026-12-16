@@ -1,0 +1,109 @@
+{%- doc -%}
+  The columns of a Mega menu block (Image columns and Text and image columns styles), as list
+  items for the desktop panel or the mobile menu. Columns without content are skipped, so the
+  rest share the row. A text column lists the links of its chosen menu; without one it takes the
+  next second-level item of the main menu item and its links. If no column has content, every
+  second-level item shows as a text column, so the menu is never empty.
+
+  @param {object} block - The Mega menu block
+  @param {object} link - The main menu item
+  @param {string} context - panel (desktop) or drawer (mobile menu)
+  @param {string} [icon] - The header's dropdown icon style, for the mobile groups
+
+  @example
+  {% render 'mega-menu-columns', block: block, link: link, context: 'panel' %}
+{%- enddoc -%}
+{%- liquid
+  assign s = block.settings
+  assign count = s.column_count | default: 4 | at_least: 1 | at_most: 7
+  assign on_image = false
+  if s.text_position == 'on_image'
+    assign on_image = true
+  endif
+  if context == 'panel'
+    assign sizes = '(min-width: 990px) calc(min(100vw, 1360px) / ' | append: count | append: '), 100vw'
+  else
+    assign sizes = '(min-width: 750px) 24rem, 90vw'
+  endif
+  assign wide = false
+  if s.style != 'image_columns'
+    assign wide = true
+  endif
+  assign next_child = 0
+-%}
+{%- capture columns -%}
+  {%- for i in (1..count) -%}
+    {%- liquid
+      assign prefix = 'col_' | append: i | append: '_'
+      assign type = 'text'
+      if s.style == 'image_columns'
+        assign type = 'image'
+      else
+        assign type_key = prefix | append: 'type'
+        if s[type_key] == 'image'
+          assign type = 'image'
+        endif
+      endif
+    -%}
+    {%- if type == 'image' -%}
+      {%- liquid
+        assign image_key = prefix | append: 'image'
+        assign heading_key = prefix | append: 'heading'
+        assign link_key = prefix | append: 'link'
+        assign image = s[image_key]
+      -%}
+      {%- if image != blank or request.design_mode -%}
+        {%- render 'mega-menu-image-column',
+        image: image,
+        heading: s[heading_key],
+        url: s[link_key],
+        ratio: s.image_ratio,
+        on_image: on_image,
+        overlay: s.overlay_opacity,
+        wide: wide,
+        images: s.show_mobile_images,
+        sizes: sizes,
+        context: context
+        -%}
+      {%- endif -%}
+    {%- else -%}
+      {%- liquid
+        assign menu_key = prefix | append: 'menu'
+        assign heading_key = prefix | append: 'heading'
+        assign accent_key = prefix | append: 'accent'
+        assign column_menu = s[menu_key]
+        assign heading = blank
+        if column_menu != blank and column_menu.links.size > 0
+          assign heading = s[heading_key] | default: column_menu.title
+          assign heading_url = ''
+          assign column_links = column_menu.links
+        else
+          assign child = link.links[next_child]
+          assign next_child = next_child | plus: 1
+          if child != blank
+            assign heading = s[heading_key] | default: child.title
+            assign heading_url = child.url
+            assign column_links = child.links
+          endif
+        endif
+      -%}
+      {%- if heading != blank -%}
+        {%- render 'mega-menu-text-column',
+        heading: heading,
+        url: heading_url,
+        links: column_links,
+        accent: s[accent_key],
+        context: context,
+        icon: icon
+        -%}
+      {%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if columns != blank -%}
+  {{ columns }}
+{%- else -%}
+  {%- for child in link.links -%}
+    {%- render 'mega-menu-text-column', heading: child.title, url: child.url, links: child.links, context: context, icon: icon -%}
+  {%- endfor -%}
+{%- endif -%}

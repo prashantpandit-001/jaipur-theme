@@ -1,14 +1,13 @@
 /**
  * <header-bar>: menu behavior, header height tracking, equal side columns and the scrolled state
  * (adds .is-scrolled once the page moves, used for the shrink, transparent and island styles).
- * Mega menus use native <details>, so Enter/Space toggle them. Dropdowns ([data-dropdown]) are a
- * button (aria-expanded, aria-controls) and a box: they open on mouse hover and on keyboard focus,
- * each after a short delay so passing over the menu does not flicker, and with a click or tap.
- * For both:
+ * Dropdowns and mega menus ([data-dropdown]) are a button (aria-expanded, aria-controls) and a
+ * panel: they open on mouse hover and on keyboard focus, each after a short delay so passing over
+ * the menu does not flicker, and with a click or tap.
  * - only one menu open at a time
  * - Escape closes the open menu and returns focus to its button
  * - closing when focus leaves the menu, or a click lands outside it
- * - a dropdown that would run past the screen turns to its item's end edge
+ * - a compact dropdown that would run past the screen turns to its item's end edge
  * In the theme editor, selecting a Mega menu block opens its menu and deselecting closes it.
  */
 /** Pointer rest before a dropdown opens, and grace before it closes, in milliseconds. */
@@ -17,17 +16,12 @@ const CLOSE_DELAY = 250;
 
 class HeaderBar extends HTMLElement {
   connectedCallback() {
-    this.menus = [...this.querySelectorAll('details[data-mega]')];
     this.dropdowns = /** @type {HTMLElement[]} */ ([...this.querySelectorAll('[data-dropdown]')]);
     /** @type {Map<HTMLElement, number>} */
     this.timers = new Map();
     this.abort = new AbortController();
     const { signal } = this.abort;
 
-    this.menus.forEach((menu) => {
-      menu.addEventListener('toggle', () => this.onToggle(menu), { signal });
-      menu.addEventListener('focusout', (event) => this.onFocusOut(event, menu), { signal });
-    });
     this.dropdowns.forEach((dropdown) => this.setupDropdown(dropdown, signal));
 
     this.addEventListener('keydown', (event) => this.onKeyDown(event), { signal });
@@ -118,11 +112,14 @@ class HeaderBar extends HTMLElement {
   setDropdown(dropdown, open) {
     window.clearTimeout(this.timers.get(dropdown));
     const button = dropdown.querySelector(':scope > [aria-controls]');
-    const panel = /** @type {HTMLElement | null} */ (dropdown.querySelector('.dropdown__panel'));
+    const panel = button && document.getElementById(button.getAttribute('aria-controls') ?? '');
     if (!button || !panel) return;
     if ((button.getAttribute('aria-expanded') === 'true') === open) return;
     if (open) {
       this.closeAll(dropdown);
+    }
+    // Mega panels span the header; only a compact dropdown needs to stay on screen.
+    if (open && panel.classList.contains('dropdown__panel')) {
       // Measured from the item's start edge; turned to its end edge if it would leave the screen.
       panel.classList.remove('dropdown__panel--end');
       const box = panel.getBoundingClientRect();
@@ -137,9 +134,6 @@ class HeaderBar extends HTMLElement {
 
   /** Closes every menu except `keep`. @param {Element} [keep] */
   closeAll(keep) {
-    this.menus.forEach((menu) => {
-      if (menu !== keep) menu.open = false;
-    });
     this.dropdowns.forEach((dropdown) => {
       if (dropdown !== keep) this.setDropdown(dropdown, false);
     });
@@ -180,26 +174,9 @@ class HeaderBar extends HTMLElement {
     if (last.offsetTop > first.offsetTop) this.classList.add('is-tight');
   }
 
-  /** @param {HTMLDetailsElement} menu */
-  onToggle(menu) {
-    if (menu.open) this.closeAll(menu);
-  }
-
-  /** @param {FocusEvent} event @param {HTMLDetailsElement} menu */
-  onFocusOut(event, menu) {
-    const next = /** @type {Node|null} */ (event.relatedTarget);
-    if (next && !menu.contains(next)) menu.open = false;
-  }
-
   /** @param {KeyboardEvent} event */
   onKeyDown(event) {
     if (event.key !== 'Escape') return;
-    const open = this.menus.find((menu) => menu.open);
-    if (open) {
-      open.open = false;
-      open.querySelector('summary')?.focus();
-      return;
-    }
     const dropdown = this.dropdowns.find((item) => item.querySelector(':scope > [aria-expanded="true"]'));
     if (!dropdown) return;
     this.setDropdown(dropdown, false);
@@ -212,16 +189,13 @@ class HeaderBar extends HTMLElement {
   /** @param {Event} event @param {boolean} open */
   onBlockSelect(event, open) {
     const target = /** @type {Element} */ (event.target);
-    const menu = /** @type {HTMLDetailsElement | null} */ (target.closest?.('details[data-mega]'));
-    if (menu && this.contains(menu)) menu.open = open;
+    const menu = /** @type {HTMLElement | null} */ (target.closest?.('.mega[data-dropdown]'));
+    if (menu && this.contains(menu)) this.setDropdown(menu, open);
   }
 
   /** @param {MouseEvent} event */
   onDocumentClick(event) {
     const target = /** @type {Node} */ (event.target);
-    this.menus.forEach((menu) => {
-      if (menu.open && !menu.contains(target)) menu.open = false;
-    });
     this.dropdowns.forEach((dropdown) => {
       if (!dropdown.contains(target)) this.setDropdown(dropdown, false);
     });

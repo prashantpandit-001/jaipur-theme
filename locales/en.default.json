@@ -231,8 +231,7 @@
       "view_all": "View all {{ title }}",
       "account": "Account",
       "log_in": "Log in",
-      "cart_text_html": "Cart ({{ count }})",
-      "shop_now": "Shop now"
+      "cart_text_html": "Cart ({{ count }})"
     },
     "footer": {
       "payment_methods": "Payment methods"

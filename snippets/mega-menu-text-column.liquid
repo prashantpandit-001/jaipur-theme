@@ -1,0 +1,76 @@
+{%- doc -%}
+  A text column of a Mega menu block: a small uppercase heading and a list of links. In the
+  desktop panel it is a column; in the mobile menu it is a collapsible group. One link can use
+  the accent color.
+
+  @param {string} heading - The column heading
+  @param {string} [url] - Where the heading links to (a second-level menu item), if anywhere
+  @param {object[]} links - The menu links listed in the column
+  @param {number} [accent] - The position of the link shown in the accent color, 0 for none
+  @param {string} context - panel (desktop) or drawer (mobile menu)
+  @param {string} [icon] - The header's dropdown icon style, for the mobile group
+
+  @example
+  {% render 'mega-menu-text-column', heading: child.title, url: child.url, links: child.links, context: 'panel' %}
+{%- enddoc -%}
+{%- if context == 'panel' -%}
+  <li class="mega-col">
+    {%- if url != blank -%}
+      <a href="{{ url }}" class="mega-col__heading">{{ heading | escape }}</a>
+    {%- elsif heading != blank -%}
+      <p class="mega-col__heading">{{ heading | escape }}</p>
+    {%- endif -%}
+    {%- if links.size > 0 -%}
+      <ul class="mega-col__links" role="list">
+        {%- for item in links -%}
+          <li>
+            <a
+              href="{{ item.url }}"
+              class="mega-col__link{% if forloop.index == accent %} mega-col__link--accent{% endif %}"
+              {% if item.current %}
+                aria-current="page"
+              {% endif %}
+            >
+              {{- item.title | escape -}}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+  </li>
+{%- elsif links.size > 0 -%}
+  <li>
+    <details class="nav-drawer__details">
+      <summary class="nav-drawer__sublink">
+        {{ heading | escape }}
+        {% render 'menu-toggle-icon', style: icon %}
+      </summary>
+      <ul class="nav-drawer__sublist" role="list">
+        {%- if url != blank -%}
+          <li>
+            <a href="{{ url }}" class="nav-drawer__sublink">
+              {{- 'sections.header.view_all' | t: title: heading -}}
+            </a>
+          </li>
+        {%- endif -%}
+        {%- for item in links -%}
+          <li>
+            <a
+              href="{{ item.url }}"
+              class="nav-drawer__sublink{% if forloop.index == accent %} mega-col__link--accent{% endif %}"
+              {% if item.current %}
+                aria-current="page"
+              {% endif %}
+            >
+              {{- item.title | escape -}}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    </details>
+  </li>
+{%- elsif url != blank -%}
+  <li>
+    <a href="{{ url }}" class="nav-drawer__sublink">{{ heading | escape }}</a>
+  </li>
+{%- endif -%}

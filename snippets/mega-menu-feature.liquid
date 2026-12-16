@@ -1,61 +1,71 @@
 {%- doc -%}
-  The Image with text layout of a Mega menu block, from its Image 1 settings: the heading, text and
-  button (part: 'text'), or the image (part: 'media'). The desktop mega menu puts the text on the
-  left and the image on the right; the mobile menu stacks them. Empty parts print nothing.
+  The Image with text style of a Mega menu block. Desktop: two equal halves, the text centered on
+  the left (a small uppercase label, a large light heading, a short paragraph and up to two
+  underlined links) and the image at full height on the right, never under the text. Without an
+  image the text takes the whole panel (the theme editor shows a placeholder instead). Mobile
+  menu: the image (only with Show images on mobile) above the text. The heading falls back to
+  the menu item's name, so the panel is never empty.
 
   @param {object} block - The Mega menu block
-  @param {string} part - 'text' or 'media'
-  @param {string} [title] - The main menu item's title, the image alt when the image has none
-  @param {string} [sizes] - The image sizes attribute (media)
+  @param {object} link - The main menu item
+  @param {string} context - panel (desktop) or drawer (mobile menu)
 
   @example
-  {% render 'mega-menu-feature', block: block, part: 'text' %}
+  {% render 'mega-menu-feature', block: block, link: link, context: 'panel' %}
 {%- enddoc -%}
 {%- liquid
   assign s = block.settings
-  assign heading = s.card_1_heading | strip
-  assign text = s.card_1_text | strip
-  assign url = s.card_1_link
-  assign button_label = ''
-  if url != blank
-    assign button_label = s.card_1_button_label | strip
-    if button_label == blank
-      assign button_label = 'sections.header.shop_now' | t
-    endif
+  assign heading = s.feature_heading | default: link.title
+  assign show_media = false
+  if s.feature_image != blank or request.design_mode
+    assign show_media = true
   endif
-  case s.image_ratio
-    when 'natural', 'adapt'
-      assign ratio = 'adapt'
-    when 'square', 'landscape'
-      assign ratio = s.image_ratio
-    else
-      assign ratio = 'portrait'
-  endcase
+  if context == 'drawer'
+    assign show_media = false
+    if s.show_mobile_images and s.feature_image != blank
+      assign show_media = true
+    endif
+    assign sizes = '(min-width: 750px) 24rem, 90vw'
+  else
+    assign sizes = '(min-width: 990px) calc(min(100vw, 1360px) / 2), 100vw'
+  endif
 -%}
-{%- if part == 'media' -%}
-  {%- if s.card_1_image != blank -%}
-    {%- assign alt = s.card_1_image.alt | default: title -%}
-    <div
-      class="mega__feature-media media ratio-{{ ratio }}"
-      {% if ratio == 'adapt' %}
-        style="--image-ratio: {{ s.card_1_image.aspect_ratio }};"
-      {% endif %}
-    >
-      {{
-        s.card_1_image
-        | image_url: width: 1400
-        | image_tag:
-          widths: '480, 720, 960, 1200, 1400',
-          sizes: sizes,
-          loading: 'lazy',
-          alt: alt
-      }}
+{%- capture media -%}
+  {%- if show_media -%}
+    <div class="mega-split__media media">
+      {%- if s.feature_image != blank -%}
+        {%- assign alt = s.feature_image.alt | default: heading -%}
+        {{ s.feature_image | image_url: width: 1600 | image_tag: widths: '360, 480, 600, 800, 1000, 1200, 1400, 1600', sizes: sizes, loading: 'lazy', alt: alt }}
+      {%- else -%}
+        {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
+      {%- endif -%}
     </div>
   {%- endif -%}
-{%- elsif heading != blank or text != blank or button_label != blank -%}
-  <div class="mega__feature">
-    {%- if heading != blank -%}<p class="mega__feature-heading">{{ heading | escape }}</p>{%- endif -%}
-    {%- if text != blank -%}<p class="mega__feature-text">{{ text | escape }}</p>{%- endif -%}
-    {%- if button_label != blank -%}<a href="{{ url }}" class="button mega__feature-button">{{ button_label | escape }}</a>{%- endif -%}
+{%- endcapture -%}
+{%- capture text -%}
+  <div class="mega-split__text">
+    {%- if s.feature_label != blank -%}
+      <p class="mega-split__label">{{ s.feature_label | escape }}</p>
+    {%- endif -%}
+    <p class="mega-split__heading">{{ heading | escape }}</p>
+    {%- if s.feature_text != blank -%}
+      <p class="mega-split__body">{{ s.feature_text | escape }}</p>
+    {%- endif -%}
+    {%- capture links -%}
+      {%- if s.feature_link_1 != blank and s.feature_link_1_label != blank -%}
+        <a href="{{ s.feature_link_1 }}" class="mega-split__link">{{ s.feature_link_1_label | escape }}</a>
+      {%- endif -%}
+      {%- if s.feature_link_2 != blank and s.feature_link_2_label != blank -%}
+        <a href="{{ s.feature_link_2 }}" class="mega-split__link">{{ s.feature_link_2_label | escape }}</a>
+      {%- endif -%}
+    {%- endcapture -%}
+    {%- if links != blank -%}
+      <div class="mega-split__links">{{ links }}</div>
+    {%- endif -%}
   </div>
+{%- endcapture -%}
+{%- if context == 'drawer' -%}
+  <li class="nav-drawer__feature">{{ media }}{{ text }}</li>
+{%- else -%}
+  {{ text }}{{ media }}
 {%- endif -%}

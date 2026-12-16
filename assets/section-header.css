@@ -11,11 +11,14 @@
   border-block-end: 1px solid var(--color-border);
 }
 
+/* Top and bottom padding (header setting, --header-padding) sits around the logo. The bar is at
+   least 2.5rem plus that padding tall and grows with the logo, so the logo is never cut off; the
+   logo, menu and icons share one row and are centered in it. */
 .header__inner {
   display: grid;
   align-items: center;
   gap: 0 0.25rem;
-  min-height: 4rem;
+  min-height: calc(2.5rem + 2 * var(--header-padding, 12px));
   grid-template-columns: 1fr auto 1fr;
   grid-template-areas: 'menu logo utilities';
 }
@@ -37,7 +40,8 @@
 
 .header__logo-link {
   display: inline-grid;
-  padding-block: 0.75rem;
+  align-items: center;
+  padding-block: var(--header-padding, 12px);
   text-decoration: none;
 }
 
@@ -191,7 +195,6 @@
 .header__nav-link:focus-visible > .header__nav-text::after,
 .header__nav-link.is-active > .header__nav-text::after,
 .header__nav-link[aria-expanded='true'] > .header__nav-text::after,
-details[open] > .header__nav-link > .header__nav-text::after,
 .header__action-text:hover > span::after,
 .header__action-text:focus-visible > span::after,
 .header__account:hover .header__action-text > span::after {
@@ -320,256 +323,254 @@ details[open] > .header__nav-link > .header__nav-text::after,
   border-block-start: 1px solid var(--color-border);
 }
 
-/* Mega menu */
+/* ---------- Mega menu (Mega menu block) ----------
+   A full-width panel under the header, shown from its button's aria-expanded (header.js opens it on
+   hover, keyboard focus or a click). A soft scrim below it is a clipped shadow spread; clicks
+   outside close it. Square corners throughout. Taller than the screen, it scrolls. */
 .mega__panel {
   position: absolute;
   inset-inline: 0;
   inset-block-start: 100%;
   z-index: 25;
+  max-height: calc(100vh - var(--header-height, 0px));
+  overflow-y: auto;
   border-block: 1px solid var(--color-border);
+  border-radius: 0;
+  background: var(--color-background);
+  color: var(--color-foreground);
+  box-shadow: 0 0 0 100vmax rgb(var(--color-foreground-rgb) / 0.1);
+  clip-path: inset(0 0 -100vmax 0);
+  visibility: hidden;
+  opacity: 0;
+  transition:
+    opacity 200ms var(--motion-ease),
+    visibility 0s linear 200ms;
 }
 
-.mega[open] .mega__panel {
-  animation: fade-in var(--motion-duration) var(--motion-ease);
+[aria-expanded='true'] + .mega__panel {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 200ms var(--motion-ease);
 }
 
-/* The panel is one grid of --mega-total columns (set from the Mega menu block). Menu columns win:
-   the links take what the image cards leave, never less than one column, split evenly over
-   --mega-menu-columns with each second-level item heading its group. The values are clamped in
-   Liquid first; the min/max here hold the same rule if a value ever comes in out of range. */
+@media (prefers-reduced-motion: reduce) {
+  .mega__panel,
+  [aria-expanded='true'] + .mega__panel {
+    transition: none;
+  }
+}
+
 .mega__inner {
-  display: grid;
-  grid-template-columns: repeat(var(--mega-total, 6), minmax(0, 1fr));
-  gap: 2.5rem var(--grid-column-gap);
-  padding-block: clamp(2.5rem, 4vw, 3.5rem);
+  margin-block: 0;
+  padding-block: clamp(2rem, 3.5vw, 3rem);
 }
 
-.mega__columns {
-  grid-column: span max(1, calc(var(--mega-total, 6) - var(--mega-image-columns, 0)));
-  column-count: min(var(--mega-menu-columns, 3), var(--mega-total, 6));
-  column-gap: 2rem;
+/* Image columns and Text and image columns: up to 7 columns in one row. Each takes an equal share,
+   so the row always fills whatever the number; image columns among text columns take a larger
+   share (.mega-col--wide). min-width 0 and wrapping words keep 7 columns side by side at 990px. */
+.mega__inner--columns {
+  display: flex;
+  gap: clamp(1rem, 2vw, 2.5rem);
+  padding-inline: 0;
+  list-style: none;
+}
+
+.mega-col {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.mega-col--wide {
+  flex-grow: 1.5;
+}
+
+.mega-col__heading {
+  display: block;
+  margin: 0 0 1rem;
+  font-size: var(--text-xs);
+  font-weight: var(--font-body-weight-medium);
+  letter-spacing: var(--label-letter-spacing);
+  line-height: var(--line-height-tight);
+  text-decoration: none;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.mega-col__links {
+  display: grid;
+  justify-items: start;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.mega__column {
-  margin-block-end: 2rem;
-  break-inside: avoid;
-}
-
-.mega__heading {
+.mega-col__link {
   display: inline-block;
-  padding-block: 0.25rem;
-  font-family: var(--font-heading-family);
-  font-style: var(--font-heading-style);
-  font-weight: var(--font-heading-weight);
-  font-size: var(--text-l);
-  line-height: var(--line-height-heading);
-  text-decoration: none;
-}
-
-.mega__links {
-  margin: 0.75rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mega__links a {
-  display: inline-block;
-  padding-block: 0.4rem;
+  padding-block: 0.3rem;
   color: var(--color-muted);
   font-size: var(--text-s);
+  line-height: var(--line-height-tight);
   text-decoration: none;
+  text-underline-offset: 0.3em;
+  overflow-wrap: anywhere;
   transition: color var(--hover-duration) var(--motion-ease);
 }
 
-.mega__links a:hover,
-.mega a[aria-current='page'] {
+.mega-col__link:hover,
+.mega-col__link[aria-current='page'] {
   color: var(--color-foreground);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
 }
 
-.mega__column--all {
-  margin-block-end: 0;
-  column-span: all;
+/* One link per text column can use the accent color (Accent link), in the panel and the mobile menu. */
+.mega-col__link--accent,
+.mega-col__link--accent:hover {
+  color: var(--color-accent);
 }
 
-/* Image cards: one column each, only for the cards that have an image. */
-.mega__cards {
-  grid-column: span clamp(1, var(--mega-image-columns, 1), calc(var(--mega-total, 6) - 1));
-  display: grid;
-  grid-template-columns: repeat(var(--mega-image-columns, 1), minmax(0, 1fr));
-  align-items: start;
-  gap: var(--grid-column-gap);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Shared with the mobile menu. A linked card is one link: the theme focus ring, the image zoom, no underline. */
-.mega__card-inner {
+/* Image column: the whole column is one link; the title sits below the image or on it. */
+.mega-col__card {
+  position: relative;
   display: block;
   color: inherit;
   text-decoration: none;
 }
 
-.mega__card-content {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin-block-start: 1rem;
+.mega-col__card .media {
+  max-height: min(28rem, 60vh);
 }
 
-.mega__card-heading {
+.mega-col__title {
+  display: block;
+  margin-block-start: 0.875rem;
   font-size: var(--text-xs);
   font-weight: var(--font-body-weight-medium);
   letter-spacing: var(--label-letter-spacing);
-  line-height: var(--line-height-body);
-  text-transform: var(--label-text-transform);
+  line-height: var(--line-height-tight);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
-.mega__card-text {
-  color: var(--color-muted);
-  font-size: var(--text-s);
-  line-height: var(--line-height-body);
+/* The title's underline grows from the start edge on hover and keyboard focus. */
+.mega-col__title > span {
+  padding-block-end: 0.2em;
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  transition: background-size 300ms var(--motion-ease);
 }
 
-/* Text on image: at one of three places, over an optional overlay (none at 0%). */
-.mega__card-overlay {
+[dir='rtl'] .mega-col__title > span {
+  background-position: 100% 100%;
+}
+
+a.mega-col__card:is(:hover, :focus-visible) .mega-col__title > span {
+  background-size: 100% 1px;
+}
+
+.mega-col--on-image .mega-col__title {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 1rem;
+  color: #fff;
+}
+
+.mega-col__overlay {
   position: absolute;
   inset: 0;
   background: rgb(0 0 0 / var(--overlay));
   pointer-events: none;
 }
 
-.mega__card--on-image .mega__card-content {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  justify-content: flex-end;
-  align-items: flex-start;
-  margin: 0;
-  padding: 1rem;
-  color: #fff;
-  text-align: start;
+@media (prefers-reduced-motion: reduce) {
+  .mega-col__title > span {
+    transition: none;
+  }
 }
 
-.mega__card--on-image .mega__card-text {
-  color: inherit;
-}
-
-.mega__card--center .mega__card-content {
-  justify-content: center;
-  align-items: center;
-  text-align: center;
-}
-
-.mega__card--bottom-center .mega__card-content {
-  align-items: center;
-  text-align: center;
-}
-
-/* Multicolumn cards: a button under the text on the image (a styled span: the card is the link). */
-.mega__card-button {
-  margin-block-start: 0.75rem;
-}
-
-/* ---------- Mega menu layouts (Mega menu block > Layout) ---------- */
-/* Image with text: heading, text, button and the links on the left half; image 1 on the right. */
+/* Image with text: two equal halves, the text centered on the left and the image filling the
+   right half from the top of the panel to the bottom. The text never sits on the image. */
 .mega__inner--image-with-text {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-}
-
-.mega__main {
   display: grid;
-  align-content: start;
-  gap: 2.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding-block: 0;
 }
 
-.mega__main:only-child {
+.mega-split__text {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: clamp(2rem, 4vw, 3.5rem) clamp(1rem, 3vw, 3rem);
+  text-align: center;
+}
+
+.mega-split__text:only-child {
   grid-column: 1 / -1;
 }
 
-.mega__main .mega__columns {
-  grid-column: auto;
+.mega-split__label {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--font-body-weight-medium);
+  letter-spacing: var(--label-letter-spacing);
+  line-height: var(--line-height-tight);
+  text-transform: uppercase;
 }
 
-.mega__feature {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.75rem;
-  max-width: 32rem;
-}
-
-.mega__feature-heading {
+.mega-split__heading {
   margin: 0;
   font-family: var(--font-heading-family);
   font-style: var(--font-heading-style);
-  font-weight: var(--font-heading-weight);
-  font-size: var(--heading-s);
-  letter-spacing: var(--heading-setter-spacing);
+  font-weight: 300;
+  font-size: var(--heading-l);
+  letter-spacing: var(--heading-letter-spacing);
   line-height: var(--line-height-heading);
+  text-wrap: balance;
 }
 
-.mega__feature-text {
+.mega-split__body {
+  max-width: 36rem;
   margin: 0;
   color: var(--color-muted);
   font-size: var(--text-m);
   line-height: var(--line-height-body);
 }
 
-.mega__feature-button {
+.mega-split__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 2rem;
   margin-block-start: 0.5rem;
 }
 
-.mega__feature-media {
-  max-height: 28rem;
-}
-
-/* Multicolumn: a row of the second-level links, then the cards across the full width. */
-.mega__inner--multicolumn {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2rem;
-}
-
-.mega__row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem 2rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.mega__row-link {
+.mega-split__link {
   display: inline-block;
-  padding-block: 0.25rem;
-  color: var(--color-muted);
-  font-size: var(--text-s);
-  text-decoration: none;
-  transition: color var(--hover-duration) var(--motion-ease);
-}
-
-.mega__row-link:hover,
-.mega__row-link[aria-current='page'],
-.mega__row-link--all {
-  color: var(--color-foreground);
-}
-
-.mega__row-link--all {
+  padding-block: 0.75rem;
+  font-size: var(--text-xs);
+  font-weight: var(--font-body-weight-medium);
+  letter-spacing: var(--label-letter-spacing);
+  line-height: var(--line-height-tight);
   text-decoration: underline;
   text-decoration-thickness: 1px;
-  text-underline-offset: 0.3em;
+  text-transform: uppercase;
+  text-underline-offset: 0.4em;
 }
 
-.mega__inner--multicolumn .mega__cards {
-  grid-column: auto;
+.mega-split__media {
+  height: 100%;
+  min-height: clamp(20rem, 30vw, 28rem);
 }
 
-.mega__cards--overlay .media {
-  max-height: 26rem;
+.mega-split__media > img,
+.mega-split__media > svg {
+  position: absolute;
+  inset: 0;
 }
 
 /* Menu drawer */
@@ -638,38 +639,59 @@ details[open] > .header__nav-link > .header__nav-text::after,
   text-underline-offset: 0.3em;
 }
 
-/* Image cards of a Mega menu block, when it shows them on mobile. */
-.nav-drawer__cards {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  margin: 0;
-  padding: 0 0 1.5rem 0.25rem;
-  list-style: none;
+/* A Mega menu block in the mobile menu: its content stacked below the links (Image with text and
+   Image columns), or its columns in place of them (Text and image columns, each text column a
+   collapsible group). */
+.nav-drawer__extra {
+  padding-block-start: 0;
 }
 
-/* Multicolumn cards in the mobile menu: one per row, so the text and button on the image fit. */
-.nav-drawer__cards--stacked {
-  grid-template-columns: minmax(0, 1fr);
+.nav-drawer__sublink.mega-col__link--accent {
+  color: var(--color-accent);
 }
 
-/* Image with text in the mobile menu: the image (with Show images on mobile), then the text. */
+.nav-drawer__card {
+  padding-block: 0.5rem;
+}
+
+.nav-drawer__card .media {
+  max-height: 16rem;
+}
+
+.nav-drawer__card .mega-col__title {
+  margin-block-start: 0.625rem;
+}
+
 .nav-drawer__feature {
   display: grid;
   gap: 1rem;
-  padding: 0 0 1.5rem 0.25rem;
+  padding-block: 0.5rem;
 }
 
-.nav-drawer__feature .mega__feature-heading {
-  font-size: var(--text-l);
+.nav-drawer__feature .mega-split__text {
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0;
+  text-align: start;
 }
 
-.nav-drawer__feature .mega__feature-text {
+.nav-drawer__feature .mega-split__heading {
+  font-size: var(--heading-s);
+}
+
+.nav-drawer__feature .mega-split__body {
   font-size: var(--text-s);
 }
 
-.nav-drawer__feature .mega__feature-media {
-  max-height: 16rem;
+.nav-drawer__feature .mega-split__links {
+  justify-content: flex-start;
+  margin: 0;
+}
+
+.nav-drawer__feature .mega-split__media {
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 3 / 2;
 }
 
 .nav-drawer__utilities {
@@ -690,10 +712,6 @@ details[open] > .header__nav-link > .header__nav-text::after,
 /* Desktop: four layouts. Mobile always uses the menu drawer (rules above). */
 @media (min-width: 990px) {
   /* Sticky offsets, scroll margins and panel positions follow the measured --header-height (header.js). */
-  .header__inner {
-    min-height: 4rem;
-  }
-
   .header__logo-image {
     width: var(--logo-width);
   }
@@ -728,7 +746,7 @@ details[open] > .header__nav-link > .header__nav-text::after,
   }
 
   .header--center_mega .header__logo-link {
-    padding-block: 1.5rem 0.75rem;
+    padding-block: calc(2 * var(--header-padding, 12px)) var(--header-padding, 12px);
   }
 
   .header--center_mega .header__nav {
@@ -765,12 +783,6 @@ details[open] > .header__nav-link > .header__nav-text::after,
   }
 }
 
-@media (max-width: 989px) {
-  .mega__panel {
-    display: none;
-  }
-}
-
 /* ---------- Scrolled state: the bar tucks up slightly and the logo scales down. ---------- */
 .header {
   transition:
@@ -799,7 +811,7 @@ details[open] > .header__nav-link > .header__nav-text::after,
 
   /* Centered layout: hide the extra space above the logo once scrolled (transform only, no reflow). */
   .site-header:has(.header--sticky.header--center_mega.is-scrolled) {
-    transform: translateY(-0.75rem);
+    transform: translateY(calc(-1 * var(--header-padding, 12px)));
   }
 }
 
@@ -819,20 +831,20 @@ body:has(#main-content > .shopify-section:first-child .hero) .site-header:has(.h
 }
 
 body:has(#main-content > .shopify-section:first-child .hero)
-  .header--transparent:not(.is-scrolled):not(:hover):not(:focus-within):not(:has(.mega[open], .dropdown > [aria-expanded='true'])) {
+  .header--transparent:not(.is-scrolled):not(:hover):not(:focus-within):not(:has([data-dropdown] > [aria-expanded='true'])) {
   background: transparent;
   border-block-end-color: transparent;
   color: var(--header-transparent-fg);
 }
 
 body:has(#main-content > .shopify-section:first-child .hero)
-  .header--transparent:not(.is-scrolled):not(:hover):not(:focus-within):not(:has(.mega[open], .dropdown > [aria-expanded='true']))
+  .header--transparent:not(.is-scrolled):not(:hover):not(:focus-within):not(:has([data-dropdown] > [aria-expanded='true']))
   .header__logo-image--transparent {
   opacity: 1;
 }
 
 body:has(#main-content > .shopify-section:first-child .hero)
-  .header--transparent:not(.is-scrolled):not(:hover):not(:focus-within):not(:has(.mega[open], .dropdown > [aria-expanded='true']))
+  .header--transparent:not(.is-scrolled):not(:hover):not(:focus-within):not(:has([data-dropdown] > [aria-expanded='true']))
   .header__logo-image--main:has(+ .header__logo-image--transparent) {
   opacity: 0;
 }
@@ -912,9 +924,9 @@ body:has(.header--transparent) #main-content > .shopify-section:first-child .her
 }
 
 @media (min-width: 990px) {
-  /* The centered layout's section moves up 0.75rem when scrolled; the island makes up for it. */
+  /* The centered layout's section moves up by the padding when scrolled; the island makes up for it. */
   .header--island.header--center_mega.is-scrolled {
-    transform: translateY(calc(var(--header-island-space, 12px) + 0.75rem));
+    transform: translateY(calc(var(--header-island-space, 12px) + var(--header-padding, 12px)));
   }
 }
 
@@ -932,6 +944,11 @@ body:has(.header--transparent) #main-content > .shopify-section:first-child .her
     border: 1px solid var(--color-border);
     border-radius: min(var(--island-radius), 1rem);
     clip-path: inset(-0.5rem -100vmax -100vmax);
+  }
+
+  /* Mega menus keep square corners everywhere. */
+  .header--island.is-scrolled .mega__panel {
+    border-radius: 0;
   }
 
   /* The panel is narrower than the page, so its scrim spreads to the sides as well. */
@@ -957,7 +974,7 @@ body:has(.header--transparent) #main-content > .shopify-section:first-child .her
 
 /* Transparent header: the surface stays hidden at the top of the page, like the solid colors. */
 body:has(#main-content > .shopify-section:first-child .hero)
-  .header--island.header--transparent:not(.is-scrolled):not(:hover):not(:focus-within):not(:has(.mega[open], .dropdown > [aria-expanded='true']))::before {
+  .header--island.header--transparent:not(.is-scrolled):not(:hover):not(:focus-within):not(:has([data-dropdown] > [aria-expanded='true']))::before {
   opacity: 0;
 }
 
@@ -1013,12 +1030,3 @@ body:has(#main-content > .shopify-section:first-child .hero)
   }
 }
 
-/* ---------- Mega menu refinements ---------- */
-@media (min-width: 990px) {
-  /* A soft scrim below an open menu, drawn by a clipped spread; clicks outside close it (header.js). */
-  .mega__panel {
-    background: var(--color-background);
-    box-shadow: 0 0 0 100vmax rgb(var(--color-foreground-rgb) / 0.1);
-    clip-path: inset(0 0 -100vmax 0);
-  }
-}

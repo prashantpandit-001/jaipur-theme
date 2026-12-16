@@ -902,6 +902,10 @@
           "options__plus_minus": "Plus and minus",
           "options__chevron": "Chevron",
           "options__none": "None"
+        },
+        "padding_block": {
+          "label": "Top and bottom padding",
+          "info": "Space above and below the logo. The header grows to fit the logo, so it is never cut off."
         }
       },
       "blocks": {
@@ -915,65 +919,97 @@
               "label": "Main menu item",
               "info": "Enter the menu item name exactly as it appears, for example Women."
             },
-            "layout": {
-              "label": "Layout",
-              "info": "Current: links with image cards beside them. Image with text: heading, text, button and links on the left, image 1 on the right. Multicolumn: image cards with text and a button on the image, under a row of links. Text columns: links only.",
-              "options__current": "Current",
+            "style": {
+              "label": "Mega menu style",
+              "info": "Image with text: text beside one image. Image columns: up to 7 images with a title. Text and image columns: up to 7 columns, each a list of links or an image.",
               "options__image_with_text": "Image with text",
-              "options__multicolumn": "Multicolumn",
-              "options__text_columns": "Text columns"
-            },
-            "total_columns": {
-              "label": "Total columns",
-              "info": "Menu columns and image columns share this grid."
-            },
-            "menu_columns": {
-              "label": "Menu columns",
-              "info": "The menu links are split evenly over these columns."
-            },
-            "image_columns": {
-              "label": "Image columns",
-              "info": "Current: 0 shows the menu only, at full width. Menu and image columns never go above Total columns: image columns are reduced to fit. Cards without an image are skipped and the menu takes their columns. Multicolumn: the number of cards."
-            },
-            "image_ratio": {
-              "info": "Natural shows each image at its own shape. Adapt to image gives every card the shape of the first image."
+              "options__image_columns": "Image columns",
+              "options__text_image_columns": "Text and image columns"
             },
             "show_mobile_images": {
               "label": "Show images on mobile",
-              "info": "Shows the image cards in the mobile menu, below the links."
+              "info": "Shows the images in the mobile menu. Off shows image column titles as links."
             },
-            "card_1": {
-              "content": "Image 1"
+            "feature": {
+              "content": "Image with text"
             },
-            "card_2": {
-              "content": "Image 2"
+            "feature_label": {
+              "label": "Label"
             },
-            "card_3": {
-              "content": "Image 3"
+            "feature_heading": {
+              "info": "Empty shows the menu item name."
             },
-            "card_4": {
-              "content": "Image 4"
+            "feature_link_1_label": {
+              "label": "Link 1 label"
             },
-            "card_5": {
-              "content": "Image 5"
+            "feature_link_1": {
+              "label": "Link 1"
             },
-            "text_on_image": {
-              "label": "Text on image",
-              "info": "Off shows the heading below the image."
+            "feature_link_2_label": {
+              "label": "Link 2 label"
+            },
+            "feature_link_2": {
+              "label": "Link 2"
+            },
+            "feature_link_label": {
+              "info": "Shows when a label and a link are both set."
+            },
+            "columns": {
+              "content": "Columns"
+            },
+            "column_count": {
+              "label": "Number of columns",
+              "info": "Columns share one row. Columns without content are skipped and the others widen to fill the row."
             },
             "text_position": {
               "label": "Text position",
-              "options__bottom_left": "Bottom left",
-              "options__center": "Center",
-              "options__bottom_center": "Bottom center"
+              "info": "Where the title of an image column sits.",
+              "options__below_image": "Below image",
+              "options__on_image": "On image"
             },
             "overlay_opacity": {
               "label": "Overlay opacity",
-              "info": "0% shows no overlay."
+              "info": "Darkens the image behind the title. 0% shows no overlay."
             },
-            "button_label": {
-              "label": "Button label",
-              "info": "Shows when a link is set. Empty shows \"Shop now\"."
+            "image_ratio": {
+              "info": "Natural shows each image at its own shape."
+            },
+            "column_type": {
+              "label": "Column type",
+              "options__text": "Text column",
+              "options__image": "Image column"
+            },
+            "column_heading": {
+              "info": "Text column: the heading above the links. Empty shows the menu name. Image column: the title."
+            },
+            "column_menu": {
+              "label": "Menu",
+              "info": "The links listed in the column. Empty uses the next second-level item of this menu item and its links."
+            },
+            "column_accent": {
+              "label": "Accent link",
+              "info": "The link at this position in the list uses the accent color. 0 uses none."
+            },
+            "column_1": {
+              "content": "Column 1"
+            },
+            "column_2": {
+              "content": "Column 2"
+            },
+            "column_3": {
+              "content": "Column 3"
+            },
+            "column_4": {
+              "content": "Column 4"
+            },
+            "column_5": {
+              "content": "Column 5"
+            },
+            "column_6": {
+              "content": "Column 6"
+            },
+            "column_7": {
+              "content": "Column 7"
             }
           }
         },
