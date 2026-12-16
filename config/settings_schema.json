@@ -186,16 +186,6 @@
       },
       {
         "type": "range",
-        "id": "heading_scale",
-        "min": 80,
-        "max": 140,
-        "step": 5,
-        "label": "t:settings_schema.typography.settings.heading_scale.label",
-        "default": 100,
-        "unit": "%"
-      },
-      {
-        "type": "range",
         "id": "heading_line_height",
         "min": 90,
         "max": 140,
@@ -263,16 +253,6 @@
       },
       {
         "type": "range",
-        "id": "body_size",
-        "min": 14,
-        "max": 20,
-        "step": 1,
-        "label": "t:settings_schema.typography.settings.body_size.label",
-        "default": 16,
-        "unit": "px"
-      },
-      {
-        "type": "range",
         "id": "body_line_height",
         "min": 130,
         "max": 190,
@@ -287,24 +267,24 @@
       },
       {
         "type": "select",
-        "id": "type_scale",
-        "label": "t:settings_schema.typography.settings.type_scale.label",
+        "id": "text_size",
+        "label": "t:settings_schema.typography.settings.text_size.label",
+        "info": "t:settings_schema.typography.settings.text_size.info",
         "options": [
           {
-            "value": "1.125",
-            "label": "t:settings_schema.typography.settings.type_scale.options__1.label"
+            "value": "small",
+            "label": "t:settings_schema.typography.settings.text_size.options__small"
           },
           {
-            "value": "1.2",
-            "label": "t:settings_schema.typography.settings.type_scale.options__2.label"
+            "value": "medium",
+            "label": "t:settings_schema.typography.settings.text_size.options__medium"
           },
           {
-            "value": "1.333",
-            "label": "t:settings_schema.typography.settings.type_scale.options__3.label"
+            "value": "large",
+            "label": "t:settings_schema.typography.settings.text_size.options__large"
           }
         ],
-        "default": "1.333",
-        "info": "t:settings_schema.typography.settings.type_scale.info"
+        "default": "medium"
       },
       {
         "type": "range",
@@ -372,34 +352,26 @@
     "name": "t:settings_schema.layout.name",
     "settings": [
       {
-        "type": "select",
-        "id": "page_width",
-        "label": "t:settings_schema.layout.settings.page_width.label",
-        "options": [
-          {
-            "value": "1200px",
-            "label": "t:settings_schema.layout.settings.page_width.options__1.label"
-          },
-          {
-            "value": "1360px",
-            "label": "t:settings_schema.layout.settings.page_width.options__2.label"
-          },
-          {
-            "value": "1520px",
-            "label": "t:settings_schema.layout.settings.page_width.options__3.label"
-          }
-        ],
-        "default": "1360px"
+        "type": "range",
+        "id": "page_width_percent",
+        "min": 70,
+        "max": 100,
+        "step": 1,
+        "unit": "%",
+        "label": "t:settings_schema.layout.settings.page_width_percent.label",
+        "info": "t:settings_schema.layout.settings.page_width_percent.info",
+        "default": 100
       },
       {
         "type": "range",
         "id": "page_margin",
-        "min": 16,
-        "max": 64,
-        "step": 4,
+        "min": 0,
+        "max": 50,
+        "step": 2,
         "unit": "px",
         "label": "t:settings_schema.layout.settings.page_margin.label",
-        "default": 24
+        "default": 24,
+        "info": "t:settings_schema.layout.settings.page_margin.info"
       },
       {
         "type": "range",

@@ -272,9 +272,6 @@
             "label": "Semibold"
           }
         },
-        "heading_scale": {
-          "label": "Heading size"
-        },
         "heading_line_height": {
           "label": "Heading line height"
         },
@@ -310,27 +307,18 @@
             "label": "Medium"
           }
         },
-        "body_size": {
-          "label": "Base text size"
-        },
         "body_line_height": {
           "label": "Body line height"
         },
         "header_scale": {
           "content": "Type scale"
         },
-        "type_scale": {
-          "label": "Scale ratio",
-          "info": "How much each heading size steps up from the one below it.",
-          "options__1": {
-            "label": "Subtle (1.125)"
-          },
-          "options__2": {
-            "label": "Balanced (1.2)"
-          },
-          "options__3": {
-            "label": "Dramatic (1.333)"
-          }
+        "text_size": {
+          "label": "Text size",
+          "info": "Scales headings and body text together. Medium is the standard size.",
+          "options__small": "Small",
+          "options__medium": "Medium",
+          "options__large": "Large"
         },
         "mobile_text_scale": {
           "label": "Text size on mobile",
@@ -368,20 +356,13 @@
     "layout": {
       "name": "Layout",
       "settings": {
-        "page_width": {
+        "page_width_percent": {
           "label": "Page width",
-          "options__1": {
-            "label": "Narrow"
-          },
-          "options__2": {
-            "label": "Normal"
-          },
-          "options__3": {
-            "label": "Wide"
-          }
+          "info": "Share of the screen the content uses on desktop. Content stops at 1360px on very wide screens, so lines stay easy to read. Tablets and phones use the full width."
         },
         "page_margin": {
-          "label": "Page margin"
+          "label": "Page margin",
+          "info": "Space between the content and the screen edges. Phones use at most 16px."
         },
         "section_spacing": {
           "label": "Space between sections on desktop",

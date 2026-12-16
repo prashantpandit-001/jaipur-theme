@@ -36,9 +36,17 @@
   endif
 
   # ---------- Type scale ----------
-  assign base = settings.body_size | times: 1.0
-  assign ratio = settings.type_scale | times: 1.0
-  assign heading_factor = settings.heading_scale | divided_by: 100.0
+  # Text size (Small, Medium, Large) scales the 16px body and every heading by one factor, so the
+  # steps between sizes stay the same; headings step up by 1.2 from the body size, a calm scale.
+  case settings.text_size
+    when 'small'
+      assign base = 14.4
+    when 'large'
+      assign base = 17.6
+    else
+      assign base = 16.0
+  endcase
+  assign ratio = 1.2
   assign mobile = settings.mobile_text_scale | divided_by: 100.0
   assign r2 = ratio | times: ratio
   assign r3 = r2 | times: ratio
@@ -50,11 +58,11 @@
   assign size_xs = base | divided_by: r2 | at_least: 11
   assign size_s = base | divided_by: ratio | at_least: 12
   assign size_l = base | times: ratio
-  assign h_s = base | times: r2 | times: heading_factor
-  assign h_m = base | times: r3 | times: heading_factor
-  assign h_l = base | times: r4 | times: heading_factor
-  assign h_xl = base | times: r5 | times: heading_factor
-  assign h_2xl = base | times: r6 | times: heading_factor
+  assign h_s = base | times: r2
+  assign h_m = base | times: r3
+  assign h_l = base | times: r4
+  assign h_xl = base | times: r5
+  assign h_2xl = base | times: r6
   assign h_display = h_2xl | times: 1.12
 
   capture scale_tokens
@@ -133,8 +141,9 @@
     --label-letter-spacing: {{ settings.label_letter_spacing | divided_by: 100.0 }}em;
     --label-text-transform: {{ settings.label_case }};
 
-    --site-width: {{ settings.page_width }};
-    --page-margin: clamp(16px, 4vw, {{ settings.page_margin | at_least: 16 }}px);
+    {%- comment -%} Page width: a share of the screen on desktop (below), never wider than 1360px. Page margin: 0 to 50px, at most 4vw (16px or less on phones). {%- endcomment %}
+    --site-width: 1360px;
+    --page-margin: clamp(min(16px, {{ settings.page_margin | at_least: 0 | at_most: 50 }}px), 4vw, {{ settings.page_margin | at_least: 0 | at_most: 50 }}px);
     --section-space: clamp(48px, 8vw, {{ settings.section_spacing }}px);
     --grid-row-gap: clamp(min(24px, {{ settings.grid_row_gap }}px), 4vw, {{ settings.grid_row_gap }}px);
     --grid-column-gap: clamp(min(12px, {{ settings.grid_column_gap }}px), 2vw, {{ settings.grid_column_gap }}px);
@@ -180,6 +189,12 @@
     --z-popover: 40;
     --announcement-height: 2.25rem;
     --announcement-border: 0px;
+  }
+
+  @media (min-width: 990px) {
+    :root {
+      --site-width: min(1360px, {{ settings.page_width_percent | default: 100 | at_least: 70 | at_most: 100 }}%);
+    }
   }
 
   {% for scheme in settings.color_schemes -%}
