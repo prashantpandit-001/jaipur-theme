@@ -66,11 +66,18 @@ a.announcement__message,
 /* Direction: the next message moves in from below (bottom to top) or from the start edge (left to
    right; mirrored in right-to-left languages) while the shown one moves out the other way.
    Messages waiting their turn sit at the entry edge without a transition, so they never cross the
-   bar; the list clips them. */
-.announcement--bottom-to-top .announcement__slides,
-.announcement--left-to-right .announcement__slides {
-  overflow: clip;
+   bar; the list clips them along the axis they move on only. The clip margin keeps a link's focus
+   ring whole above and below; sideways there is none, so a full-width bar never spills past the
+   screen. */
+.announcement--bottom-to-top .announcement__slides {
+  overflow-x: visible;
+  overflow-y: clip;
   overflow-clip-margin: 0.25rem;
+}
+
+.announcement--left-to-right .announcement__slides {
+  overflow-x: clip;
+  overflow-y: visible;
 }
 
 .announcement--bottom-to-top .announcement__slide,

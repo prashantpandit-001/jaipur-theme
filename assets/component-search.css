@@ -21,10 +21,12 @@
   display: none;
 }
 
+/* The icon's own padding sits past the field's end, so the icon lines up with it; never further
+   than the page margin, so it stays on screen when the margin is small. */
 .search-form__submit {
   position: absolute;
   inset-block: 0;
-  inset-inline-end: -0.65rem;
+  inset-inline-end: calc(-1 * min(0.65rem, var(--page-margin)));
   margin-block: auto;
 }
 
