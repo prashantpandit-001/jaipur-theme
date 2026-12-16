@@ -468,6 +468,109 @@ details[open] > .header__nav-link > .header__nav-text::after,
   text-align: center;
 }
 
+/* Multicolumn cards: a button under the text on the image (a styled span: the card is the link). */
+.mega__card-button {
+  margin-block-start: 0.75rem;
+}
+
+/* ---------- Mega menu layouts (Mega menu block > Layout) ---------- */
+/* Image with text: heading, text, button and the links on the left half; image 1 on the right. */
+.mega__inner--image-with-text {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+}
+
+.mega__main {
+  display: grid;
+  align-content: start;
+  gap: 2.5rem;
+}
+
+.mega__main:only-child {
+  grid-column: 1 / -1;
+}
+
+.mega__main .mega__columns {
+  grid-column: auto;
+}
+
+.mega__feature {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  max-width: 32rem;
+}
+
+.mega__feature-heading {
+  margin: 0;
+  font-family: var(--font-heading-family);
+  font-style: var(--font-heading-style);
+  font-weight: var(--font-heading-weight);
+  font-size: var(--heading-s);
+  letter-spacing: var(--heading-setter-spacing);
+  line-height: var(--line-height-heading);
+}
+
+.mega__feature-text {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-m);
+  line-height: var(--line-height-body);
+}
+
+.mega__feature-button {
+  margin-block-start: 0.5rem;
+}
+
+.mega__feature-media {
+  max-height: 28rem;
+}
+
+/* Multicolumn: a row of the second-level links, then the cards across the full width. */
+.mega__inner--multicolumn {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+}
+
+.mega__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mega__row-link {
+  display: inline-block;
+  padding-block: 0.25rem;
+  color: var(--color-muted);
+  font-size: var(--text-s);
+  text-decoration: none;
+  transition: color var(--hover-duration) var(--motion-ease);
+}
+
+.mega__row-link:hover,
+.mega__row-link[aria-current='page'],
+.mega__row-link--all {
+  color: var(--color-foreground);
+}
+
+.mega__row-link--all {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+.mega__inner--multicolumn .mega__cards {
+  grid-column: auto;
+}
+
+.mega__cards--overlay .media {
+  max-height: 26rem;
+}
+
 /* Menu drawer */
 .nav-drawer {
   width: min(26rem, 100%);
@@ -542,6 +645,30 @@ details[open] > .header__nav-link > .header__nav-text::after,
   margin: 0;
   padding: 0 0 1.5rem 0.25rem;
   list-style: none;
+}
+
+/* Multicolumn cards in the mobile menu: one per row, so the text and button on the image fit. */
+.nav-drawer__cards--stacked {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Image with text in the mobile menu: the image (with Show images on mobile), then the text. */
+.nav-drawer__feature {
+  display: grid;
+  gap: 1rem;
+  padding: 0 0 1.5rem 0.25rem;
+}
+
+.nav-drawer__feature .mega__feature-heading {
+  font-size: var(--text-l);
+}
+
+.nav-drawer__feature .mega__feature-text {
+  font-size: var(--text-s);
+}
+
+.nav-drawer__feature .mega__feature-media {
+  max-height: 16rem;
 }
 
 .nav-drawer__utilities {

@@ -1,0 +1,61 @@
+{%- doc -%}
+  The Image with text layout of a Mega menu block, from its Image 1 settings: the heading, text and
+  button (part: 'text'), or the image (part: 'media'). The desktop mega menu puts the text on the
+  left and the image on the right; the mobile menu stacks them. Empty parts print nothing.
+
+  @param {object} block - The Mega menu block
+  @param {string} part - 'text' or 'media'
+  @param {string} [title] - The main menu item's title, the image alt when the image has none
+  @param {string} [sizes] - The image sizes attribute (media)
+
+  @example
+  {% render 'mega-menu-feature', block: block, part: 'text' %}
+{%- enddoc -%}
+{%- liquid
+  assign s = block.settings
+  assign heading = s.card_1_heading | strip
+  assign text = s.card_1_text | strip
+  assign url = s.card_1_link
+  assign button_label = ''
+  if url != blank
+    assign button_label = s.card_1_button_label | strip
+    if button_label == blank
+      assign button_label = 'sections.header.shop_now' | t
+    endif
+  endif
+  case s.image_ratio
+    when 'natural', 'adapt'
+      assign ratio = 'adapt'
+    when 'square', 'landscape'
+      assign ratio = s.image_ratio
+    else
+      assign ratio = 'portrait'
+  endcase
+-%}
+{%- if part == 'media' -%}
+  {%- if s.card_1_image != blank -%}
+    {%- assign alt = s.card_1_image.alt | default: title -%}
+    <div
+      class="mega__feature-media media ratio-{{ ratio }}"
+      {% if ratio == 'adapt' %}
+        style="--image-ratio: {{ s.card_1_image.aspect_ratio }};"
+      {% endif %}
+    >
+      {{
+        s.card_1_image
+        | image_url: width: 1400
+        | image_tag:
+          widths: '480, 720, 960, 1200, 1400',
+          sizes: sizes,
+          loading: 'lazy',
+          alt: alt
+      }}
+    </div>
+  {%- endif -%}
+{%- elsif heading != blank or text != blank or button_label != blank -%}
+  <div class="mega__feature">
+    {%- if heading != blank -%}<p class="mega__feature-heading">{{ heading | escape }}</p>{%- endif -%}
+    {%- if text != blank -%}<p class="mega__feature-text">{{ text | escape }}</p>{%- endif -%}
+    {%- if button_label != blank -%}<a href="{{ url }}" class="button mega__feature-button">{{ button_label | escape }}</a>{%- endif -%}
+  </div>
+{%- endif -%}

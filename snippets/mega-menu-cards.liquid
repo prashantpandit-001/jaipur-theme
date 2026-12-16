@@ -1,12 +1,14 @@
 {%- doc -%}
   Prints the image cards of a Mega menu block as list items, for the desktop mega menu and the mobile
   menu. Cards 1 to `count` are read; a card without an image is skipped, so it leaves no gap. A card
-  with a link is one link (the image and its text inside); without a link it is plain content.
+  with a link is one link (the image, its text and its button label inside, so links never nest);
+  without a link it is plain content and shows no button.
 
   @param {object} block - The Mega menu block
   @param {number} count - How many cards to read, after the image columns were clamped
   @param {string} title - The main menu item's title, the image alt of a linked card without text
   @param {string} sizes - The image sizes attribute
+  @param {boolean} [overlay_button] - Multicolumn: text and a button always lie on the image
 
   @example
   {% render 'mega-menu-cards', block: block, count: 3, title: link.title, sizes: '50vw' %}
@@ -54,6 +56,19 @@
     if s[key] and has_text
       assign on_image = true
     endif
+    assign button_label = ''
+    if overlay_button
+      if url != blank
+        assign key = prefix | append: 'button_label'
+        assign button_label = s[key] | strip
+        if button_label == blank
+          assign button_label = 'sections.header.shop_now' | t
+        endif
+      endif
+      if has_text or button_label != blank
+        assign on_image = true
+      endif
+    endif
     assign key = prefix | append: 'text_position'
     case s[key]
       when 'center', 'bottom_center'
@@ -79,10 +94,11 @@
     endif
   -%}
   {%- capture content -%}
-    {%- if has_text -%}
+    {%- if has_text or button_label != blank -%}
       <span class="mega__card-content">
         {%- if heading != blank -%}<span class="mega__card-heading">{{ heading | escape }}</span>{%- endif -%}
         {%- if text != blank -%}<span class="mega__card-text">{{ text | escape }}</span>{%- endif -%}
+        {%- if button_label != blank -%}<span class="button mega__card-button">{{ button_label | escape }}</span>{%- endif -%}
       </span>
     {%- endif -%}
   {%- endcapture -%}

@@ -952,6 +952,14 @@
               "label": "Main menu item",
               "info": "Enter the menu item name exactly as it appears, for example Women."
             },
+            "layout": {
+              "label": "Layout",
+              "info": "Current: links with image cards beside them. Image with text: heading, text, button and links on the left, image 1 on the right. Multicolumn: image cards with text and a button on the image, under a row of links. Text columns: links only.",
+              "options__current": "Current",
+              "options__image_with_text": "Image with text",
+              "options__multicolumn": "Multicolumn",
+              "options__text_columns": "Text columns"
+            },
             "total_columns": {
               "label": "Total columns",
               "info": "Menu columns and image columns share this grid."
@@ -962,7 +970,7 @@
             },
             "image_columns": {
               "label": "Image columns",
-              "info": "0 shows the menu only, at full width. Menu and image columns never go above Total columns: image columns are reduced to fit. Cards without an image are skipped and the menu takes their columns."
+              "info": "Current: 0 shows the menu only, at full width. Menu and image columns never go above Total columns: image columns are reduced to fit. Cards without an image are skipped and the menu takes their columns. Multicolumn: the number of cards."
             },
             "image_ratio": {
               "info": "Natural shows each image at its own shape. Adapt to image gives every card the shape of the first image."
@@ -999,6 +1007,10 @@
             "overlay_opacity": {
               "label": "Overlay opacity",
               "info": "0% shows no overlay."
+            },
+            "button_label": {
+              "label": "Button label",
+              "info": "Shows when a link is set. Empty shows \"Shop now\"."
             }
           }
         },

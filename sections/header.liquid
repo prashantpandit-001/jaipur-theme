@@ -6,9 +6,10 @@
   assign menu = section.settings.menu
   assign mega_menus = section.blocks | where: 'type', 'mega_menu'
   # One entry per main menu item, read by the desktop menu and the drawer alike: "-" for no mega menu,
-  # or "block position,total columns,menu columns,image columns,filled cards". The menu item name is
-  # matched without case and extra spaces. Menu columns win; image columns shrink to fit the total,
-  # and cards without an image are skipped (the menu takes their columns).
+  # or "block position,total columns,menu columns,image columns,filled cards,layout". The menu item
+  # name is matched without case and extra spaces. Current: menu columns win, image columns shrink to
+  # fit the total, and cards without an image are skipped (the menu takes their columns). Image with
+  # text reads image 1 only; Multicolumn shows its cards across the full width; Text columns has none.
   assign mega_info = ''
   for link in menu.links
     assign entry = '-'
@@ -17,10 +18,24 @@
       for block in mega_menus
         assign block_key = block.settings.menu_item | downcase | split: ' ' | join: ' '
         if block_key != blank and block_key == item_key
+          case block.settings.layout
+            when 'image_with_text', 'multicolumn', 'text_columns'
+              assign mega_layout = block.settings.layout
+            else
+              assign mega_layout = 'current'
+          endcase
           assign total_columns = block.settings.total_columns | default: 6 | at_least: 2 | at_most: 6
           assign menu_columns = block.settings.menu_columns | default: 3 | at_least: 1 | at_most: 5 | at_most: total_columns
           assign image_room = total_columns | minus: menu_columns
           assign image_columns = block.settings.image_columns | default: 0 | at_least: 0 | at_most: 5 | at_most: image_room
+          case mega_layout
+            when 'text_columns'
+              assign image_columns = 0
+            when 'image_with_text'
+              assign image_columns = 1
+            when 'multicolumn'
+              assign image_columns = block.settings.image_columns | default: 0 | at_least: 0 | at_most: 5
+          endcase
           assign filled = 0
           for i in (1..image_columns)
             assign image_key = 'card_' | append: i | append: '_image'
@@ -28,7 +43,7 @@
               assign filled = filled | plus: 1
             endif
           endfor
-          assign entry = forloop.index0 | append: ',' | append: total_columns | append: ',' | append: menu_columns | append: ',' | append: image_columns | append: ',' | append: filled
+          assign entry = forloop.index0 | append: ',' | append: total_columns | append: ',' | append: menu_columns | append: ',' | append: image_columns | append: ',' | append: filled | append: ',' | append: mega_layout
           break
         endif
       endfor
@@ -159,7 +174,7 @@
             <li class="header__nav-item">
               {%- if link.links.size > 0 -%}
                 {%- liquid
-                  # The entry worked out at the top: a mega menu with its clamped columns, or a dropdown.
+                  # The entry worked out at the top: a mega menu with its layout and clamped columns, or a dropdown.
                   assign info = mega_info[forloop.index0] | split: ','
                   assign mega_block = false
                   if info[0] != blank and info[0] != '-'
@@ -169,9 +184,43 @@
                     assign menu_columns = info[2] | plus: 0
                     assign image_columns = info[3] | plus: 0
                     assign filled = info[4] | plus: 0
+                    assign mega_layout = info[5]
                   endif
                 -%}
                 {%- if mega_block -%}
+                  {%- capture mega_links -%}
+                    <ul class="mega__columns" role="list">
+                      {%- for child in link.links -%}
+                        <li class="mega__column">
+                          <a
+                            href="{{ child.url }}"
+                            class="mega__heading"
+                            {% if child.current %}aria-current="page"{% endif %}
+                          >
+                            {{- child.title | escape -}}
+                          </a>
+                          {%- if child.links.size > 0 -%}
+                            <ul class="mega__links" role="list">
+                              {%- for grandchild in child.links -%}
+                                <li>
+                                  <a href="{{ grandchild.url }}" {% if grandchild.current %}aria-current="page"{% endif %}>
+                                    {{- grandchild.title | escape -}}
+                                  </a>
+                                </li>
+                              {%- endfor -%}
+                            </ul>
+                          {%- endif -%}
+                        </li>
+                      {%- endfor -%}
+                      {%- if link.url != '#' -%}
+                        <li class="mega__column mega__column--all">
+                          <a href="{{ link.url }}" class="button-link">
+                            <span>{{- 'sections.header.view_all' | t: title: link.title -}}</span>
+                          </a>
+                        </li>
+                      {%- endif -%}
+                    </ul>
+                  {%- endcapture -%}
                   <details class="mega" data-mega>
                     <summary class="header__nav-link{% if link.child_active or link.active %} is-active{% endif %}">
                       <span class="header__nav-text">{{ link.title | escape }}</span>
@@ -179,48 +228,54 @@
                     </summary>
                     <div class="mega__panel color-{{ section.settings.menu_color_scheme }}">
                       <div
-                        class="mega__inner site-width"
+                        class="mega__inner mega__inner--{{ mega_layout | replace: '_', '-' }} site-width"
                         style="--mega-total: {{ total_columns }}; --mega-menu-columns: {{ menu_columns }}; --mega-image-columns: {{ filled }};"
                         {{ mega_block.shopify_attributes }}
                       >
-                        <ul class="mega__columns" role="list">
-                          {%- for child in link.links -%}
-                            <li class="mega__column">
-                              <a
-                                href="{{ child.url }}"
-                                class="mega__heading"
-                                {% if child.current %}aria-current="page"{% endif %}
-                              >
-                                {{- child.title | escape -}}
-                              </a>
-                              {%- if child.links.size > 0 -%}
-                                <ul class="mega__links" role="list">
-                                  {%- for grandchild in child.links -%}
-                                    <li>
-                                      <a href="{{ grandchild.url }}" {% if grandchild.current %}aria-current="page"{% endif %}>
-                                        {{- grandchild.title | escape -}}
-                                      </a>
-                                    </li>
-                                  {%- endfor -%}
-                                </ul>
+                        {%- case mega_layout -%}
+                          {%- when 'image_with_text' -%}
+                            {%- comment -%} Heading, text and button, then the links, on the left; image 1 on the right. {%- endcomment -%}
+                            <div class="mega__main">
+                              {%- render 'mega-menu-feature', block: mega_block, part: 'text' -%}
+                              {{ mega_links }}
+                            </div>
+                            {%- if filled > 0 -%}
+                              {%- render 'mega-menu-feature', block: mega_block, part: 'media', title: link.title, sizes: '(min-width: 990px) calc(min(100vw, 1360px) / 2), 100vw' -%}
+                            {%- endif -%}
+                          {%- when 'multicolumn' -%}
+                            {%- comment -%} A row of the second-level links, then the cards across the full width. {%- endcomment -%}
+                            <ul class="mega__row" role="list">
+                              {%- for child in link.links -%}
+                                <li>
+                                  <a href="{{ child.url }}" class="mega__row-link" {% if child.current %}aria-current="page"{% endif %}>
+                                    {{- child.title | escape -}}
+                                  </a>
+                                </li>
+                              {%- endfor -%}
+                              {%- if link.url != '#' -%}
+                                <li>
+                                  <a href="{{ link.url }}" class="mega__row-link mega__row-link--all" {% if link.current %}aria-current="page"{% endif %}>
+                                    {{- 'sections.header.view_all' | t: title: link.title -}}
+                                  </a>
+                                </li>
                               {%- endif -%}
-                            </li>
-                          {%- endfor -%}
-                          {%- if link.url != '#' -%}
-                            <li class="mega__column mega__column--all">
-                              <a href="{{ link.url }}" class="button-link">
-                                <span>{{- 'sections.header.view_all' | t: title: link.title -}}</span>
-                              </a>
-                            </li>
-                          {%- endif -%}
-                        </ul>
-
-                        {%- if filled > 0 -%}
-                          {%- assign card_sizes = '(min-width: 990px) calc(min(100vw, 1360px) / ' | append: total_columns | append: '), 50vw' -%}
-                          <ul class="mega__cards" role="list">
-                            {%- render 'mega-menu-cards', block: mega_block, count: image_columns, title: link.title, sizes: card_sizes -%}
-                          </ul>
-                        {%- endif -%}
+                            </ul>
+                            {%- if filled > 0 -%}
+                              {%- assign card_sizes = '(min-width: 990px) calc(min(100vw, 1360px) / ' | append: filled | append: '), 100vw' -%}
+                              <ul class="mega__cards mega__cards--overlay" role="list">
+                                {%- render 'mega-menu-cards', block: mega_block, count: image_columns, title: link.title, sizes: card_sizes, overlay_button: true -%}
+                              </ul>
+                            {%- endif -%}
+                          {%- else -%}
+                            {%- comment -%} Current and Text columns (which has no cards). {%- endcomment -%}
+                            {{ mega_links }}
+                            {%- if filled > 0 -%}
+                              {%- assign card_sizes = '(min-width: 990px) calc(min(100vw, 1360px) / ' | append: total_columns | append: '), 50vw' -%}
+                              <ul class="mega__cards" role="list">
+                                {%- render 'mega-menu-cards', block: mega_block, count: image_columns, title: link.title, sizes: card_sizes -%}
+                              </ul>
+                            {%- endif -%}
+                        {%- endcase -%}
                       </div>
                     </div>
                   </details>
@@ -430,21 +485,19 @@
                     {%- endfor -%}
                   </ul>
                   {%- liquid
-                    # Image cards of this item's Mega menu block, when the block shows them on mobile.
+                    # This item's Mega menu block in the mobile menu, below the links (snippets/mega-menu-mobile).
                     assign info = mega_info[forloop.index0] | split: ','
                     assign drawer_block = false
-                    if info[0] != blank and info[0] != '-' and info[4] != '0'
+                    if info[0] != blank and info[0] != '-'
                       assign block_position = info[0] | plus: 0
-                      if mega_menus[block_position].settings.show_mobile_images
-                        assign drawer_block = mega_menus[block_position]
-                        assign image_columns = info[3] | plus: 0
-                      endif
+                      assign drawer_block = mega_menus[block_position]
+                      assign image_columns = info[3] | plus: 0
+                      assign filled = info[4] | plus: 0
+                      assign mega_layout = info[5]
                     endif
                   -%}
                   {%- if drawer_block -%}
-                    <ul class="nav-drawer__cards" role="list">
-                      {%- render 'mega-menu-cards', block: drawer_block, count: image_columns, title: link.title, sizes: '(min-width: 750px) 12rem, 45vw' -%}
-                    </ul>
+                    {% render 'mega-menu-mobile', block: drawer_block, layout: mega_layout, count: image_columns, filled: filled, title: link.title %}
                   {%- endif -%}
                 </details>
               {%- else -%}
@@ -903,6 +956,31 @@
           "info": "t:sections.header.blocks.mega_menu.settings.menu_item.info"
         },
         {
+          "type": "select",
+          "id": "layout",
+          "label": "t:sections.header.blocks.mega_menu.settings.layout.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.layout.info",
+          "options": [
+            {
+              "value": "current",
+              "label": "t:sections.header.blocks.mega_menu.settings.layout.options__current"
+            },
+            {
+              "value": "image_with_text",
+              "label": "t:sections.header.blocks.mega_menu.settings.layout.options__image_with_text"
+            },
+            {
+              "value": "multicolumn",
+              "label": "t:sections.header.blocks.mega_menu.settings.layout.options__multicolumn"
+            },
+            {
+              "value": "text_columns",
+              "label": "t:sections.header.blocks.mega_menu.settings.layout.options__text_columns"
+            }
+          ],
+          "default": "current"
+        },
+        {
           "type": "range",
           "id": "total_columns",
           "min": 2,
@@ -910,7 +988,8 @@
           "step": 1,
           "label": "t:sections.header.blocks.mega_menu.settings.total_columns.label",
           "info": "t:sections.header.blocks.mega_menu.settings.total_columns.info",
-          "default": 6
+          "default": 6,
+          "visible_if": "{{ block.settings.layout == 'current' }}"
         },
         {
           "type": "range",
@@ -920,7 +999,8 @@
           "step": 1,
           "label": "t:sections.header.blocks.mega_menu.settings.menu_columns.label",
           "info": "t:sections.header.blocks.mega_menu.settings.menu_columns.info",
-          "default": 3
+          "default": 3,
+          "visible_if": "{{ block.settings.layout != 'multicolumn' }}"
         },
         {
           "type": "range",
@@ -930,7 +1010,8 @@
           "step": 1,
           "label": "t:sections.header.blocks.mega_menu.settings.image_columns.label",
           "info": "t:sections.header.blocks.mega_menu.settings.image_columns.info",
-          "default": 3
+          "default": 3,
+          "visible_if": "{{ block.settings.layout == 'current' or block.settings.layout == 'multicolumn' }}"
         },
         {
           "type": "select",
@@ -960,7 +1041,7 @@
             }
           ],
           "default": "portrait",
-          "visible_if": "{{ block.settings.image_columns > 0 }}"
+          "visible_if": "{{ block.settings.layout == 'image_with_text' or block.settings.layout != 'text_columns' and block.settings.image_columns > 0 }}"
         },
         {
           "type": "checkbox",
@@ -968,36 +1049,43 @@
           "label": "t:sections.header.blocks.mega_menu.settings.show_mobile_images.label",
           "info": "t:sections.header.blocks.mega_menu.settings.show_mobile_images.info",
           "default": false,
-          "visible_if": "{{ block.settings.image_columns > 0 }}"
+          "visible_if": "{{ block.settings.layout == 'image_with_text' or block.settings.layout != 'text_columns' and block.settings.image_columns > 0 }}"
         },
         {
           "type": "header",
           "content": "t:sections.header.blocks.mega_menu.settings.card_1.content",
-          "visible_if": "{{ block.settings.image_columns >= 1 }}"
+          "visible_if": "{{ block.settings.layout == 'image_with_text' or block.settings.layout != 'text_columns' and block.settings.image_columns >= 1 }}"
         },
         {
           "type": "image_picker",
           "id": "card_1_image",
           "label": "t:labels.image",
-          "visible_if": "{{ block.settings.image_columns >= 1 }}"
+          "visible_if": "{{ block.settings.layout == 'image_with_text' or block.settings.layout != 'text_columns' and block.settings.image_columns >= 1 }}"
         },
         {
           "type": "text",
           "id": "card_1_heading",
           "label": "t:labels.heading",
-          "visible_if": "{{ block.settings.image_columns >= 1 }}"
+          "visible_if": "{{ block.settings.layout == 'image_with_text' or block.settings.layout != 'text_columns' and block.settings.image_columns >= 1 }}"
         },
         {
           "type": "text",
           "id": "card_1_text",
           "label": "t:labels.text",
-          "visible_if": "{{ block.settings.image_columns >= 1 }}"
+          "visible_if": "{{ block.settings.layout == 'image_with_text' or block.settings.layout != 'text_columns' and block.settings.image_columns >= 1 }}"
         },
         {
           "type": "url",
           "id": "card_1_link",
           "label": "t:labels.link",
-          "visible_if": "{{ block.settings.image_columns >= 1 }}"
+          "visible_if": "{{ block.settings.layout == 'image_with_text' or block.settings.layout != 'text_columns' and block.settings.image_columns >= 1 }}"
+        },
+        {
+          "type": "text",
+          "id": "card_1_button_label",
+          "label": "t:sections.header.blocks.mega_menu.settings.button_label.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.button_label.info",
+          "visible_if": "{{ block.settings.layout == 'image_with_text' or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 1 }}"
         },
         {
           "type": "checkbox",
@@ -1005,7 +1093,7 @@
           "label": "t:sections.header.blocks.mega_menu.settings.text_on_image.label",
           "info": "t:sections.header.blocks.mega_menu.settings.text_on_image.info",
           "default": false,
-          "visible_if": "{{ block.settings.image_columns >= 1 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 1 }}"
         },
         {
           "type": "select",
@@ -1026,7 +1114,7 @@
             }
           ],
           "default": "bottom_left",
-          "visible_if": "{{ block.settings.image_columns >= 1 and block.settings.card_1_text_on_image }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.card_1_text_on_image and block.settings.image_columns >= 1 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 1 }}"
         },
         {
           "type": "range",
@@ -1038,36 +1126,43 @@
           "label": "t:sections.header.blocks.mega_menu.settings.overlay_opacity.label",
           "info": "t:sections.header.blocks.mega_menu.settings.overlay_opacity.info",
           "default": 20,
-          "visible_if": "{{ block.settings.image_columns >= 1 and block.settings.card_1_text_on_image }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.card_1_text_on_image and block.settings.image_columns >= 1 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 1 }}"
         },
         {
           "type": "header",
           "content": "t:sections.header.blocks.mega_menu.settings.card_2.content",
-          "visible_if": "{{ block.settings.image_columns >= 2 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 2 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 2 }}"
         },
         {
           "type": "image_picker",
           "id": "card_2_image",
           "label": "t:labels.image",
-          "visible_if": "{{ block.settings.image_columns >= 2 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 2 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 2 }}"
         },
         {
           "type": "text",
           "id": "card_2_heading",
           "label": "t:labels.heading",
-          "visible_if": "{{ block.settings.image_columns >= 2 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 2 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 2 }}"
         },
         {
           "type": "text",
           "id": "card_2_text",
           "label": "t:labels.text",
-          "visible_if": "{{ block.settings.image_columns >= 2 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 2 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 2 }}"
         },
         {
           "type": "url",
           "id": "card_2_link",
           "label": "t:labels.link",
-          "visible_if": "{{ block.settings.image_columns >= 2 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 2 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 2 }}"
+        },
+        {
+          "type": "text",
+          "id": "card_2_button_label",
+          "label": "t:sections.header.blocks.mega_menu.settings.button_label.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.button_label.info",
+          "visible_if": "{{ block.settings.layout == 'multicolumn' and block.settings.image_columns >= 2 }}"
         },
         {
           "type": "checkbox",
@@ -1075,7 +1170,7 @@
           "label": "t:sections.header.blocks.mega_menu.settings.text_on_image.label",
           "info": "t:sections.header.blocks.mega_menu.settings.text_on_image.info",
           "default": false,
-          "visible_if": "{{ block.settings.image_columns >= 2 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 2 }}"
         },
         {
           "type": "select",
@@ -1096,7 +1191,7 @@
             }
           ],
           "default": "bottom_left",
-          "visible_if": "{{ block.settings.image_columns >= 2 and block.settings.card_2_text_on_image }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.card_2_text_on_image and block.settings.image_columns >= 2 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 2 }}"
         },
         {
           "type": "range",
@@ -1108,36 +1203,43 @@
           "label": "t:sections.header.blocks.mega_menu.settings.overlay_opacity.label",
           "info": "t:sections.header.blocks.mega_menu.settings.overlay_opacity.info",
           "default": 20,
-          "visible_if": "{{ block.settings.image_columns >= 2 and block.settings.card_2_text_on_image }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.card_2_text_on_image and block.settings.image_columns >= 2 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 2 }}"
         },
         {
           "type": "header",
           "content": "t:sections.header.blocks.mega_menu.settings.card_3.content",
-          "visible_if": "{{ block.settings.image_columns >= 3 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 3 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 3 }}"
         },
         {
           "type": "image_picker",
           "id": "card_3_image",
           "label": "t:labels.image",
-          "visible_if": "{{ block.settings.image_columns >= 3 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 3 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 3 }}"
         },
         {
           "type": "text",
           "id": "card_3_heading",
           "label": "t:labels.heading",
-          "visible_if": "{{ block.settings.image_columns >= 3 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 3 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 3 }}"
         },
         {
           "type": "text",
           "id": "card_3_text",
           "label": "t:labels.text",
-          "visible_if": "{{ block.settings.image_columns >= 3 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 3 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 3 }}"
         },
         {
           "type": "url",
           "id": "card_3_link",
           "label": "t:labels.link",
-          "visible_if": "{{ block.settings.image_columns >= 3 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 3 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 3 }}"
+        },
+        {
+          "type": "text",
+          "id": "card_3_button_label",
+          "label": "t:sections.header.blocks.mega_menu.settings.button_label.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.button_label.info",
+          "visible_if": "{{ block.settings.layout == 'multicolumn' and block.settings.image_columns >= 3 }}"
         },
         {
           "type": "checkbox",
@@ -1145,7 +1247,7 @@
           "label": "t:sections.header.blocks.mega_menu.settings.text_on_image.label",
           "info": "t:sections.header.blocks.mega_menu.settings.text_on_image.info",
           "default": false,
-          "visible_if": "{{ block.settings.image_columns >= 3 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 3 }}"
         },
         {
           "type": "select",
@@ -1166,7 +1268,7 @@
             }
           ],
           "default": "bottom_left",
-          "visible_if": "{{ block.settings.image_columns >= 3 and block.settings.card_3_text_on_image }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.card_3_text_on_image and block.settings.image_columns >= 3 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 3 }}"
         },
         {
           "type": "range",
@@ -1178,36 +1280,43 @@
           "label": "t:sections.header.blocks.mega_menu.settings.overlay_opacity.label",
           "info": "t:sections.header.blocks.mega_menu.settings.overlay_opacity.info",
           "default": 20,
-          "visible_if": "{{ block.settings.image_columns >= 3 and block.settings.card_3_text_on_image }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.card_3_text_on_image and block.settings.image_columns >= 3 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 3 }}"
         },
         {
           "type": "header",
           "content": "t:sections.header.blocks.mega_menu.settings.card_4.content",
-          "visible_if": "{{ block.settings.image_columns >= 4 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 4 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 4 }}"
         },
         {
           "type": "image_picker",
           "id": "card_4_image",
           "label": "t:labels.image",
-          "visible_if": "{{ block.settings.image_columns >= 4 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 4 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 4 }}"
         },
         {
           "type": "text",
           "id": "card_4_heading",
           "label": "t:labels.heading",
-          "visible_if": "{{ block.settings.image_columns >= 4 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 4 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 4 }}"
         },
         {
           "type": "text",
           "id": "card_4_text",
           "label": "t:labels.text",
-          "visible_if": "{{ block.settings.image_columns >= 4 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 4 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 4 }}"
         },
         {
           "type": "url",
           "id": "card_4_link",
           "label": "t:labels.link",
-          "visible_if": "{{ block.settings.image_columns >= 4 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 4 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 4 }}"
+        },
+        {
+          "type": "text",
+          "id": "card_4_button_label",
+          "label": "t:sections.header.blocks.mega_menu.settings.button_label.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.button_label.info",
+          "visible_if": "{{ block.settings.layout == 'multicolumn' and block.settings.image_columns >= 4 }}"
         },
         {
           "type": "checkbox",
@@ -1215,7 +1324,7 @@
           "label": "t:sections.header.blocks.mega_menu.settings.text_on_image.label",
           "info": "t:sections.header.blocks.mega_menu.settings.text_on_image.info",
           "default": false,
-          "visible_if": "{{ block.settings.image_columns >= 4 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 4 }}"
         },
         {
           "type": "select",
@@ -1236,7 +1345,7 @@
             }
           ],
           "default": "bottom_left",
-          "visible_if": "{{ block.settings.image_columns >= 4 and block.settings.card_4_text_on_image }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.card_4_text_on_image and block.settings.image_columns >= 4 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 4 }}"
         },
         {
           "type": "range",
@@ -1248,36 +1357,43 @@
           "label": "t:sections.header.blocks.mega_menu.settings.overlay_opacity.label",
           "info": "t:sections.header.blocks.mega_menu.settings.overlay_opacity.info",
           "default": 20,
-          "visible_if": "{{ block.settings.image_columns >= 4 and block.settings.card_4_text_on_image }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.card_4_text_on_image and block.settings.image_columns >= 4 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 4 }}"
         },
         {
           "type": "header",
           "content": "t:sections.header.blocks.mega_menu.settings.card_5.content",
-          "visible_if": "{{ block.settings.image_columns >= 5 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 5 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 5 }}"
         },
         {
           "type": "image_picker",
           "id": "card_5_image",
           "label": "t:labels.image",
-          "visible_if": "{{ block.settings.image_columns >= 5 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 5 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 5 }}"
         },
         {
           "type": "text",
           "id": "card_5_heading",
           "label": "t:labels.heading",
-          "visible_if": "{{ block.settings.image_columns >= 5 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 5 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 5 }}"
         },
         {
           "type": "text",
           "id": "card_5_text",
           "label": "t:labels.text",
-          "visible_if": "{{ block.settings.image_columns >= 5 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 5 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 5 }}"
         },
         {
           "type": "url",
           "id": "card_5_link",
           "label": "t:labels.link",
-          "visible_if": "{{ block.settings.image_columns >= 5 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 5 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 5 }}"
+        },
+        {
+          "type": "text",
+          "id": "card_5_button_label",
+          "label": "t:sections.header.blocks.mega_menu.settings.button_label.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.button_label.info",
+          "visible_if": "{{ block.settings.layout == 'multicolumn' and block.settings.image_columns >= 5 }}"
         },
         {
           "type": "checkbox",
@@ -1285,7 +1401,7 @@
           "label": "t:sections.header.blocks.mega_menu.settings.text_on_image.label",
           "info": "t:sections.header.blocks.mega_menu.settings.text_on_image.info",
           "default": false,
-          "visible_if": "{{ block.settings.image_columns >= 5 }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.image_columns >= 5 }}"
         },
         {
           "type": "select",
@@ -1306,7 +1422,7 @@
             }
           ],
           "default": "bottom_left",
-          "visible_if": "{{ block.settings.image_columns >= 5 and block.settings.card_5_text_on_image }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.card_5_text_on_image and block.settings.image_columns >= 5 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 5 }}"
         },
         {
           "type": "range",
@@ -1318,7 +1434,7 @@
           "label": "t:sections.header.blocks.mega_menu.settings.overlay_opacity.label",
           "info": "t:sections.header.blocks.mega_menu.settings.overlay_opacity.info",
           "default": 20,
-          "visible_if": "{{ block.settings.image_columns >= 5 and block.settings.card_5_text_on_image }}"
+          "visible_if": "{{ block.settings.layout == 'current' and block.settings.card_5_text_on_image and block.settings.image_columns >= 5 or block.settings.layout == 'multicolumn' and block.settings.image_columns >= 5 }}"
         }
       ]
     }
