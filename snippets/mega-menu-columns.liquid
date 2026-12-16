@@ -2,12 +2,14 @@
   The columns of a Mega menu block in the Image columns and Menu columns and images styles: the
   desktop panel's one row, or list items for the mobile menu.
 
-  Image columns shows Image 1 up to Number of images (1 to 7). Menu columns and images shows Menu
-  column 1 up to Number of menu columns, then the images; 7 columns in total at most, so beyond 7
-  the first 7 show (the menu columns first). A menu column without a menu, or an image column
-  without an image, is skipped (in the theme editor an image column shows a placeholder), so the
-  rest fill the row. With no columns at all, each of the menu item's own top-level links shows as a
-  menu column, so the menu is never empty.
+  Image columns shows Image 1 up to Number of images (1 to 7). Menu columns and images shows the
+  menu item's own links first, each one a column (its title the heading, its links below; a link
+  without links of its own is a single link), so the columns follow the menu as it is edited in
+  Shopify; then the images fill the rest of the 7 columns. An image column without an image is
+  skipped (in the theme editor it shows a placeholder), so the rest fill the row. With no columns at
+  all, the menu item's links show as columns, so the menu is never empty. Text position and Text
+  alignment place each image's heading and button (Menu columns and images; Image columns keeps
+  them on the image, left aligned).
 
   Desktop row: each column takes a share of the width (a menu column 2, an image Small 2, Medium 3,
   Large 4), so the row is always full, and every image is as tall as a Medium one in the chosen
@@ -28,23 +30,24 @@
     assign mixed = false
   endif
   assign menu_count = 0
+  assign below = false
+  assign centered = false
   if mixed
-    assign menu_count = s.menu_count | default: 3 | at_least: 0 | at_most: 7
+    assign menu_count = link.links.size | at_most: 7
+    if s.text_position == 'below_image'
+      assign below = true
+    endif
+    if s.text_alignment == 'center'
+      assign centered = true
+    endif
   endif
   assign image_count = s.image_count | default: 3 | at_least: 1 | at_most: 7
   assign room = 7 | minus: menu_count
   assign image_count = image_count | at_most: room
 
   # First pass: which columns show, and their shares of the row.
-  assign shown = 0
-  assign shares = 0
-  for i in (1..menu_count)
-    assign key = 'menu_' | append: i
-    if s[key].links.size > 0
-      assign shown = shown | plus: 1
-      assign shares = shares | plus: 2
-    endif
-  endfor
+  assign shown = menu_count
+  assign shares = menu_count | times: 2
   if image_count > 0
     for i in (1..image_count)
       assign key = 'image_' | append: i
@@ -96,11 +99,8 @@
     {%- endfor -%}
   {%- endif -%}
 {%- else -%}
-  {%- for i in (1..menu_count) -%}
-    {%- assign key = 'menu_' | append: i -%}
-    {%- if s[key].links.size > 0 -%}
-      {%- render 'mega-menu-menu-column', links: s[key].links, share: 2, context: context, icon: icon -%}
-    {%- endif -%}
+  {%- for item in link.links limit: menu_count -%}
+    {%- render 'mega-menu-menu-column', links: link.links, only: forloop.index, share: 2, context: context, icon: icon -%}
   {%- endfor -%}
   {%- if image_count > 0 -%}
     {%- for i in (1..image_count) -%}
@@ -140,6 +140,8 @@
           share: share,
           ratio: s.image_ratio,
           overlay: s.overlay_opacity,
+          below: below,
+          centered: centered,
           images: s.show_mobile_images,
           sizes: sizes,
           context: context

@@ -1,6 +1,7 @@
 {%- doc -%}
   An image column of a Mega menu block: an image with its heading, optional text (Image columns
-  only) and button label on it, near the bottom over an optional overlay. With a link the whole
+  only) and button label on it, near the bottom over an optional overlay, or below it (Text
+  position), left aligned or centered (Text alignment). With a link the whole
   column is one link and the button label shows as a button. In the theme editor a column without
   an image shows a placeholder; on the storefront it is skipped before this runs. In the mobile
   menu the image shows only with Show images on mobile; otherwise the heading (or the button label)
@@ -13,7 +14,9 @@
   @param {string} [url] - The column link
   @param {number} share - The column's share of the desktop row: 2 (Small), 3 (Medium) or 4 (Large)
   @param {string} ratio - tall, portrait, square or landscape (the mobile menu's image shape)
-  @param {number} [overlay] - Overlay opacity behind the text, 0 to 80
+  @param {number} [overlay] - Overlay opacity behind the text on the image, 0 to 80
+  @param {boolean} [below] - The text sits below the image
+  @param {boolean} [centered] - The text is centered
   @param {boolean} images - Show images on mobile
   @param {string} sizes - The image sizes attribute
   @param {string} context - panel (desktop) or drawer (mobile menu)
@@ -44,6 +47,12 @@
     elsif share == 2
       assign class_list = class_list | append: ' mega-col--small'
     endif
+    if below
+      assign class_list = class_list | append: ' mega-col--below'
+    endif
+    if centered
+      assign class_list = class_list | append: ' mega-col--center'
+    endif
     case ratio
       when 'portrait', 'square', 'landscape'
         assign ratio_class = ratio
@@ -70,7 +79,7 @@
         {%- else -%}
           {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
         {%- endif -%}
-        {%- if has_text and shade > 0 -%}
+        {%- if has_text and shade > 0 and below != true -%}
           <span class="mega-col__overlay" style="--overlay: {{ shade }};"></span>
         {%- endif -%}
       </span>

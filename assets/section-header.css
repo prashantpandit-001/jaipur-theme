@@ -565,6 +565,31 @@ html:not([data-motion-style='reveal']) :is(.dropdown__panel, .mega__panel) {
   }
 }
 
+/* Text position Below image: the heading and button follow the image in the menu's colors, the
+   button filling with the text color on hover. Text alignment Center centers them. */
+.mega-col--below .mega-col__card {
+  color: inherit;
+}
+
+.mega-col--below .mega-col__caption {
+  position: static;
+  padding: 0.875rem 0 0;
+}
+
+.mega-col--below .mega-col__button {
+  border-color: currentColor;
+  background-image: linear-gradient(var(--color-foreground) 0 0);
+}
+
+.mega-col--below .mega-col__card:is(:hover, :focus-visible) .mega-col__button {
+  color: var(--color-background);
+}
+
+.mega-col--center .mega-col__caption {
+  align-items: center;
+  text-align: center;
+}
+
 .mega-col__overlay {
   position: absolute;
   inset: 0;
