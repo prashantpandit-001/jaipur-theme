@@ -2,7 +2,8 @@
  * Announcement bar scripts (sections/announcement-bar.liquid). Loaded only when the bar rotates
  * or shows a timer.
  *
- * <announcement-rotator>: one message at a time with a gentle fade, and the matching button.
+ * <announcement-rotator>: one message at a time, and the matching button. The shown message moves
+ * out (.is-leaving) as the next one moves in, in the direction the bar's class sets (CSS).
  * Autoplays every data-interval ms; holds while focus is inside, while the pointer is over the
  * bar ([data-hover-pause]), while the tab is hidden and while the theme editor selects a
  * message. Reduced motion keeps the first message.
@@ -60,7 +61,16 @@ class AnnouncementRotator extends HTMLElement {
 
   /** @param {number} next */
   show(next) {
+    const previous = this.slides[this.index];
     this.index = (next + this.slides.length) % this.slides.length;
+    const incoming = this.slides[this.index];
+    if (incoming === previous) return;
+    // A message still on its way out returns to the entry edge first, without a transition.
+    if (incoming.classList.contains('is-leaving')) {
+      incoming.classList.remove('is-leaving');
+      incoming.getBoundingClientRect();
+    }
+    this.slides.forEach((slide) => slide.classList.toggle('is-leaving', slide === previous));
     for (const list of [this.slides, this.actions]) {
       list.forEach((item, i) => {
         const active = i === this.index;

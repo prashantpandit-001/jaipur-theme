@@ -18,6 +18,11 @@
   if mode == 'rotate' and announcements.size > 1
     assign rotating = true
   endif
+  # Rotation direction: the next message slides up from below (default), or in from the left.
+  assign direction = 'bottom-to-top'
+  if ss.rotation_direction == 'left_to_right'
+    assign direction = 'left-to-right'
+  endif
 
   # Timer: the end is read in the store's time zone. A value that does not round-trip through the
   # YYYY-MM-DD HH:MM format is ignored, so a typo never shows a wrong countdown.
@@ -76,7 +81,7 @@
   {%- endif -%}
 
   <aside
-    class="announcement announcement--{{ mode }}{% if has_sides %} announcement--sides{% endif %} color-{{ ss.color_scheme }}"
+    class="announcement announcement--{{ mode }}{% if rotating %} announcement--{{ direction }}{% endif %}{% if has_sides %} announcement--sides{% endif %} color-{{ ss.color_scheme }}"
     aria-label="{{ 'sections.announcement.label' | t }}"
   >
     <{{ inner_tag }}
@@ -169,6 +174,18 @@
         { "value": "static", "label": "t:sections.announcement_bar.settings.mode.options__static" }
       ],
       "default": "rotate"
+    },
+    {
+      "type": "select",
+      "id": "rotation_direction",
+      "label": "t:sections.announcement_bar.settings.rotation_direction.label",
+      "info": "t:sections.announcement_bar.settings.rotation_direction.info",
+      "options": [
+        { "value": "bottom_to_top", "label": "t:sections.announcement_bar.settings.rotation_direction.options__bottom_to_top" },
+        { "value": "left_to_right", "label": "t:sections.announcement_bar.settings.rotation_direction.options__left_to_right" }
+      ],
+      "default": "bottom_to_top",
+      "visible_if": "{{ section.settings.mode == 'rotate' }}"
     },
     {
       "type": "color_scheme",

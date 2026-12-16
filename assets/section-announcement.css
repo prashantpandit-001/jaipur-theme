@@ -1,4 +1,4 @@
-/* Announcement bar: rotating (fade) or static, with an optional timer and button.
+/* Announcement bar: rotating (slides up, or in from the left) or static, with an optional timer and button.
    Height, border, case and spacing come from preset tokens, so the bar never shifts the page. */
 .announcement {
   display: flex;
@@ -23,9 +23,11 @@
   text-decoration: none;
 }
 
-a.announcement__message:hover,
+/* A message with a link always shows a 1px line under its text, so it reads as a link. */
+a.announcement__message,
 .announcement__message a {
   text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;
 }
 
@@ -76,6 +78,58 @@ a.announcement__message:hover,
 
 :is(.announcement__slide, .announcement__action).is-active {
   transition-delay: 0s;
+}
+
+/* Direction: the next message moves in from below (bottom to top) or from the start edge (left to
+   right; mirrored in right-to-left languages) while the shown one moves out the other way.
+   Messages waiting their turn sit at the entry edge without a transition, so they never cross the
+   bar; the list clips them. */
+.announcement--bottom-to-top .announcement__slides,
+.announcement--left-to-right .announcement__slides {
+  overflow: clip;
+  overflow-clip-margin: 0.25rem;
+}
+
+.announcement--bottom-to-top .announcement__slide,
+.announcement--left-to-right .announcement__slide {
+  transition: visibility 0s linear calc(var(--motion-duration) * 1.2);
+}
+
+.announcement--bottom-to-top .announcement__slide:is(.is-active, .is-leaving),
+.announcement--left-to-right .announcement__slide:is(.is-active, .is-leaving) {
+  transition:
+    transform calc(var(--motion-duration) * 1.2) var(--motion-ease),
+    opacity calc(var(--motion-duration) * 1.2) var(--motion-ease),
+    visibility 0s linear calc(var(--motion-duration) * 1.2);
+}
+
+.announcement--bottom-to-top .announcement__slide.is-active,
+.announcement--left-to-right .announcement__slide.is-active {
+  transition-delay: 0s;
+}
+
+.announcement--bottom-to-top .announcement__slide:not(.is-active) {
+  transform: translateY(100%);
+}
+
+.announcement--bottom-to-top .announcement__slide.is-leaving {
+  transform: translateY(-100%);
+}
+
+.announcement--left-to-right .announcement__slide:not(.is-active) {
+  transform: translateX(-100%);
+}
+
+.announcement--left-to-right .announcement__slide.is-leaving {
+  transform: translateX(100%);
+}
+
+[dir='rtl'] .announcement--left-to-right .announcement__slide:not(.is-active) {
+  transform: translateX(100%);
+}
+
+[dir='rtl'] .announcement--left-to-right .announcement__slide.is-leaving {
+  transform: translateX(-100%);
 }
 
 /* ----- Static -----
@@ -226,9 +280,10 @@ a.announcement__message:hover,
   }
 }
 
-/* ----- Reduced motion: no fade (the script also keeps the first message) ----- */
+/* ----- Reduced motion: no movement (the script also keeps the first message) ----- */
 @media (prefers-reduced-motion: reduce) {
-  .announcement__slide,
+  .announcement .announcement__slide,
+  .announcement .announcement__slide:is(.is-active, .is-leaving),
   .announcement__action {
     transition: none;
   }

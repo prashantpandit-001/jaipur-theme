@@ -712,6 +712,12 @@
           "options__rotate": "Rotating",
           "options__static": "Static"
         },
+        "rotation_direction": {
+          "label": "Rotation direction",
+          "info": "How the next message moves in. With reduced motion the first message stays.",
+          "options__bottom_to_top": "Bottom to top",
+          "options__left_to_right": "Left to right"
+        },
         "interval": {
           "label": "Autoplay speed",
           "info": "How long each announcement shows. Visitors who prefer reduced motion see the first announcement only."
