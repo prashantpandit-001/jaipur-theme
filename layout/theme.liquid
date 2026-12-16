@@ -11,7 +11,6 @@
   dir="{{ text_direction }}"
   class="card-{{ settings.card_style }}"
   {% if settings.smooth_scroll != false %}data-smooth-scroll{% endif %}
-  data-button-hover="{{ settings.button_hover | default: 'fill' }}"
 >
   <head>
     {%- render 'meta-tags' -%}

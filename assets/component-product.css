@@ -391,28 +391,36 @@
   font-weight: var(--font-body-weight-medium);
   letter-spacing: var(--label-letter-spacing);
   text-transform: var(--label-text-transform);
+  /* The same left-to-right fill as every theme button (assets/base.css), as a secondary button. */
+  background-image: linear-gradient(var(--color-foreground) 0 0);
+  background-position: left center;
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
   transition-duration: var(--button-duration);
-  transition-property: background-color, color, border-color, translate, scale;
+  transition-property: background-color, background-size, color, border-color, scale;
   transition-timing-function: var(--button-ease);
+}
+
+[dir='rtl'] .buy-actions .shopify-payment-button__button--unbranded {
+  background-position: right center;
+}
+
+.buy-actions .shopify-payment-button__button--unbranded:focus-visible:not([disabled]) {
+  border-color: var(--color-foreground);
+  background-size: 100% 100%;
+  color: var(--color-background);
 }
 
 @media (hover: hover) {
   .buy-actions .shopify-payment-button__button--unbranded:hover:not([disabled]) {
     border-color: var(--color-foreground);
-    background-color: color-mix(in srgb, var(--color-foreground) 6%, transparent);
-    color: var(--color-foreground);
-  }
-}
-
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :root[data-button-hover='lift'] .buy-actions .shopify-payment-button__button--unbranded:hover:not([disabled]) {
-    translate: 0 -2px;
+    background-size: 100% 100%;
+    color: var(--color-background);
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .buy-actions .shopify-payment-button__button--unbranded:active:not([disabled]) {
-    translate: 0 0;
     scale: 0.985;
     transition-duration: 100ms;
   }
@@ -420,7 +428,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .buy-actions .shopify-payment-button__button--unbranded {
+    background-image: none;
     transition-property: background-color, color, border-color;
+  }
+
+  .buy-actions .shopify-payment-button__button--unbranded:is(:hover, :focus-visible):not([disabled]) {
+    background-color: var(--color-foreground);
   }
 }
 
