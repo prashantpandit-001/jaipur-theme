@@ -676,15 +676,18 @@
       "settings": {
         "mode": {
           "label": "Style",
-          "info": "Rotating shows one announcement at a time. Static shows them all in one row on wide screens and the first one on phones.",
-          "options__rotate": "Rotating",
-          "options__static": "Static"
+          "info": "Announcements take turns, one at a time. A bar with one announcement shows it without moving. Bars saved with the removed Static style rotate.",
+          "options__rotate": "Rotating"
         },
         "rotation_direction": {
           "label": "Rotation direction",
           "info": "How the next message moves in. With reduced motion the first message stays.",
           "options__bottom_to_top": "Bottom to top",
           "options__left_to_right": "Left to right"
+        },
+        "bar_height": {
+          "label": "Height",
+          "info": "The bar is at least this tall. It grows to fit its text, which stays centered and fully visible on desktop and mobile."
         },
         "interval": {
           "label": "Autoplay speed",
@@ -693,14 +696,6 @@
         "pause_on_hover": {
           "label": "Pause on hover",
           "info": "Holds the current announcement while the pointer is over the bar. Keyboard focus always holds it."
-        },
-        "separator": {
-          "label": "Separator",
-          "options__block_print": "Block-print motif",
-          "options__dot": "Dot",
-          "options__diamond": "Diamond",
-          "options__star": "Star",
-          "info": "Shown between announcements on wide screens."
         },
         "header_timer": {
           "content": "Timer"
@@ -731,7 +726,7 @@
           "info": "A button on the right for announcements with a link. When off, the announcement text itself is the link."
         },
         "button_style": {
-          "info": "Primary and secondary use the button colors and corner radius from theme settings. Tertiary is text with an arrow."
+          "info": "Text with an arrow. Bars saved with the removed Primary or Secondary style use it too."
         }
       },
       "blocks": {

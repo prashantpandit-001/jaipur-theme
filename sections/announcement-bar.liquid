@@ -9,15 +9,13 @@
     assign announcements = section.blocks | where: 'type', 'announcement'
   endif
 
-  # Two styles. Bars saved with the removed marquee style rotate.
-  assign mode = 'rotate'
-  if ss.mode == 'static'
-    assign mode = 'static'
-  endif
+  # One style: messages take turns. Bars saved with the removed static or marquee style rotate too.
   assign rotating = false
-  if mode == 'rotate' and announcements.size > 1
+  if announcements.size > 1
     assign rotating = true
   endif
+  # Height: the bar is at least this tall and grows to fit its text, so the text always shows in full.
+  assign bar_height = ss.bar_height | default: 36 | at_least: 10 | at_most: 40
   # Rotation direction: the next message slides up from below (default), or in from the left.
   assign direction = 'bottom-to-top'
   if ss.rotation_direction == 'left_to_right'
@@ -41,18 +39,9 @@
     endif
   endif
 
-  # Button style: the theme's own styles. Bars saved before this setting keep primary.
-  case ss.button_style
-    when 'secondary'
-      assign button_class = 'button button--secondary'
-    when 'tertiary'
-      assign button_class = 'button-link'
-    else
-      assign button_class = 'button'
-  endcase
-
-  # Button: per announcement, only with a link. Rotating bars show the button of the shown
-  # message; static bars show the first message's button and keep the other messages linked.
+  # Button: per announcement, only with a link, always in the tertiary style (text with an arrow);
+  # bars saved with the removed primary or secondary style show it too. A rotating bar shows the
+  # button of the shown message.
   assign button_count = 0
   if ss.show_button
     for block in announcements
@@ -81,7 +70,8 @@
   {%- endif -%}
 
   <aside
-    class="announcement announcement--{{ mode }}{% if rotating %} announcement--{{ direction }}{% endif %}{% if has_sides %} announcement--sides{% endif %} color-{{ ss.color_scheme }}"
+    class="announcement{% if rotating %} announcement--{{ direction }}{% endif %}{% if has_sides %} announcement--sides{% endif %} color-{{ ss.color_scheme }}"
+    style="--announcement-height: {{ bar_height }}px;"
     aria-label="{{ 'sections.announcement.label' | t }}"
   >
     <{{ inner_tag }}
@@ -95,40 +85,20 @@
         {% render 'announcement-timer', end: timer_end, left: timer_left, seconds: ss.timer_seconds, ended: ss.timer_ended %}
       {%- endif -%}
 
-      {%- if mode == 'static' -%}
-        {%- capture separator -%}
-          {%- render 'announcement-separator', style: ss.separator -%}
-        {%- endcapture -%}
-        <ul class="announcement__messages announcement__static" role="list">
-          {%- for block in announcements -%}
-            {%- liquid
-              assign as_text = false
-              if forloop.first and button_count > 0
-                assign as_text = true
-              endif
-            -%}
-            <li class="announcement__item" {{ block.shopify_attributes }}>
-              {% render 'announcement-message', block: block, as_text: as_text %}
-              {%- unless forloop.last -%}{{ separator }}{%- endunless -%}
-            </li>
-          {%- endfor -%}
-        </ul>
-      {%- else -%}
-        <ul class="announcement__messages announcement__slides" role="list">
-          {%- for block in announcements -%}
-            <li
-              class="announcement__slide{% if forloop.first %} is-active{% endif %}"
-              data-slide
-              {% unless forloop.first %}
-                aria-hidden="true" inert
-              {% endunless %}
-              {{ block.shopify_attributes }}
-            >
-              {% render 'announcement-message', block: block, as_text: ss.show_button %}
-            </li>
-          {%- endfor -%}
-        </ul>
-      {%- endif -%}
+      <ul class="announcement__messages announcement__slides" role="list">
+        {%- for block in announcements -%}
+          <li
+            class="announcement__slide{% if forloop.first %} is-active{% endif %}"
+            data-slide
+            {% unless forloop.first %}
+              aria-hidden="true" inert
+            {% endunless %}
+            {{ block.shopify_attributes }}
+          >
+            {% render 'announcement-message', block: block, as_text: ss.show_button %}
+          </li>
+        {%- endfor -%}
+      </ul>
 
       {%- if button_count > 0 -%}
         <ul class="announcement__actions" role="list">
@@ -148,7 +118,7 @@
                     assign button_label = 'sections.announcement.shop_now' | t
                   endif
                 -%}
-                <a href="{{ block.settings.link }}" class="{{ button_class }} announcement__button">{{ button_label | escape }}</a>
+                <a href="{{ block.settings.link }}" class="button-link announcement__button">{{ button_label | escape }}</a>
               {%- endif -%}
             </li>
           {%- endfor -%}
@@ -170,8 +140,7 @@
       "label": "t:sections.announcement_bar.settings.mode.label",
       "info": "t:sections.announcement_bar.settings.mode.info",
       "options": [
-        { "value": "rotate", "label": "t:sections.announcement_bar.settings.mode.options__rotate" },
-        { "value": "static", "label": "t:sections.announcement_bar.settings.mode.options__static" }
+        { "value": "rotate", "label": "t:sections.announcement_bar.settings.mode.options__rotate" }
       ],
       "default": "rotate"
     },
@@ -184,8 +153,18 @@
         { "value": "bottom_to_top", "label": "t:sections.announcement_bar.settings.rotation_direction.options__bottom_to_top" },
         { "value": "left_to_right", "label": "t:sections.announcement_bar.settings.rotation_direction.options__left_to_right" }
       ],
-      "default": "bottom_to_top",
-      "visible_if": "{{ section.settings.mode == 'rotate' }}"
+      "default": "bottom_to_top"
+    },
+    {
+      "type": "range",
+      "id": "bar_height",
+      "min": 10,
+      "max": 40,
+      "step": 1,
+      "unit": "px",
+      "label": "t:sections.announcement_bar.settings.bar_height.label",
+      "info": "t:sections.announcement_bar.settings.bar_height.info",
+      "default": 36
     },
     {
       "type": "color_scheme",
@@ -202,30 +181,14 @@
       "unit": "s",
       "label": "t:sections.announcement_bar.settings.interval.label",
       "info": "t:sections.announcement_bar.settings.interval.info",
-      "default": 5,
-      "visible_if": "{{ section.settings.mode != 'static' }}"
+      "default": 5
     },
     {
       "type": "checkbox",
       "id": "pause_on_hover",
       "label": "t:sections.announcement_bar.settings.pause_on_hover.label",
       "info": "t:sections.announcement_bar.settings.pause_on_hover.info",
-      "default": true,
-      "visible_if": "{{ section.settings.mode != 'static' }}"
-    },
-    {
-      "type": "select",
-      "id": "separator",
-      "label": "t:sections.announcement_bar.settings.separator.label",
-      "info": "t:sections.announcement_bar.settings.separator.info",
-      "options": [
-        { "value": "block_print", "label": "t:sections.announcement_bar.settings.separator.options__block_print" },
-        { "value": "dot", "label": "t:sections.announcement_bar.settings.separator.options__dot" },
-        { "value": "diamond", "label": "t:sections.announcement_bar.settings.separator.options__diamond" },
-        { "value": "star", "label": "t:sections.announcement_bar.settings.separator.options__star" }
-      ],
-      "default": "block_print",
-      "visible_if": "{{ section.settings.mode == 'static' }}"
+      "default": true
     },
     {
       "type": "header",
@@ -283,11 +246,9 @@
       "label": "t:labels.button_style",
       "info": "t:sections.announcement_bar.settings.button_style.info",
       "options": [
-        { "value": "primary", "label": "t:options.button_style.primary" },
-        { "value": "secondary", "label": "t:options.button_style.secondary" },
         { "value": "tertiary", "label": "t:options.button_style.tertiary" }
       ],
-      "default": "primary",
+      "default": "tertiary",
       "visible_if": "{{ section.settings.show_button }}"
     }
   ],

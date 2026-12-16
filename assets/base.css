@@ -1746,7 +1746,7 @@ a:focus-visible > .media--zoom img {
   flex-wrap: wrap;
   gap: 0.25rem;
   margin: 0;
-  margin-inline-start: -0.65rem;
+  margin-inline-start: calc(-1 * min(0.65rem, var(--page-margin)));
   padding: 0;
   list-style: none;
 }

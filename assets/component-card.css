@@ -283,7 +283,9 @@ viewed-products {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.125rem;
-  margin: 0.125rem -0.3125rem 0;
+  /* The swatch targets reach 5px past the card so the dots line up with its text; never past the
+     screen when the page margin is smaller. */
+  margin: 0.125rem calc(-1 * min(0.3125rem, var(--page-margin))) 0;
 }
 
 .card__swatches--medium {

@@ -752,7 +752,8 @@ collection-facets[aria-busy='true'] .collection-results {
   width: 0.4rem;
   height: 0.4rem;
   margin-block-start: -0.2rem;
-  margin-inline-start: 0.125rem;
+  /* The turned square's corners reach past its box; the end margin keeps them on screen. */
+  margin-inline: 0.125rem;
   border-inline-end: 1px solid currentColor;
   border-block-end: 1px solid currentColor;
   transform: rotate(45deg);

@@ -1,5 +1,7 @@
-/* Announcement bar: rotating (slides up, or in from the left) or static, with an optional timer and button.
-   Height, border, case and spacing come from preset tokens, so the bar never shifts the page. */
+/* Announcement bar: messages take turns (sliding up, or in from the left), with an optional timer
+   and a tertiary button. Height: --announcement-height (the section's Height, 10 to 40px) is a
+   minimum; the bar grows to fit its text, which stays centered, so nothing is ever cut off on
+   desktop or mobile. Border, case and spacing come from preset tokens. */
 .announcement {
   display: flex;
   align-items: center;
@@ -31,26 +33,6 @@ a.announcement__message,
   text-underline-offset: 0.3em;
 }
 
-.announcement__item {
-  display: flex;
-  align-items: center;
-  white-space: nowrap;
-}
-
-/* Separator: decorative, sized in em so it follows the text size, centered with the text. */
-.announcement__separator {
-  display: inline-flex;
-  align-items: center;
-  margin-inline: 2.25rem;
-  opacity: 0.6;
-}
-
-.announcement__separator svg {
-  display: block;
-  width: 0.9em;
-  height: 0.9em;
-}
-
 /* ----- Rotating: messages share one grid cell, so the tallest one sets the height ----- */
 .announcement__slides {
   display: grid;
@@ -67,8 +49,9 @@ a.announcement__message,
     visibility 0s linear calc(var(--motion-duration) * 1.2);
 }
 
+/* A little room above and below the text keeps the link underline inside the clipped list. */
 .announcement__slide {
-  padding-block: 0.5rem;
+  padding-block: 0.125rem;
 }
 
 :is(.announcement__slide, .announcement__action):not(.is-active) {
@@ -132,40 +115,6 @@ a.announcement__message,
   transform: translateX(-100%);
 }
 
-/* ----- Static -----
-   Wide screens keep one row (long messages wrap inside their own column), so a separator
-   never starts or ends a line. Narrower screens wrap the messages and drop the separators;
-   phones show the first message only. */
-.announcement__static {
-  display: flex;
-  flex-wrap: nowrap;
-  justify-content: center;
-  padding-block: 0.5rem;
-}
-
-.announcement__static .announcement__item {
-  min-width: 0;
-  white-space: normal;
-  text-align: center;
-}
-
-@media (max-width: 989px) {
-  .announcement__static {
-    flex-wrap: wrap;
-    gap: 0.25rem 2rem;
-  }
-
-  .announcement__static .announcement__separator {
-    display: none;
-  }
-}
-
-@media (max-width: 749px) {
-  .announcement__static .announcement__item:not(:first-child) {
-    display: none;
-  }
-}
-
 /* ----- Timer and button -----
    Timer on the left, messages in the center, button on the right. The side columns grow
    equally and never below their content, so the messages stay centered on the bar even when
@@ -176,16 +125,10 @@ a.announcement__message,
   grid-template-areas: 'timer messages action';
   align-items: center;
   column-gap: 1rem;
-  padding-block: 0.375rem;
 }
 
 .announcement--sides .announcement__messages {
   grid-area: messages;
-}
-
-.announcement--sides .announcement__slide,
-.announcement--sides .announcement__static {
-  padding-block: 0.25rem;
 }
 
 .announcement__timer {
@@ -232,20 +175,12 @@ a.announcement__message,
   justify-content: flex-end;
 }
 
-/* A compact button in the bar's color scheme, in the theme's own primary, secondary or
-   tertiary (text with an arrow) style; colors, corner radius and fonts follow theme settings.
-   It is 2rem tall; the area above and below makes the tap target 44px. */
-/* Compact in the bar: 1rem under the Button height, never below 1.75rem; the ::before keeps a 44px
-   tap area for every pointer. */
+/* The button: the theme's tertiary style (text with an arrow), as tall as its text so it never
+   sets the bar's height; the ::before keeps a 44px tap area for every pointer. */
 .announcement__button {
   position: relative;
-  min-height: max(1.75rem, calc(var(--button-height) - 1rem));
-  padding: 0.35rem 1rem;
+  min-height: 0;
   white-space: nowrap;
-}
-
-.announcement__button.button-link {
-  padding-inline: 0;
 }
 
 .announcement__button::before {
@@ -262,17 +197,12 @@ a.announcement__message,
     align-items: center;
     justify-content: center;
     gap: 0.25rem 1rem;
-    padding-block: 0.5rem;
+    padding-block: 0.25rem;
   }
 
   .announcement--sides .announcement__messages {
     flex: 1 0 100%;
     order: -1;
-  }
-
-  .announcement--sides .announcement__slide,
-  .announcement--sides .announcement__static {
-    padding-block: 0;
   }
 
   .announcement__action {
