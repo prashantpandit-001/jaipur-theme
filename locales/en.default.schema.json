@@ -2444,35 +2444,21 @@
         },
         "autoplay": {
           "label": "Auto-rotate slides",
-          "info": "Off by default. Pauses on hover and focus, and never runs when the visitor prefers reduced motion."
+          "info": "Slides pause on hover and keyboard focus. They never rotate when the visitor prefers reduced motion."
         },
         "interval": {
           "label": "Change slides every"
         },
-        "transition_effect": {
-          "label": "Transition effect",
-          "options__1": {
-            "label": "Slide"
-          },
-          "options__2": {
-            "label": "Fade"
-          },
-          "options__3": {
-            "label": "Fade with slow zoom"
-          },
-          "options__4": {
-            "label": "Reveal (wipe)"
-          },
-          "options__5": {
-            "label": "Parallax slide"
-          }
+        "text_alignment": {
+          "label": "Text alignment",
+          "info": "The label, heading, text and button sit at the bottom of each slide, over a soft gradient.",
+          "options__left": "Left",
+          "options__center": "Center"
         },
         "arrow_position": {
-          "info": "Arrows sit on the image. The slide content keeps clear of them.",
+          "info": "Cursor arrow turns the pointer into an arrow on each half of the slide. A click changes the slide; buttons and links work as usual. Visitors can always swipe on touch screens and use the arrow keys.",
           "options__sides": "Middle left and right",
-          "options__stacked_middle": "Stacked, right middle",
-          "options__stacked_bottom": "Stacked, right bottom",
-          "options__bottom": "Bottom",
+          "options__cursor": "Cursor arrow",
           "options__none": "No arrows"
         },
         "arrow_inset": {
@@ -2483,10 +2469,10 @@
           "info": "On phones the arrows sit at the middle left and right. Visitors can always swipe."
         },
         "arrow_color": {
-          "info": "Leave empty to use white on the image, or the color scheme text color on a background."
+          "info": "Leave empty to use white on the image."
         },
         "header_controls": {
-          "content": "Pagination and pause"
+          "content": "Pagination"
         },
         "show_pagination": {
           "label": "Show pagination"
@@ -2497,13 +2483,8 @@
           "options__dots": "Dots",
           "options__numbers": "Numbers"
         },
-        "show_pause": {
-          "label": "Show pause/play button",
-          "info": "Moving content needs a way to stop it. Without the button, slides still pause on hover and focus."
-        },
         "controls_position": {
           "label": "Pagination position",
-          "info": "The pause button sits to the right of the pagination, or alone in this corner.",
           "options__bottom_left": "Bottom left",
           "options__bottom_center": "Bottom center",
           "options__bottom_right": "Bottom right"
@@ -3047,9 +3028,16 @@
     "slide": {
       "name": "Slide",
       "settings": {
+        "image_mobile": {
+          "info": "Shown on phones instead of the image, with the text at the bottom. Leave empty to use the image."
+        },
+        "overlay_opacity": {
+          "label": "Gradient strength",
+          "info": "The soft gradient behind the text, darkest at the bottom."
+        },
         "link_whole_slide": {
           "label": "Link whole slide",
-          "info": "The whole slide goes to the first button's link."
+          "info": "The whole slide goes to the first button's link. Not used with Cursor arrow, where a click on the slide changes it."
         }
       }
     },

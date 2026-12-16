@@ -8,6 +8,8 @@
   @param {object} settings - Section or theme settings: arrow_button_style, arrow_shape and arrow_size
   @param {string} [icon] - 'long' (default) or 'chevron'
   @param {string} [attributes] - Extra attributes, such as data hooks and aria-controls
+  @param {boolean} [decorative] - Render a hidden-from-assistive-technology span instead of a button,
+    with the same look (the slideshow's cursor arrow)
 {%- enddoc -%}
 {%- liquid
   assign button_style = settings.arrow_button_style | default: 'icon'
@@ -19,16 +21,22 @@
     assign label = 'accessibility.next_slide' | t
   endif
 -%}
-<button
-  type="button"
-  class="arrow-button arrow-button--{{ direction }} arrow-button--{{ button_style | replace: '_', '-' }} arrow-button--{{ shape }} arrow-button--{{ size }}{% if button_style != 'icon' %} arrow-button--framed{% endif %}"
-  aria-label="{{ label }}"
-  {{ attributes }}
->
+{%- capture arrow_class -%}
+  arrow-button arrow-button--{{ direction }} arrow-button--{{ button_style | replace: '_', '-' }} arrow-button--{{ shape }} arrow-button--{{ size }}{% if button_style != 'icon' %} arrow-button--framed{% endif %}
+{%- endcapture -%}
+{%- if decorative -%}
+  <span class="{{ arrow_class | strip }}" aria-hidden="true" {{ attributes }}>
+{%- else -%}
+  <button type="button" class="{{ arrow_class | strip }}" aria-label="{{ label }}" {{ attributes }}>
+{%- endif -%}
   {%- case icon -%}
     {%- when 'chevron' -%}
       {% render 'icon-arrow-chevron' %}
     {%- else -%}
       {% render 'icon-arrow-long' %}
   {%- endcase -%}
-</button>
+{%- if decorative -%}
+  </span>
+{%- else -%}
+  </button>
+{%- endif -%}

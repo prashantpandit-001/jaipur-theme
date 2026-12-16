@@ -1,80 +1,54 @@
 /**
- * <slide-show>: full-width slides with optional previous/next arrows, pagination (lines, dots or
- * numbers) and autoplay.
+ * <slide-show>: full-width slides that crossfade, with optional arrows, pagination and
+ * auto-rotate.
+ * - The slides share one place. The shown slide (is-active) fades in over the one it replaces
+ *   (is-leaving), which stays visible beneath until the change ends, so the fade never passes
+ *   through the background. The fade and the slow zoom are CSS (assets/section-slideshow.css);
+ *   data-still makes a slide appear without fading (first paint, theme editor selection).
  * - A change starts only when the incoming slide is ready: its images are loaded and decoded
- *   (lazy images are switched to eager first), so a slide never shows empty or half-loaded.
- *   After the page has loaded, and after every change, the neighbours of the shown slide are
- *   loaded and decoded ahead of time.
- * - One change runs at a time. Requests that arrive meanwhile (rapid clicks, swipes, autoplay)
- *   fold into one queued change, which runs when the current one ends.
- * - Autoplay is off by default. When on, the next change is timed from the end of the last one,
- *   so it never cuts a transition short. It pauses on hover, on focus inside the slideshow,
- *   while the tab is hidden and through the optional pause button (WCAG 2.2.2), and never runs
- *   under reduced motion. Hiding the pause button does not stop autoplay.
- * - The slides loop, so the arrows are never disabled.
- * - Arrow and pagination changes are announced politely; automatic changes are not.
- * - Background videos (<ambient-video data-suspended>) play only on the shown slide, and only
- *   once its transition has ended; the poster image shows at once.
- * - In the theme editor, selecting a slide block shows that slide and holds the autoplay.
- *   When slides are added, removed or reordered, the pagination, the slide labels and the
- *   controls follow the track.
- * - Effects (data-effect): slide and parallax glide the track (eased here, with scroll snap
- *   stepping aside meanwhile; swiping stays native); fade, fade_zoom and reveal layer the slides
- *   (slideshow--stacked) and switch them with classes: is-active on the shown slide, is-leaving
- *   on the one it replaces until the change ends, data-still when a slide must appear without
- *   animating (first paint, theme editor selection). Reduced motion layers every effect and
- *   uses a short plain fade. Timing comes from --slide-time (set by the section).
+ *   (lazy images are switched to eager first). After the page has loaded, and after every
+ *   change, the neighbours of the shown slide are loaded and decoded ahead of time.
+ * - One change runs at a time. Requests that arrive meanwhile (rapid clicks, swipes, keys,
+ *   auto-rotate) fold into one queued change, which runs when the current one ends.
+ * - Auto-rotate (data-interval): the next change is timed from the end of the last one. It
+ *   holds while a mouse pointer is over the slideshow, while keyboard focus is inside it, while
+ *   the tab is hidden and while a slide is selected in the theme editor. It never runs under
+ *   reduced motion.
+ * - Navigation: arrows (Middle left and right), the cursor arrow, pagination, a horizontal
+ *   swipe on touch screens, and the left and right arrow keys while focus is in the slideshow.
+ *   The slides loop.
+ * - Cursor arrow ([data-slideshow-cursor]): with a mouse, an arrow in the slider arrows' style
+ *   follows the pointer and points to the half it is on; a click there goes to the previous or
+ *   next slide. Over links and buttons it hides, and they keep the normal pointer.
+ * - User changes are announced politely; automatic changes are not.
+ * - Background videos (<ambient-video data-suspended>) play only on the shown slide.
+ * - In the theme editor, when slides are added, removed or reordered, the pagination and the
+ *   slide labels follow the track. A reloaded section reconnects with fresh listeners.
  */
 import { prefersReducedMotion, prepareImages as prepare, wait } from '@theme/utils';
 
-const LAYERED = ['fade', 'fade_zoom', 'reveal'];
 const SWIPE_PX = 40;
-
-/**
- * CSS cubic-bezier(x1, y1, x2, y2) as a function of progress (0 to 1).
- * @param {number} x1 @param {number} y1 @param {number} x2 @param {number} y2
- */
-function cubicBezier(x1, y1, x2, y2) {
-  const at = (/** @type {number} */ t, /** @type {number} */ a, /** @type {number} */ b) =>
-    3 * a * t * (1 - t) ** 2 + 3 * b * t ** 2 * (1 - t) + t ** 3;
-  return (/** @type {number} */ x) => {
-    if (x <= 0 || x >= 1) return Math.min(1, Math.max(0, x));
-    let lo = 0;
-    let hi = 1;
-    let t = x;
-    for (let i = 0; i < 24; i += 1) {
-      t = (lo + hi) / 2;
-      if (at(t, x1, x2) < x) lo = t;
-      else hi = t;
-    }
-    return at(t, y1, y2);
-  };
-}
-const ease = cubicBezier(0.22, 0.61, 0.36, 1);
+/** Elements that keep their own pointer and click: the cursor arrow steps aside for them. */
+const INTERACTIVE =
+  'a[href], button, input, select, textarea, label, summary, [role="button"], [tabindex]:not([tabindex="-1"], slide-show)';
+const TYPING = 'input, select, textarea, [contenteditable]:not([contenteditable="false"])';
 
 class SlideShow extends HTMLElement {
   connectedCallback() {
     this.track = /** @type {HTMLElement | null} */ (this.querySelector('[data-slideshow-track]'));
     if (!this.track) return;
     this.pagination = /** @type {HTMLElement | null} */ (this.querySelector('[data-slideshow-pagination]'));
-    this.pauseButton = /** @type {HTMLButtonElement | null} */ (this.querySelector('[data-slideshow-pause]'));
+    this.cursor = /** @type {HTMLElement | null} */ (this.querySelector('[data-slideshow-cursor]'));
     this.status = this.querySelector('[data-slideshow-status]');
     this.index = 0;
-    this.held = false;
-    this.paused = false;
+    this.hovered = false;
+    this.focused = false;
+    this.selected = false;
     this.busy = false;
     /** @type {number | undefined} Slide a running change goes to. */
     this.pending = undefined;
-    /** @type {{ target: number, direction: number, announce: boolean, instant: boolean } | null} */
+    /** @type {{ target: number, announce: boolean, instant: boolean } | null} */
     this.queued = null;
-    /** @type {{ frame: number, resolve: () => void } | null} */
-    this.gliding = null;
-    this.effect = this.dataset.effect || 'slide';
-    this.reduced = prefersReducedMotion();
-    // Reduced motion: every effect becomes a short plain fade between layered slides.
-    this.layered = LAYERED.includes(this.effect) || this.reduced;
-    if (this.layered) this.classList.add('slideshow--stacked');
-    this.parallax = this.effect === 'parallax' && !this.reduced;
     this.abort = new AbortController();
     const { signal } = this.abort;
     this.collect();
@@ -86,34 +60,22 @@ class SlideShow extends HTMLElement {
       if (dot) this.go(this.dots.indexOf(/** @type {HTMLButtonElement} */ (dot)), true);
     }, { signal });
 
-    let frame = 0;
-    this.track.addEventListener('scroll', () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => this.update());
-    }, { passive: true, signal });
-    if (this.parallax) this.shift();
+    this.addEventListener('keydown', (event) => this.onKey(event), { signal });
+    this.listenSwipe(signal);
+    if (this.cursor) this.listenCursor(this.cursor, signal);
 
-    if (this.layered) {
-      // Layered slides don't scroll: a horizontal swipe changes the slide.
-      /** @type {number | null} */
-      let startX = null;
-      this.track.addEventListener('pointerdown', (event) => {
-        if (event.isPrimary) startX = event.clientX;
-      }, { signal });
-      this.track.addEventListener('pointercancel', () => (startX = null), { signal });
-      this.track.addEventListener('pointerup', (event) => {
-        if (startX === null) return;
-        const distance = event.clientX - startX;
-        startX = null;
-        if (Math.abs(distance) < SWIPE_PX) return;
-        const forward = (distance < 0) !== this.isRTL();
-        this.step(forward ? 1 : -1);
-      }, { signal });
-    } else {
-      // A finger, the mouse or the wheel takes over from a running glide.
-      this.track.addEventListener('pointerdown', () => this.stopGlide(), { passive: true, signal });
-      this.track.addEventListener('wheel', () => this.stopGlide(), { passive: true, signal });
-    }
+    this.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') this.hovered = true;
+    }, { signal });
+    this.addEventListener('pointerleave', () => (this.hovered = false), { signal });
+    // Only keyboard focus holds the slides: a mouse click must not stop them for good.
+    this.addEventListener('focusin', (event) => {
+      this.focused = /** @type {Element} */ (event.target).matches(':focus-visible');
+    }, { signal });
+    this.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget;
+      if (!(next instanceof Node && this.contains(next))) this.focused = false;
+    }, { signal });
 
     this.observer = new MutationObserver(() => this.collect());
     this.observer.observe(this.track, { childList: true });
@@ -121,35 +83,16 @@ class SlideShow extends HTMLElement {
     document.addEventListener('shopify:block:select', (event) => {
       const slide = this.slides.indexOf(/** @type {HTMLElement} */ (event.target));
       if (slide < 0) return;
-      this.held = true;
+      this.selected = true;
       this.go(slide, false, true);
     }, { signal });
-    document.addEventListener('shopify:block:deselect', () => (this.held = false), { signal });
+    document.addEventListener('shopify:block:deselect', () => (this.selected = false), { signal });
 
     // Neighbours load once the page itself has, so they never compete with the first image.
     if (document.readyState === 'complete') this.warm();
     else window.addEventListener('load', () => this.warm(), { once: true, signal });
 
-    this.interval = Number(this.dataset.interval) || 0;
-    if (!this.interval) return;
-    if (this.reduced) {
-      this.interval = 0;
-      if (this.pauseButton) this.pauseButton.hidden = true;
-      return;
-    }
-    for (const [type, held] of [['pointerenter', true], ['pointerleave', false], ['focusin', true], ['focusout', false]]) {
-      this.addEventListener(type, (event) => {
-        const next = /** @type {FocusEvent} */ (event).relatedTarget;
-        if (type === 'focusout' && next instanceof Node && this.contains(next)) return;
-        this.held = /** @type {boolean} */ (held);
-      }, { signal });
-    }
-    this.pauseButton?.addEventListener('click', () => {
-      this.paused = !this.paused;
-      const label = this.paused ? this.pauseButton?.dataset.labelPlay : this.pauseButton?.dataset.labelPause;
-      if (label) this.pauseButton?.setAttribute('aria-label', label);
-      this.pauseButton?.classList.toggle('is-paused', this.paused);
-    }, { signal });
+    this.interval = prefersReducedMotion() ? 0 : Number(this.dataset.interval) || 0;
     this.schedule();
   }
 
@@ -158,7 +101,6 @@ class SlideShow extends HTMLElement {
     this.abort = undefined;
     this.observer?.disconnect();
     window.clearTimeout(this.timer);
-    this.stopGlide();
   }
 
   isRTL() {
@@ -173,7 +115,84 @@ class SlideShow extends HTMLElement {
     return value.endsWith('ms') ? number : number * 1000;
   }
 
-  /* ---------- Autoplay ---------- */
+  /* ---------- Input ---------- */
+
+  /** @param {KeyboardEvent} event */
+  onKey(event) {
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (/** @type {Element} */ (event.target).closest(TYPING)) return;
+    event.preventDefault();
+    const right = event.key === 'ArrowRight';
+    this.step(right !== this.isRTL() ? 1 : -1);
+  }
+
+  /**
+   * A horizontal swipe with a finger or pen changes the slide; vertical scrolling stays free
+   * (touch-action: pan-y on the track).
+   * @param {AbortSignal} signal
+   */
+  listenSwipe(signal) {
+    const track = /** @type {HTMLElement} */ (this.track);
+    /** @type {{ x: number, y: number } | null} */
+    let start = null;
+    track.addEventListener('pointerdown', (event) => {
+      start = event.isPrimary && event.pointerType !== 'mouse' ? { x: event.clientX, y: event.clientY } : null;
+    }, { signal });
+    track.addEventListener('pointercancel', () => (start = null), { signal });
+    track.addEventListener('pointerup', (event) => {
+      if (!start) return;
+      const dx = event.clientX - start.x;
+      const dy = event.clientY - start.y;
+      start = null;
+      if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy)) return;
+      this.step((dx < 0) !== this.isRTL() ? 1 : -1);
+    }, { signal });
+  }
+
+  /**
+   * Cursor arrow: the arrow follows a mouse pointer and a click changes the slide. The left half
+   * always shows a left-pointing arrow: previous, or next in right-to-left languages.
+   * @param {HTMLElement} cursor
+   * @param {AbortSignal} signal
+   */
+  listenCursor(cursor, signal) {
+    const arrow = cursor.firstElementChild;
+    if (!arrow) return;
+    this.classList.add('is-cursor-ready');
+    /** @param {MouseEvent} event @returns {number} 1 next, -1 previous */
+    const side = (event) => {
+      const box = this.getBoundingClientRect();
+      const left = event.clientX < box.left + box.width / 2;
+      return left === this.isRTL() ? 1 : -1;
+    };
+    const hide = () => cursor.classList.remove('is-visible');
+
+    this.addEventListener('pointermove', (event) => {
+      if (event.pointerType !== 'mouse' || /** @type {Element} */ (event.target).closest(INTERACTIVE)) {
+        hide();
+        return;
+      }
+      const box = this.getBoundingClientRect();
+      cursor.style.transform = `translate(${event.clientX - box.left}px, ${event.clientY - box.top}px)`;
+      const direction = side(event);
+      arrow.classList.toggle('arrow-button--next', direction === 1);
+      arrow.classList.toggle('arrow-button--prev', direction === -1);
+      cursor.classList.add('is-visible');
+    }, { signal });
+    this.addEventListener('pointerleave', hide, { signal });
+
+    let pointer = '';
+    this.addEventListener('pointerdown', (event) => (pointer = event.pointerType), { signal });
+    this.addEventListener('click', (event) => {
+      if (pointer !== 'mouse' || event.button !== 0) return;
+      if (/** @type {Element} */ (event.target).closest(INTERACTIVE)) return;
+      if (window.getSelection()?.toString()) return; // The visitor selected text.
+      this.step(side(event));
+    }, { signal });
+  }
+
+  /* ---------- Auto-rotate ---------- */
 
   schedule() {
     window.clearTimeout(this.timer);
@@ -183,7 +202,7 @@ class SlideShow extends HTMLElement {
 
   tick() {
     if (this.busy) return; // The running change schedules the next tick when it ends.
-    if (this.held || this.paused || document.hidden || this.slides.length < 2) {
+    if (this.hovered || this.focused || this.selected || document.hidden || this.slides.length < 2) {
       this.schedule();
       return;
     }
@@ -192,7 +211,7 @@ class SlideShow extends HTMLElement {
 
   /* ---------- Slides ---------- */
 
-  /** Reads the slides and brings the pagination, labels and controls in line with them. */
+  /** Reads the slides and brings the pagination and labels in line with them. */
   collect() {
     if (!this.track) return;
     this.slides = /** @type {HTMLElement[]} */ ([...this.track.querySelectorAll('[data-slide]')]);
@@ -222,12 +241,11 @@ class SlideShow extends HTMLElement {
     }
     this.dots = /** @type {HTMLButtonElement[]} */ ([...this.querySelectorAll('[data-slideshow-dot]')]);
 
-    for (const part of this.querySelectorAll('[data-slideshow-arrows], [data-slideshow-controls]')) {
+    for (const part of this.querySelectorAll('[data-slideshow-arrows], [data-slideshow-controls], [data-slideshow-cursor]')) {
       /** @type {HTMLElement} */ (part).hidden = count < 2;
     }
     this.index = Math.min(this.index, Math.max(count - 1, 0));
-    if (this.layered) this.show(-1, 1, true);
-    else this.mark(true);
+    this.show(-1, true);
     this.syncVideos();
   }
 
@@ -250,29 +268,26 @@ class SlideShow extends HTMLElement {
   /**
    * @param {number} next Slide index (may run past either end: the slides loop)
    * @param {boolean} [announce] Announce the new slide (user action)
-   * @param {boolean} [instant] Change without animating (theme editor)
+   * @param {boolean} [instant] Change without fading (theme editor)
    */
   go(next, announce = false, instant = false) {
-    if (!this.track || !this.slides?.length) return;
+    if (!this.slides?.length) return;
     const count = this.slides.length;
     const target = ((next % count) + count) % count;
-    const base = this.busy && this.pending !== undefined ? this.pending : this.index;
-    const direction = next < base ? -1 : 1;
     if (this.busy) {
-      this.queued = { target, direction, announce, instant };
+      this.queued = { target, announce, instant };
       return;
     }
-    this.change(target, direction, announce, instant);
+    this.change(target, announce, instant);
   }
 
   /**
-   * Runs one change: waits for the slide to be ready, animates, then hands over to the queue.
+   * Runs one change: waits for the slide to be ready, crossfades, then hands over to the queue.
    * @param {number} target
-   * @param {number} direction
    * @param {boolean} announce
    * @param {boolean} instant
    */
-  async change(target, direction, announce, instant) {
+  async change(target, announce, instant) {
     if (target === this.index && !instant) {
       this.schedule();
       return;
@@ -290,14 +305,9 @@ class SlideShow extends HTMLElement {
 
     const previous = this.index;
     this.index = target;
-    if (this.layered) {
-      this.show(previous, direction, instant);
-      if (!instant) await wait(this.duration());
-      for (const item of this.slides) item.classList.remove('is-leaving');
-    } else {
-      this.mark(instant);
-      await this.glide(slide, instant);
-    }
+    this.show(previous, instant);
+    if (!instant) await wait(this.duration());
+    for (const item of this.slides) item.classList.remove('is-leaving');
     if (announce && this.status) this.status.textContent = slide.getAttribute('aria-label') || '';
 
     this.busy = false;
@@ -307,18 +317,16 @@ class SlideShow extends HTMLElement {
     this.warm();
     const queued = this.queued;
     this.queued = null;
-    if (queued) this.change(queued.target, queued.direction, queued.announce, queued.instant);
+    if (queued) this.change(queued.target, queued.announce, queued.instant);
     else this.schedule();
   }
 
   /**
-   * Layered effects: shows the current slide over the previous one.
+   * Shows the current slide over the previous one and updates the pagination.
    * @param {number} previous Index of the slide being replaced (-1: none)
-   * @param {number} direction 1 forward, -1 back (sets the reveal's side)
-   * @param {boolean} [instant] No animation
+   * @param {boolean} [instant] No fade
    */
-  show(previous, direction, instant = false) {
-    this.style.setProperty('--wipe-from', String(this.isRTL() ? -direction : direction));
+  show(previous, instant = false) {
     this.slides.forEach((slide, i) => {
       const active = i === this.index;
       slide.classList.toggle('is-active', active);
@@ -326,96 +334,9 @@ class SlideShow extends HTMLElement {
       if (active) slide.toggleAttribute('data-still', instant);
       slide.inert = !active;
     });
-    this.mark(instant);
-  }
-
-  /**
-   * Scrolling effects: glides the track to the slide with the theme's easing.
-   * @param {HTMLElement} slide
-   * @param {boolean} instant
-   * @returns {Promise<void>}
-   */
-  glide(slide, instant) {
-    const track = /** @type {HTMLElement} */ (this.track);
-    const rtl = this.isRTL();
-    const left = slide.offsetLeft - track.offsetLeft;
-    const to = rtl ? -(track.scrollWidth - left - slide.offsetWidth) : left;
-    const from = track.scrollLeft;
-    const duration = this.duration();
-    this.stopGlide();
-    if (instant || !duration || Math.abs(to - from) < 1) {
-      track.scrollLeft = to;
-      return Promise.resolve();
-    }
-    // Snapping would pull against every frame, so it steps aside until the slide has landed.
-    track.classList.add('is-animating');
-    return new Promise((resolve) => {
-      const start = performance.now();
-      const frame = (/** @type {number} */ now) => {
-        const progress = Math.min(1, (now - start) / duration);
-        track.scrollLeft = from + (to - from) * ease(progress);
-        if (progress < 1) {
-          this.gliding = { frame: requestAnimationFrame(frame), resolve };
-        } else {
-          this.gliding = null;
-          track.classList.remove('is-animating');
-          resolve();
-        }
-      };
-      this.gliding = { frame: requestAnimationFrame(frame), resolve };
-    });
-  }
-
-  /** Ends a running glide where it is (the visitor took over); snapping then settles the slide. */
-  stopGlide() {
-    if (!this.gliding) return;
-    cancelAnimationFrame(this.gliding.frame);
-    const { resolve } = this.gliding;
-    this.gliding = null;
-    this.track?.classList.remove('is-animating');
-    resolve();
-  }
-
-  /** Parallax: tells each slide how far it sits from the visible position (-1 to 1). */
-  shift() {
-    if (!this.track) return;
-    const box = this.track.getBoundingClientRect();
-    const width = box.width || 1;
-    for (const slide of this.slides) {
-      const offset = (slide.getBoundingClientRect().left - box.left) / width;
-      slide.style.setProperty('--parallax', Math.max(-1, Math.min(1, offset)).toFixed(4));
-    }
-  }
-
-  /** Scrolling effects: follows a swipe (a glide sets the index itself). */
-  update() {
-    if (!this.track || this.layered) return;
-    if (this.parallax) this.shift();
-    if (this.gliding || this.busy) return;
-    const width = this.track.clientWidth || 1;
-    const index = Math.min(this.slides.length - 1, Math.round(Math.abs(this.track.scrollLeft) / width));
-    if (index === this.index) return;
-    this.index = index;
-    this.mark();
-    this.syncVideos();
-    this.warm();
-    this.schedule();
-  }
-
-  /**
-   * Pagination state and, for the scrolling effects, the shown slide (its text animates in).
-   * @param {boolean} [still] The slide appears without animating
-   */
-  mark(still = false) {
     this.dots?.forEach((dot, i) => {
       if (i === this.index) dot.setAttribute('aria-current', 'true');
       else dot.removeAttribute('aria-current');
-    });
-    if (this.layered) return;
-    this.slides.forEach((slide, i) => {
-      const active = i === this.index;
-      if (active && !slide.classList.contains('is-active')) slide.toggleAttribute('data-still', still);
-      slide.classList.toggle('is-active', active);
     });
   }
 

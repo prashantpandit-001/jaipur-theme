@@ -1,7 +1,7 @@
 {%- doc -%}
-  One slideshow slide: full-bleed media (image, optional mobile image, optional background
-  video) with heading, text and button blocks laid over it at one of six positions. Shares the
-  hero's layout and styles. Only the first slide of the first section loads eagerly.
+  One slideshow slide: full-width media (image, optional mobile image, optional background video)
+  with its label, heading, text and button blocks at the bottom, over a soft gradient. The section
+  sets the text alignment (left or center). Only the first slide of the first section loads eagerly.
 {%- enddoc -%}
 {%- liquid
   assign slide_index = 1
@@ -23,20 +23,20 @@
     assign suspended = true
   endif
 
-  assign positions = 'middle_left,middle_center,middle_right,bottom_left,bottom_center,bottom_right' | split: ','
-  assign position = block.settings.content_position
-  unless positions contains position
-    assign position = 'bottom_left'
-  endunless
   assign align = 'start'
-  if position contains 'center'
+  assign position = 'bottom-left'
+  if section.settings.text_alignment == 'center'
     assign align = 'center'
-  elsif position contains 'right'
-    assign align = 'end'
+    assign position = 'bottom-center'
+  endif
+  # With the cursor arrow a click on the slide changes it, so the slide is never one big link.
+  assign link_whole = block.settings.link_whole_slide
+  if section.settings.arrow_position == 'cursor' and slide_count > 1
+    assign link_whole = false
   endif
 -%}
 <div
-  class="slideshow__slide hero{% if block.settings.link_whole_slide %} hero--link-whole link-area{% endif %}"
+  class="slideshow__slide hero{% if link_whole %} hero--link-whole link-area{% endif %}"
   role="group"
   aria-roledescription="{{ 'sections.slideshow.slide' | t }}"
   aria-label="{{ 'sections.slideshow.slide_label' | t: index: slide_index, count: slide_count }}"
@@ -52,7 +52,7 @@
     placeholder: 'lifestyle-2',
     suspended: suspended
   %}
-  <div class="hero__overlay hero__overlay--{{ position | replace: '_', '-' }} site-width">
+  <div class="hero__overlay hero__overlay--{{ position }} site-width">
     <div class="hero__content content-stack content-align-{{ align }}">
       {% content_for 'blocks' %}
     </div>
@@ -74,7 +74,7 @@
       "type": "image_picker",
       "id": "image_mobile",
       "label": "t:sections.hero.settings.image_mobile.label",
-      "info": "t:sections.hero.settings.image_mobile.info"
+      "info": "t:blocks.slide.settings.image_mobile.info"
     },
     {
       "type": "video",
@@ -83,28 +83,14 @@
       "info": "t:sections.hero.settings.video.info"
     },
     {
-      "type": "select",
-      "id": "content_position",
-      "label": "t:sections.hero.settings.content_position.label",
-      "info": "t:sections.hero.settings.content_position.info",
-      "options": [
-        { "value": "middle_left", "label": "t:sections.hero.settings.content_position.options__middle_left" },
-        { "value": "middle_center", "label": "t:sections.hero.settings.content_position.options__middle_center" },
-        { "value": "middle_right", "label": "t:sections.hero.settings.content_position.options__middle_right" },
-        { "value": "bottom_left", "label": "t:sections.hero.settings.content_position.options__bottom_left" },
-        { "value": "bottom_center", "label": "t:sections.hero.settings.content_position.options__bottom_center" },
-        { "value": "bottom_right", "label": "t:sections.hero.settings.content_position.options__bottom_right" }
-      ],
-      "default": "bottom_left"
-    },
-    {
       "type": "range",
       "id": "overlay_opacity",
       "min": 0,
       "max": 80,
       "step": 5,
       "unit": "%",
-      "label": "t:sections.hero.settings.overlay_opacity.label",
+      "label": "t:blocks.slide.settings.overlay_opacity.label",
+      "info": "t:blocks.slide.settings.overlay_opacity.info",
       "default": 30
     },
     {

@@ -14,22 +14,14 @@
     assign autoplay = true
   endif
 
-  # Arrow position. Values from earlier versions map to the closest current option;
-  # anything unknown falls back to the default, so nothing renders an empty class.
+  # Arrow position: Middle left and right, Cursor arrow or No arrows. Positions saved by earlier
+  # versions (stacked, bottom, top) become Middle left and right.
   assign arrow_position = ss.arrow_position
-  case arrow_position
-    when 'top', 'top_left_right', 'top_sides', 'middle'
-      assign arrow_position = 'sides'
-    when 'stacked_top', 'stacked_right_top'
-      assign arrow_position = 'stacked_middle'
-  endcase
-  assign arrow_positions = 'sides,stacked_middle,stacked_bottom,bottom,none' | split: ','
-  unless arrow_positions contains arrow_position
+  unless arrow_position == 'cursor' or arrow_position == 'none'
     assign arrow_position = 'sides'
   endunless
-  assign show_arrows = false
-  if slide_count > 1 and arrow_position != 'none'
-    assign show_arrows = true
+  if slide_count < 2
+    assign arrow_position = 'none'
   endif
 
   assign pagination_style = ss.pagination_style
@@ -44,21 +36,13 @@
   if slide_count > 1 and ss.show_pagination
     assign show_pagination = true
   endif
-  assign show_pause = false
-  if autoplay and ss.show_pause
-    assign show_pause = true
-  endif
 
-  # Transition effect. An unknown or older saved value falls back to Slide.
-  assign effect = ss.transition_effect
-  assign effects = 'slide,fade,fade_zoom,reveal,parallax' | split: ','
-  unless effects contains effect
-    assign effect = 'slide'
-  endunless
-  assign zoom_time = ss.interval | default: 6 | plus: 2 | append: 's'
-  # One change, and the plain fade used under reduced motion.
-  assign slide_duration = '1000ms'
-  assign slide_fade = '400ms'
+  # The slow zoom lasts as long as a slide shows: its fade in, the interval and its fade out.
+  # Without auto-rotate it takes 10 seconds and then rests.
+  assign zoom_time = '10s'
+  if autoplay
+    assign zoom_time = ss.interval | default: 6 | plus: 2 | append: 's'
+  endif
 
   assign root_class = 'slideshow hero--' | append: ss.height | append: ' color-' | append: ss.color_scheme
   # Adapt to image: the first slide's image sets the height; the other slides fill it (cover)
@@ -68,17 +52,13 @@
   if ss.height == 'adapt' and ss.slide_fit == 'contain'
     assign root_class = root_class | append: ' slideshow--fit-contain'
   endif
-  assign root_class = root_class | append: ' slideshow--effect-' | append: effect
-  if effect == 'fade' or effect == 'fade_zoom' or effect == 'reveal'
-    assign root_class = root_class | append: ' slideshow--stacked'
-  endif
-  if show_arrows
+  if arrow_position != 'none'
     assign root_class = root_class | append: ' slideshow--arrows-' | append: arrow_position
-    if ss.show_arrows_mobile
+    if arrow_position == 'sides' and ss.show_arrows_mobile
       assign root_class = root_class | append: ' slideshow--arrows-mobile'
     endif
   endif
-  if show_pagination or show_pause
+  if show_pagination
     assign root_class = root_class | append: ' slideshow--controls slideshow--controls-' | append: controls_position
   endif
   assign arrow_box = '2.75rem'
@@ -86,7 +66,7 @@
     assign arrow_box = '3rem'
   endif
 -%}
-{%- if show_arrows -%}
+{%- if arrow_position != 'none' -%}
   {% render 'stylesheet', file: 'component-arrow-button.css', section: section %}
 {%- endif -%}
 {%- if slide_count > 1 -%}
@@ -98,11 +78,13 @@
 
 <slide-show
   class="{{ root_class }} section-margin"
-  style="--space-top: {{ ss.padding_top }}px; --space-bottom: {{ ss.padding_bottom }}px; --arrow-inset: {{ ss.arrow_inset }}px; --arrow-box: {{ arrow_box }}; --zoom-time: {{ zoom_time }}; --slide-duration: {{ slide_duration }}; --slide-fade: {{ slide_fade }};{% render 'arrow-button-style', settings: ss %}{% if ss.height == 'adapt' %} {% render 'image-ratio', image: ratio_image, image_mobile: first_slide.image_mobile, video: first_slide.video %}{% endif %}"
+  style="--space-top: {{ ss.padding_top }}px; --space-bottom: {{ ss.padding_bottom }}px; --arrow-inset: {{ ss.arrow_inset }}px; --arrow-box: {{ arrow_box }}; --zoom-time: {{ zoom_time }};{% render 'arrow-button-style', settings: ss %}{% if ss.height == 'adapt' %} {% render 'image-ratio', image: ratio_image, image_mobile: first_slide.image_mobile, video: first_slide.video %}{% endif %}"
   role="region"
   aria-roledescription="{{ 'sections.slideshow.label' | t }}"
   aria-label="{{ 'sections.slideshow.label' | t }}"
-  data-effect="{{ effect }}"
+  {% if slide_count > 1 %}
+    tabindex="0"
+  {% endif %}
   data-slide-label="{{ 'sections.slideshow.slide_label' | t: index: '[index]', count: '[count]' }}"
   {% if autoplay %}
     data-interval="{{ ss.interval | times: 1000 }}"
@@ -112,51 +94,41 @@
     {% content_for 'blocks' %}
   </div>
 
-  {%- if show_arrows -%}
-    <div class="slideshow__arrows" data-slideshow-arrows>
-      {% render 'arrow-button', direction: 'prev', settings: ss, icon: ss.arrow_style, attributes: 'data-slideshow-prev' %}
-      {% render 'arrow-button', direction: 'next', settings: ss, icon: ss.arrow_style, attributes: 'data-slideshow-next' %}
-    </div>
-  {%- endif -%}
+  {%- case arrow_position -%}
+    {%- when 'sides' -%}
+      <div class="slideshow__arrows" data-slideshow-arrows>
+        {% render 'arrow-button', direction: 'prev', settings: ss, icon: ss.arrow_style, attributes: 'data-slideshow-prev' %}
+        {% render 'arrow-button', direction: 'next', settings: ss, icon: ss.arrow_style, attributes: 'data-slideshow-next' %}
+      </div>
+    {%- when 'cursor' -%}
+      <div class="slideshow__cursor" data-slideshow-cursor>
+        {% render 'arrow-button', direction: 'next', settings: ss, icon: ss.arrow_style, decorative: true %}
+      </div>
+  {%- endcase -%}
 
-  {%- if show_pagination or show_pause -%}
+  {%- if show_pagination -%}
     <div class="slideshow__controls" data-slideshow-controls>
-      {%- if show_pagination -%}
-        <div
-          class="slideshow__pagination slideshow__pagination--{{ pagination_style }}"
-          data-label="{{ 'accessibility.go_to_item' | t: index: '[index]', count: '[count]' }}"
-          data-slideshow-pagination
-        >
-          {%- for block in section.blocks -%}
-            <button
-              type="button"
-              class="slideshow__dot"
-              aria-label="{{ 'accessibility.go_to_item' | t: index: forloop.index, count: slide_count }}"
-              {% if forloop.first %}
-                aria-current="true"
-              {% endif %}
-              data-slideshow-dot
-            >
-              {%- if pagination_style == 'numbers' -%}
-                <span aria-hidden="true">{{ forloop.index }}</span>
-              {%- endif -%}
-            </button>
-          {%- endfor -%}
-        </div>
-      {%- endif -%}
-      {%- if show_pause -%}
-        <button
-          type="button"
-          class="slideshow__pause"
-          aria-label="{{ 'sections.slideshow.pause' | t }}"
-          data-label-pause="{{ 'sections.slideshow.pause' | t }}"
-          data-label-play="{{ 'sections.slideshow.play' | t }}"
-          data-slideshow-pause
-        >
-          <span class="slideshow__icon-pause">{% render 'icon', icon: 'pause' %}</span>
-          <span class="slideshow__icon-play">{% render 'icon', icon: 'play' %}</span>
-        </button>
-      {%- endif -%}
+      <div
+        class="slideshow__pagination slideshow__pagination--{{ pagination_style }}"
+        data-label="{{ 'accessibility.go_to_item' | t: index: '[index]', count: '[count]' }}"
+        data-slideshow-pagination
+      >
+        {%- for block in section.blocks -%}
+          <button
+            type="button"
+            class="slideshow__dot"
+            aria-label="{{ 'accessibility.go_to_item' | t: index: forloop.index, count: slide_count }}"
+            {% if forloop.first %}
+              aria-current="true"
+            {% endif %}
+            data-slideshow-dot
+          >
+            {%- if pagination_style == 'numbers' -%}
+              <span aria-hidden="true">{{ forloop.index }}</span>
+            {%- endif -%}
+          </button>
+        {%- endfor -%}
+      </div>
     </div>
   {%- endif -%}
   {%- if slide_count > 1 -%}
@@ -169,7 +141,11 @@
   "name": "t:sections.slideshow.name",
   "class": "section-slideshow",
   "max_blocks": 6,
-  "blocks": [{ "type": "_slide" }],
+  "blocks": [
+    {
+      "type": "_slide"
+    }
+  ],
   "settings": [
     {
       "type": "select",
@@ -177,10 +153,22 @@
       "label": "t:sections.hero.settings.height.label",
       "info": "t:sections.slideshow.settings.height.info",
       "options": [
-        { "value": "medium", "label": "t:options.height.medium" },
-        { "value": "large", "label": "t:options.height.large" },
-        { "value": "full", "label": "t:options.height.full" },
-        { "value": "adapt", "label": "t:options.height.adapt" }
+        {
+          "value": "medium",
+          "label": "t:options.height.medium"
+        },
+        {
+          "value": "large",
+          "label": "t:options.height.large"
+        },
+        {
+          "value": "full",
+          "label": "t:options.height.full"
+        },
+        {
+          "value": "adapt",
+          "label": "t:options.height.adapt"
+        }
       ],
       "default": "large"
     },
@@ -190,8 +178,14 @@
       "label": "t:sections.slideshow.settings.slide_fit.label",
       "info": "t:sections.slideshow.settings.slide_fit.info",
       "options": [
-        { "value": "cover", "label": "t:sections.slideshow.settings.slide_fit.options__cover" },
-        { "value": "contain", "label": "t:sections.slideshow.settings.slide_fit.options__contain" }
+        {
+          "value": "cover",
+          "label": "t:sections.slideshow.settings.slide_fit.options__cover"
+        },
+        {
+          "value": "contain",
+          "label": "t:sections.slideshow.settings.slide_fit.options__contain"
+        }
       ],
       "default": "cover",
       "visible_if": "{{ section.settings.height == 'adapt' }}"
@@ -216,16 +210,20 @@
     },
     {
       "type": "select",
-      "id": "transition_effect",
-      "label": "t:sections.slideshow.settings.transition_effect.label",
+      "id": "text_alignment",
+      "label": "t:sections.slideshow.settings.text_alignment.label",
+      "info": "t:sections.slideshow.settings.text_alignment.info",
       "options": [
-        { "value": "slide", "label": "t:sections.slideshow.settings.transition_effect.options__1.label" },
-        { "value": "fade", "label": "t:sections.slideshow.settings.transition_effect.options__2.label" },
-        { "value": "fade_zoom", "label": "t:sections.slideshow.settings.transition_effect.options__3.label" },
-        { "value": "reveal", "label": "t:sections.slideshow.settings.transition_effect.options__4.label" },
-        { "value": "parallax", "label": "t:sections.slideshow.settings.transition_effect.options__5.label" }
+        {
+          "value": "left",
+          "label": "t:sections.slideshow.settings.text_alignment.options__left"
+        },
+        {
+          "value": "center",
+          "label": "t:sections.slideshow.settings.text_alignment.options__center"
+        }
       ],
-      "default": "slide"
+      "default": "left"
     },
     {
       "type": "color_scheme",
@@ -243,11 +241,18 @@
       "label": "t:labels.arrow_position",
       "info": "t:sections.slideshow.settings.arrow_position.info",
       "options": [
-        { "value": "sides", "label": "t:sections.slideshow.settings.arrow_position.options__sides" },
-        { "value": "stacked_middle", "label": "t:sections.slideshow.settings.arrow_position.options__stacked_middle" },
-        { "value": "stacked_bottom", "label": "t:sections.slideshow.settings.arrow_position.options__stacked_bottom" },
-        { "value": "bottom", "label": "t:sections.slideshow.settings.arrow_position.options__bottom" },
-        { "value": "none", "label": "t:sections.slideshow.settings.arrow_position.options__none" }
+        {
+          "value": "sides",
+          "label": "t:sections.slideshow.settings.arrow_position.options__sides"
+        },
+        {
+          "value": "cursor",
+          "label": "t:sections.slideshow.settings.arrow_position.options__cursor"
+        },
+        {
+          "value": "none",
+          "label": "t:sections.slideshow.settings.arrow_position.options__none"
+        }
       ],
       "default": "sides"
     },
@@ -260,7 +265,7 @@
       "unit": "px",
       "label": "t:sections.slideshow.settings.arrow_inset.label",
       "default": 20,
-      "visible_if": "{{ section.settings.arrow_position != 'none' }}"
+      "visible_if": "{{ section.settings.arrow_position != 'none' and section.settings.arrow_position != 'cursor' }}"
     },
     {
       "type": "checkbox",
@@ -268,15 +273,21 @@
       "label": "t:sections.slideshow.settings.show_arrows_mobile.label",
       "info": "t:sections.slideshow.settings.show_arrows_mobile.info",
       "default": false,
-      "visible_if": "{{ section.settings.arrow_position != 'none' }}"
+      "visible_if": "{{ section.settings.arrow_position != 'none' and section.settings.arrow_position != 'cursor' }}"
     },
     {
       "type": "select",
       "id": "arrow_style",
       "label": "t:labels.arrow_style",
       "options": [
-        { "value": "long", "label": "t:options.arrow_style.long" },
-        { "value": "chevron", "label": "t:options.arrow_style.chevron" }
+        {
+          "value": "long",
+          "label": "t:options.arrow_style.long"
+        },
+        {
+          "value": "chevron",
+          "label": "t:options.arrow_style.chevron"
+        }
       ],
       "default": "chevron",
       "visible_if": "{{ section.settings.arrow_position != 'none' }}"
@@ -287,10 +298,22 @@
       "label": "t:labels.arrow_button_style",
       "info": "t:labels.arrow_button_style_info",
       "options": [
-        { "value": "background", "label": "t:options.arrow_button_style.background" },
-        { "value": "border", "label": "t:options.arrow_button_style.border" },
-        { "value": "background_border", "label": "t:options.arrow_button_style.background_border" },
-        { "value": "icon", "label": "t:options.arrow_button_style.icon" }
+        {
+          "value": "background",
+          "label": "t:options.arrow_button_style.background"
+        },
+        {
+          "value": "border",
+          "label": "t:options.arrow_button_style.border"
+        },
+        {
+          "value": "background_border",
+          "label": "t:options.arrow_button_style.background_border"
+        },
+        {
+          "value": "icon",
+          "label": "t:options.arrow_button_style.icon"
+        }
       ],
       "default": "icon",
       "visible_if": "{{ section.settings.arrow_position != 'none' }}"
@@ -300,8 +323,14 @@
       "id": "arrow_shape",
       "label": "t:labels.arrow_shape",
       "options": [
-        { "value": "square", "label": "t:options.arrow_shape.square" },
-        { "value": "round", "label": "t:options.arrow_shape.round" }
+        {
+          "value": "square",
+          "label": "t:options.arrow_shape.square"
+        },
+        {
+          "value": "round",
+          "label": "t:options.arrow_shape.round"
+        }
       ],
       "default": "square",
       "visible_if": "{{ section.settings.arrow_position != 'none' and section.settings.arrow_button_style != 'icon' }}"
@@ -312,9 +341,18 @@
       "label": "t:labels.arrow_size",
       "info": "t:labels.arrow_size_info",
       "options": [
-        { "value": "small", "label": "t:options.size.s" },
-        { "value": "medium", "label": "t:options.size.m" },
-        { "value": "large", "label": "t:options.size.l" }
+        {
+          "value": "small",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "medium",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "large",
+          "label": "t:options.size.l"
+        }
       ],
       "default": "medium",
       "visible_if": "{{ section.settings.arrow_position != 'none' }}"
@@ -366,33 +404,42 @@
       "id": "pagination_style",
       "label": "t:sections.slideshow.settings.pagination_style.label",
       "options": [
-        { "value": "lines", "label": "t:sections.slideshow.settings.pagination_style.options__lines" },
-        { "value": "dots", "label": "t:sections.slideshow.settings.pagination_style.options__dots" },
-        { "value": "numbers", "label": "t:sections.slideshow.settings.pagination_style.options__numbers" }
+        {
+          "value": "lines",
+          "label": "t:sections.slideshow.settings.pagination_style.options__lines"
+        },
+        {
+          "value": "dots",
+          "label": "t:sections.slideshow.settings.pagination_style.options__dots"
+        },
+        {
+          "value": "numbers",
+          "label": "t:sections.slideshow.settings.pagination_style.options__numbers"
+        }
       ],
       "default": "lines",
       "visible_if": "{{ section.settings.show_pagination }}"
     },
     {
-      "type": "checkbox",
-      "id": "show_pause",
-      "label": "t:sections.slideshow.settings.show_pause.label",
-      "info": "t:sections.slideshow.settings.show_pause.info",
-      "default": true,
-      "visible_if": "{{ section.settings.autoplay }}"
-    },
-    {
       "type": "select",
       "id": "controls_position",
       "label": "t:sections.slideshow.settings.controls_position.label",
-      "info": "t:sections.slideshow.settings.controls_position.info",
       "options": [
-        { "value": "bottom_left", "label": "t:sections.slideshow.settings.controls_position.options__bottom_left" },
-        { "value": "bottom_center", "label": "t:sections.slideshow.settings.controls_position.options__bottom_center" },
-        { "value": "bottom_right", "label": "t:sections.slideshow.settings.controls_position.options__bottom_right" }
+        {
+          "value": "bottom_left",
+          "label": "t:sections.slideshow.settings.controls_position.options__bottom_left"
+        },
+        {
+          "value": "bottom_center",
+          "label": "t:sections.slideshow.settings.controls_position.options__bottom_center"
+        },
+        {
+          "value": "bottom_right",
+          "label": "t:sections.slideshow.settings.controls_position.options__bottom_right"
+        }
       ],
       "default": "bottom_center",
-      "visible_if": "{{ section.settings.show_pagination or section.settings.autoplay and section.settings.show_pause }}"
+      "visible_if": "{{ section.settings.show_pagination }}"
     },
     {
       "type": "range",
@@ -422,26 +469,77 @@
       "blocks": {
         "slide_1": {
           "type": "_slide",
-          "settings": { "content_position": "bottom_left" },
           "blocks": {
-            "eyebrow": { "type": "text", "settings": { "text": "<p>New season</p>", "style": "eyebrow", "size": "s" } },
-            "heading": { "type": "heading", "settings": { "heading": "Pieces made to be lived in", "size": "heading-2xl", "tag": "h2" } },
-            "button": { "type": "button", "settings": { "label": "Shop the collection", "link": "shopify://collections/all", "style": "primary" } }
+            "eyebrow": {
+              "type": "text",
+              "settings": {
+                "text": "<p>New season</p>",
+                "style": "eyebrow",
+                "size": "s"
+              }
+            },
+            "heading": {
+              "type": "heading",
+              "settings": {
+                "heading": "Pieces made to be lived in",
+                "size": "heading-2xl",
+                "tag": "h2"
+              }
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "Shop the collection",
+                "link": "shopify://collections/all",
+                "style": "primary"
+              }
+            }
           },
-          "block_order": ["eyebrow", "heading", "button"]
+          "block_order": [
+            "eyebrow",
+            "heading",
+            "button"
+          ]
         },
         "slide_2": {
           "type": "_slide",
-          "settings": { "content_position": "middle_center" },
           "blocks": {
-            "heading": { "type": "heading", "settings": { "heading": "Natural fibers, quiet colors", "size": "heading-2xl", "tag": "h2" } },
-            "text": { "type": "text", "settings": { "text": "<p>Use each slide for a collection, a story or a season.</p>", "style": "body", "size": "l" } },
-            "button": { "type": "button", "settings": { "label": "Browse collections", "link": "shopify://collections", "style": "secondary" } }
+            "heading": {
+              "type": "heading",
+              "settings": {
+                "heading": "Natural fibers, quiet colors",
+                "size": "heading-2xl",
+                "tag": "h2"
+              }
+            },
+            "text": {
+              "type": "text",
+              "settings": {
+                "text": "<p>Use each slide for a collection, a story or a season.</p>",
+                "style": "body",
+                "size": "l"
+              }
+            },
+            "button": {
+              "type": "button",
+              "settings": {
+                "label": "Browse collections",
+                "link": "shopify://collections",
+                "style": "secondary"
+              }
+            }
           },
-          "block_order": ["heading", "text", "button"]
+          "block_order": [
+            "heading",
+            "text",
+            "button"
+          ]
         }
       },
-      "block_order": ["slide_1", "slide_2"]
+      "block_order": [
+        "slide_1",
+        "slide_2"
+      ]
     }
   ]
 }

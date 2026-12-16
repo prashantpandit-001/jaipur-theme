@@ -1,60 +1,68 @@
-/* Slideshow: hero-style slides on a scroll-snap track. Arrows, pagination and the pause
-   button sit on the image; the slide content gets extra room on the edges they use, so
-   nothing overlaps. Root classes (sections/slideshow.liquid):
-   - slideshow--arrows-{sides|stacked_middle|stacked_bottom|bottom}, slideshow--arrows-mobile
+/* Slideshow: full-width slides with square corners that crossfade over one another, each image
+   zooming slowly while it shows. The label, heading, text and button sit at the bottom over a
+   soft gradient, aligned left or center (blocks/_slide.liquid). Root classes
+   (sections/slideshow.liquid):
+   - slideshow--arrows-{sides|cursor}, slideshow--arrows-mobile (sides on phones)
    - slideshow--controls, slideshow--controls-{bottom_left|bottom_center|bottom_right}
-   - slideshow--effect-{slide|fade|fade_zoom|reveal|parallax}; slideshow--stacked for the
-     effects that layer the slides instead of scrolling them (fade, fade_zoom, reveal)
-   Variables: --arrow-inset (distance from the edges), --arrow-box (button size),
-   --zoom-time (length of the slow zoom), --wipe-from (1 or -1, set by slideshow.js),
-   --slide-duration and --slide-fade (one change, and the plain fade used under reduced motion;
-   from the theme's motion setting). Every change uses one calm ease-out curve. */
+   - is-cursor-ready (set by slideshow.js once the cursor arrow works)
+   Variables: --arrow-inset (distance from the edges), --arrow-box (button size), --zoom-time
+   (length of the slow zoom). Slide states (slideshow.js): is-active, is-leaving, data-still. */
 .slideshow {
   --edge: max(var(--page-margin), (100% - var(--site-width)) / 2);
   --controls-inset: 1.25rem;
   --controls-size: 2.75rem;
   --arrow-room: calc(var(--arrow-inset) + var(--arrow-box) + 0.75rem);
   --slide-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
-  --slide-time: var(--slide-duration, 1000ms);
+  --slide-time: 1s;
   position: relative;
   display: block;
+  overflow: hidden;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .slideshow {
-    --slide-time: var(--slide-fade, 400ms);
-  }
-}
-
-/* While slideshow.js glides the track, snapping and CSS smoothing step aside. */
-.slideshow__track.is-animating {
-  scroll-snap-type: none;
-  scroll-behavior: auto;
+/* The slideshow takes keyboard focus for the arrow keys; the ring is drawn inside the image. */
+.slideshow:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 6px rgb(0 0 0 / 0.35);
 }
 
 .slideshow.hero--medium {
   --hero-height: 70svh;
 }
 
+/* ---------- Slides ----------
+   Each slide is a theme block, so the track's children are Shopify's block wrappers: those are
+   the grid items that share one cell. The shown slide sits on top; the one it replaces stays
+   visible beneath until the change ends. Before the script runs (and with one slide) the first
+   slide shows. Swipes are handled by slideshow.js, so vertical scrolling stays free. */
 .slideshow__track {
   display: grid;
-  grid-auto-columns: 100%;
-  grid-auto-flow: column;
-  overflow-x: auto;
-  overflow-y: hidden;
-  overscroll-behavior-x: contain;
-  scroll-snap-type: x mandatory;
-  scrollbar-width: none;
+  overflow: hidden;
+  touch-action: pan-y;
 }
 
-.slideshow__track::-webkit-scrollbar {
-  display: none;
+.slideshow__track > * {
+  grid-area: 1 / 1;
+  min-width: 0;
 }
 
 .slideshow .slideshow__slide {
   --hero-height: inherit;
-  scroll-snap-align: start;
-  scroll-snap-stop: always;
+  visibility: hidden;
+}
+
+.slideshow .slideshow__slide.is-active,
+.slideshow .slideshow__slide.is-leaving,
+.slideshow__track:not(:has(.is-active)) > :first-child .slideshow__slide {
+  visibility: visible;
+}
+
+.slideshow .slideshow__slide.is-active {
+  z-index: 2;
+}
+
+.slideshow .slideshow__slide.is-leaving {
+  z-index: 1;
 }
 
 /* Adapt to image, Fit: the other slides show their whole image inside the first slide's shape,
@@ -63,95 +71,43 @@
   object-fit: contain;
 }
 
-/* ---------- Layered effects: fade, fade with slow zoom, reveal ----------
-   The slides share one grid cell. The active slide sits on top; the one it replaces stays
-   visible underneath until the change ends. Before the script runs (and with one slide) the
-   first slide shows. Swipes are handled by slideshow.js, so vertical scrolling stays free.
-   Each slide is a theme block, so the track's children are Shopify's block wrappers: those are
-   the grid items that share the cell. */
-.slideshow--stacked .slideshow__track {
-  overflow: hidden;
-  scroll-snap-type: none;
-  touch-action: pan-y;
+/* A soft gradient behind the copy: darkest at the bottom, clear in the upper part of the image.
+   It never drops below 30% where the copy sits, so white text keeps its contrast. */
+.slideshow .hero__media::after {
+  --shade: max(var(--overlay), 0.3);
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / var(--shade)),
+    rgb(0 0 0 / calc(var(--shade) * 0.6)) 30%,
+    rgb(0 0 0 / calc(var(--shade) * 0.15)) 60%,
+    rgb(0 0 0 / 0) 85%
+  );
 }
 
-.slideshow--stacked .slideshow__track > * {
-  grid-area: 1 / 1;
-  min-width: 0;
-}
-
-.slideshow--stacked .slideshow__slide {
-  visibility: hidden;
-}
-
-.slideshow--stacked .slideshow__slide.is-active,
-.slideshow--stacked .slideshow__slide.is-leaving,
-.slideshow--stacked .slideshow__track:not(:has(.is-active)) > :first-child .slideshow__slide {
-  visibility: visible;
-}
-
-.slideshow--stacked .slideshow__slide.is-active {
-  z-index: 2;
-}
-
-.slideshow--stacked .slideshow__slide.is-leaving {
-  z-index: 1;
+/* The slide's media and copy only move with the crossfade and the zoom below. */
+.slideshow .hero__media :is(img, .hero__video, .placeholder-svg),
+.slideshow .hero__content {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* Fade: the new slide fades in over the one it replaces, which stays fully visible beneath,
-     so the change never flashes through the background. */
-  .slideshow--effect-fade .slideshow__slide.is-active:not([data-still]),
-  .slideshow--effect-fade_zoom .slideshow__slide.is-active:not([data-still]) {
+  /* Crossfade: the new slide fades in over the one it replaces. */
+  .slideshow .slideshow__slide.is-active:not([data-still]) {
     animation: slide-fade var(--slide-time) var(--slide-ease) both;
   }
 
-  /* Fade with slow zoom: the image settles from 1.04 to 1 over the whole slide. The leaving
-     slide keeps the same animation running, so it never snaps back. */
-  .slideshow--effect-fade_zoom .slideshow__slide:is(.is-active, .is-leaving) .hero__media img {
-    animation: slide-zoom var(--zoom-time) var(--slide-ease) both;
-  }
-
-  /* Reveal: the slide moves in while its image moves back the same distance, so the image
-     stays still and only its edge sweeps across. */
-  .slideshow--effect-reveal .slideshow__slide.is-active:not([data-still]) {
-    animation: slide-wipe var(--slide-time) var(--slide-ease) both;
-  }
-
-  .slideshow--effect-reveal .slideshow__slide.is-active:not([data-still]) > .hero__media {
-    animation: slide-wipe-media var(--slide-time) var(--slide-ease) both;
-  }
-
-  /* Parallax: slides scroll as usual; each image trails behind (--parallax from -1 to 1 is set
-     by slideshow.js). The slide clips the image, so no edge ever shows. */
-  .slideshow--effect-parallax .slideshow__slide > .hero__media {
-    transform: translateX(calc(var(--parallax, 0) * -35%));
-  }
-
-  /* The copy of the incoming slide follows a moment later: each line fades in with a small
-     rise, one after the other. */
-  .slideshow__slide.is-active:not([data-still]) .hero__content > * {
-    animation: slide-copy calc(var(--slide-time) * 0.8) var(--slide-ease) both;
-    animation-delay: calc(var(--slide-time) * 0.35 + var(--copy-step, 0ms));
-  }
-
-  .slideshow__slide .hero__content > :nth-child(2) {
-    --copy-step: 90ms;
-  }
-
-  .slideshow__slide .hero__content > :nth-child(3) {
-    --copy-step: 180ms;
-  }
-
-  .slideshow__slide .hero__content > :nth-child(n + 4) {
-    --copy-step: 270ms;
+  /* Slow zoom from 1 to 1.15 while the slide shows. The leaving slide keeps the same animation,
+     so it never snaps back while it fades out. */
+  .slideshow .slideshow__slide:is(.is-active, .is-leaving) .hero__media :is(img, .hero__video, .placeholder-svg),
+  .slideshow__track:not(:has(.is-active)) > :first-child .hero__media :is(img, .hero__video, .placeholder-svg) {
+    animation: slide-zoom var(--zoom-time) cubic-bezier(0.33, 0, 0.67, 1) both;
   }
 }
 
-/* Reduced motion: every effect is a short plain fade (slideshow.js layers the slides). */
+/* Reduced motion: the slide changes at once, without zoom (base.css stops every animation). */
 @media (prefers-reduced-motion: reduce) {
-  .slideshow--stacked .slideshow__slide.is-active:not([data-still]) {
-    animation: slide-fade var(--slide-time) linear both;
+  .slideshow {
+    --slide-time: 0s;
   }
 }
 
@@ -163,34 +119,15 @@
 
 @keyframes slide-zoom {
   from {
-    transform: scale(1.04);
+    transform: scale(1);
   }
 
   to {
-    transform: scale(1);
+    transform: scale(1.15);
   }
 }
 
-@keyframes slide-wipe {
-  from {
-    transform: translateX(calc(var(--wipe-from, 1) * 100%));
-  }
-}
-
-@keyframes slide-wipe-media {
-  from {
-    transform: translateX(calc(var(--wipe-from, 1) * -100%));
-  }
-}
-
-@keyframes slide-copy {
-  from {
-    opacity: 0;
-    transform: translateY(0.75rem);
-  }
-}
-
-/* ---------- Room for the arrows and controls inside each slide ---------- */
+/* ---------- Room for the arrows and pagination inside each slide ---------- */
 .slideshow .hero__overlay {
   inline-size: 100%;
   padding-inline: max(var(--edge), var(--room-start, 0px)) max(var(--edge), var(--room-end, 0px));
@@ -205,19 +142,6 @@
   .slideshow--arrows-sides {
     --room-start: var(--arrow-room);
     --room-end: var(--arrow-room);
-  }
-
-  .slideshow--arrows-stacked_middle,
-  .slideshow--arrows-stacked_bottom {
-    --room-end: var(--arrow-room);
-  }
-
-  .slideshow--arrows-bottom {
-    --room-bottom: var(--arrow-room);
-  }
-
-  .slideshow--arrows-bottom.slideshow--controls {
-    --room-bottom: max(var(--arrow-room), calc(var(--controls-inset) + var(--controls-size) + 0.75rem));
   }
 }
 
@@ -238,13 +162,14 @@
   }
 }
 
-/* ---------- Arrows ---------- */
+/* ---------- Arrows: middle left and right ---------- */
 .slideshow__arrows {
   position: absolute;
   inset: 0;
-  z-index: 2;
+  z-index: 3;
   display: none;
-  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
   padding: var(--arrow-inset);
   pointer-events: none;
 }
@@ -254,8 +179,7 @@
 }
 
 /* On the image a bare or outlined arrow is white with a soft shadow, readable on light photos. */
-.slideshow__arrows .arrow-button--icon,
-.slideshow__arrows .arrow-button--border {
+.slideshow :is(.slideshow__arrows, .slideshow__cursor) :is(.arrow-button--icon, .arrow-button--border) {
   --arrow-color-auto: #fff;
   filter: drop-shadow(0 1px 3px rgb(0 0 0 / 0.35));
 }
@@ -264,49 +188,72 @@
   .slideshow__arrows {
     display: flex;
   }
-
-  .slideshow--arrows-sides .slideshow__arrows {
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  /* Stacked: Next above Previous (column-reverse keeps Previous first for keyboard users). */
-  .slideshow--arrows-stacked_middle .slideshow__arrows,
-  .slideshow--arrows-stacked_bottom .slideshow__arrows {
-    flex-direction: column-reverse;
-    align-items: flex-end;
-    justify-content: center;
-  }
-
-  .slideshow--arrows-stacked_bottom .slideshow__arrows {
-    justify-content: flex-start;
-  }
-
-  .slideshow--arrows-bottom .slideshow__arrows {
-    align-items: flex-end;
-    justify-content: flex-end;
-  }
 }
 
 @media (max-width: 749px) {
   .slideshow--arrows-mobile .slideshow__arrows {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
     padding: var(--arrow-inset-mobile);
   }
 }
 
-/* ---------- Pagination and pause ---------- */
+/* ---------- Cursor arrow ----------
+   With a mouse, the pointer becomes the arrow (slideshow.js moves it and sets its direction).
+   Links, buttons and form fields keep their normal pointer; the arrow hides over them. On touch
+   screens nothing shows: visitors swipe. */
+.slideshow__cursor {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .slideshow--arrows-cursor.is-cursor-ready {
+    cursor: none;
+  }
+
+  .slideshow--arrows-cursor.is-cursor-ready :is(a[href], button, label, summary, [role='button']) {
+    cursor: pointer;
+  }
+
+  .slideshow--arrows-cursor.is-cursor-ready :is(input, select, textarea) {
+    cursor: auto;
+  }
+
+  .is-cursor-ready .slideshow__cursor:not([hidden]) {
+    /* Physical corner: slideshow.js moves it by screen coordinates in every language. */
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 3;
+    display: block;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .is-cursor-ready .slideshow__cursor.is-visible {
+    opacity: 1;
+  }
+
+  .slideshow__cursor .arrow-button {
+    translate: -50% -50%;
+    cursor: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .slideshow__cursor {
+    transition: opacity var(--hover-duration) var(--motion-ease);
+  }
+}
+
+/* ---------- Pagination ---------- */
 .slideshow__controls {
   position: absolute;
   inset-inline: var(--edge);
   inset-block-end: var(--controls-inset);
-  z-index: 2;
+  z-index: 3;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 0.25rem;
   color: #fff;
   filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.3));
   pointer-events: none;
@@ -322,17 +269,6 @@
 
 .slideshow__controls > * {
   pointer-events: auto;
-}
-
-/* Bottom right shares its corner with bottom or stacked bottom arrows: move clear of them. */
-@media (min-width: 750px) {
-  .slideshow--controls-bottom_right.slideshow--arrows-bottom .slideshow__controls {
-    inset-inline-end: max(var(--edge), calc(var(--arrow-inset) + var(--arrow-box) * 2 + 1.5rem));
-  }
-
-  .slideshow--controls-bottom_right.slideshow--arrows-stacked_bottom .slideshow__controls {
-    inset-inline-end: max(var(--edge), calc(var(--arrow-inset) + var(--arrow-box) + 0.75rem));
-  }
 }
 
 .slideshow__pagination {
@@ -396,58 +332,6 @@
   text-decoration: underline;
   text-underline-offset: 0.35em;
   opacity: 1;
-}
-
-/* Pause: a 32px round button with a thin white border inside a 44px tap area. */
-.slideshow__pause {
-  position: relative;
-  display: grid;
-  place-items: center;
-  inline-size: var(--controls-size);
-  block-size: var(--controls-size);
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-}
-
-.slideshow__pause::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  inline-size: 2rem;
-  block-size: 2rem;
-  margin: auto;
-  border: 1px solid rgb(255 255 255 / 0.8);
-  border-radius: 50%;
-  transition: background-color var(--hover-duration) var(--motion-ease);
-}
-
-.slideshow__pause:hover::before {
-  background-color: rgb(255 255 255 / 0.15);
-}
-
-.slideshow__pause:focus-visible {
-  outline: 1px solid currentColor;
-  outline-offset: 0;
-  box-shadow: none;
-}
-
-.slideshow__pause .icon {
-  position: relative;
-  inline-size: 0.875rem;
-  block-size: 0.875rem;
-}
-
-.slideshow__pause .slideshow__icon-play,
-.slideshow__pause.is-paused .slideshow__icon-pause {
-  display: none;
-}
-
-.slideshow__pause.is-paused .slideshow__icon-play {
-  display: contents;
 }
 
 @media (prefers-reduced-motion: no-preference) {
