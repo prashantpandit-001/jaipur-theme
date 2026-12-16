@@ -1365,6 +1365,23 @@ a:focus-visible > .media--zoom img {
   animation: none;
 }
 
+/* The first screen waits, hidden, until the script has set its starting states, so it animates
+   in without showing first (.motion-pending: snippets/motion-scripts.liquid, for 2.5s at most).
+   The same elements the script animates; prices, forms and Add to cart never wait. */
+html.motion-pending
+  :is(#main-content, .shopify-section-group-footer-group)
+  :is(h1, h2, h3, h4, h5, h6, p, blockquote, .button, .button-link, .media, .hero__media, video):not(
+    :is(shop-card, .card, slide-show, slide-rail, hover-banner, .marquee, .carousel-track, media-viewer, .gallery, form, buy-form, .sticky-buy, .price, .gift-card__balance, dialog, details, [data-motion='none']) *,
+    button[type='submit'],
+    button[form],
+    .price,
+    .gift-card__balance
+  ),
+html.motion-pending :is(#main-content, .shopify-section-group-footer-group) :is(shop-card, .article-card, .testimonial-card, .mini-card) .media,
+html.motion-pending slide-show .hero__content > * {
+  visibility: hidden;
+}
+
 /* ---------- Pagination ----------
    Page numbers: one joined box, like the cart quantity stepper. 1px cells in the scheme's
    Secondary text at 45% (--color-muted-border), 44px tap areas, the current page inverted.

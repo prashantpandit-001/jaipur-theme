@@ -17,6 +17,7 @@
     {{ 'gift-card.css' | asset_url | stylesheet_tag }}
     <script src="{{ 'vendor/qrcode.js' | shopify_asset_url }}" defer></script>
     <script src="{{ 'gift-card.js' | asset_url }}" type="module"></script>
+    {%- render 'motion-scripts' -%}
     {{ content_for_header }}
   </head>
 

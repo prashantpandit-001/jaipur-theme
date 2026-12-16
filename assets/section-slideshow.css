@@ -155,6 +155,13 @@
   }
 }
 
+/* With the motion script (assets/theme-motion.js), GSAP eases each new slide's image and brings in
+   its copy instead; the change between slides itself stays here. */
+html.has-motion .slideshow__slide.is-active .hero__content > *,
+html.has-motion .slideshow .slideshow__slide:is(.is-active, .is-leaving) .hero__media img {
+  animation: none;
+}
+
 @keyframes slide-fade {
   from {
     opacity: 0;

@@ -412,6 +412,23 @@
         "content": "t:settings_schema.art_direction.settings.paragraph.content"
       },
       {
+        "type": "select",
+        "id": "motion_style",
+        "label": "t:settings_schema.art_direction.settings.motion_style.label",
+        "info": "t:settings_schema.art_direction.settings.motion_style.info",
+        "options": [
+          {
+            "value": "gsap_scroll_zoom",
+            "label": "t:settings_schema.art_direction.settings.motion_style.options__gsap_scroll_zoom"
+          },
+          {
+            "value": "none",
+            "label": "t:settings_schema.art_direction.settings.motion_style.options__none"
+          }
+        ],
+        "default": "gsap_scroll_zoom"
+      },
+      {
         "type": "checkbox",
         "id": "smooth_scroll",
         "label": "t:settings_schema.art_direction.settings.smooth_scroll.label",

@@ -383,7 +383,13 @@
       "name": "Art direction",
       "settings": {
         "paragraph": {
-          "content": "These settings shape scrolling, corners and the signup form across the store."
+          "content": "These settings shape motion, scrolling, corners and the signup form across the store."
+        },
+        "motion_style": {
+          "label": "Motion",
+          "info": "GSAP scroll zoom: headings, text, images and cards animate in as they appear, images zoom with the scroll, and menus and drawers unfold. None turns all of it off. Visitors who prefer reduced motion never see it.",
+          "options__gsap_scroll_zoom": "GSAP scroll zoom",
+          "options__none": "None"
         },
         "smooth_scroll": {
           "label": "Smooth scrolling",
