@@ -429,11 +429,14 @@ a {
    Height: min-height is --button-height; the vertical padding only matters when a label wraps,
    and the side padding scales with the height (2rem at Medium).
    Colors: each variant names its rest colors (--button-bg|fg|border) and hover colors
-   (--button-hover-bg|fg|border); a primary button's hover is its own pair inverted (the label color
-   behind the button color), which every scheme keeps readable. Primary buttons follow
-   <html data-button-hover>: fill (default) sweeps the hover color in from the start edge, invert
-   changes to it, lift raises the button 2px with a faint tint. Secondary and outline buttons always change color and border softly; lift
-   raises them too. Reduced motion keeps only a plain color change. */
+   (--button-hover-bg|fg|border); every hover is a solid pair the scheme keeps readable: a primary
+   button inverts (the label color behind the button color), secondary and outline buttons fill with
+   the scheme's text color and turn their label to its background color (a secondary label color may
+   be translucent, so it never becomes the fill). All buttons follow
+   <html data-button-hover>: fill (default) sweeps the hover color in from the start edge in 0.3s
+   while the label color changes with it, invert changes to it, lift raises the button 2px with a
+   faint tint. Keyboard focus shows the same fill plus a 2px ring. Reduced motion keeps only a plain
+   color change. */
 .button {
   --button-bg: var(--color-button);
   --button-fg: var(--color-button-text);
@@ -477,8 +480,8 @@ a {
   --button-bg: transparent;
   --button-fg: var(--color-secondary-button-text);
   --button-border: var(--color-secondary-button-text);
-  --button-hover-bg: color-mix(in srgb, var(--color-foreground) 6%, transparent);
-  --button-hover-fg: var(--color-foreground);
+  --button-hover-bg: var(--color-foreground);
+  --button-hover-fg: var(--color-background);
   --button-hover-border: var(--color-foreground);
 }
 
@@ -486,28 +489,41 @@ a {
   --button-bg: transparent;
   --button-fg: var(--color-foreground);
   --button-border: var(--color-border);
-  --button-hover-bg: color-mix(in srgb, var(--color-foreground) 4%, transparent);
-  --button-hover-fg: var(--color-foreground);
+  --button-hover-bg: var(--color-foreground);
+  --button-hover-fg: var(--color-background);
   --button-hover-border: var(--color-foreground);
 }
 
-/* Hover only where a pointer can hover: on touch screens a tap would leave it stuck. */
+/* Hover only where a pointer can hover: on touch screens a tap would leave it stuck. Keyboard focus
+   shows the same state, so the fill is never mouse only. */
+:root:not([data-button-hover='invert'], [data-button-hover='lift'])
+  .button:focus-visible:not(:disabled, [aria-disabled='true']) {
+  --button-fg: var(--button-hover-fg);
+  --button-border: var(--button-hover-border);
+  background-size: 100% 100%;
+}
+
+:root[data-button-hover='invert'] .button:focus-visible:not(:disabled, [aria-disabled='true']) {
+  --button-bg: var(--button-hover-bg);
+  --button-fg: var(--button-hover-fg);
+  --button-border: var(--button-hover-border);
+}
+
 @media (hover: hover) {
   :root:not([data-button-hover='invert'], [data-button-hover='lift'])
-    .button:not(.button--secondary, .button--outline):hover:not(:disabled, [aria-disabled='true']) {
+    .button:hover:not(:disabled, [aria-disabled='true']) {
     --button-fg: var(--button-hover-fg);
     --button-border: var(--button-hover-border);
     background-size: 100% 100%;
   }
 
-  :root[data-button-hover='invert'] .button:hover:not(:disabled, [aria-disabled='true']),
-  .button:is(.button--secondary, .button--outline):hover:not(:disabled, [aria-disabled='true']) {
+  :root[data-button-hover='invert'] .button:hover:not(:disabled, [aria-disabled='true']) {
     --button-bg: var(--button-hover-bg);
     --button-fg: var(--button-hover-fg);
     --button-border: var(--button-hover-border);
   }
 
-  :root[data-button-hover='lift'] .button:not(.button--secondary, .button--outline):hover:not(:disabled, [aria-disabled='true']) {
+  :root[data-button-hover='lift'] .button:hover:not(:disabled, [aria-disabled='true']) {
     --button-border: var(--button-hover-border);
     background-image: linear-gradient(color-mix(in srgb, var(--button-hover-bg) 12%, transparent) 0 0);
     background-size: 100% 100%;
@@ -541,9 +557,14 @@ a {
     transition-property: background-color, color, border-color;
   }
 
+  :root:not([data-button-hover='invert'], [data-button-hover='lift'])
+    .button:focus-visible:not(:disabled, [aria-disabled='true']) {
+    --button-bg: var(--button-hover-bg);
+  }
+
   @media (hover: hover) {
     :root:not([data-button-hover='invert'], [data-button-hover='lift'])
-      .button:not(.button--secondary, .button--outline):hover:not(:disabled, [aria-disabled='true']) {
+      .button:hover:not(:disabled, [aria-disabled='true']) {
       --button-bg: var(--button-hover-bg);
     }
   }

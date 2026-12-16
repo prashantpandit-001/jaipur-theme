@@ -434,7 +434,7 @@
         },
         "button_hover": {
           "label": "Button hover effect",
-          "info": "Fill sweep slides the hover color in. Invert changes to it. Subtle lift raises the button slightly. Secondary buttons change color and border softly. Shown only with a mouse or trackpad; reduced motion keeps a plain color change.",
+          "info": "Fill sweep slides the hover color in from the left in 0.3s while the label color changes with it, on every button. Invert changes to it. Subtle lift raises the button slightly. Keyboard focus shows the same state with a clear outline. Shown on hover only with a mouse or trackpad; reduced motion keeps a plain color change.",
           "options__1": {
             "label": "Fill sweep"
           },
