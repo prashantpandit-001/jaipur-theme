@@ -14,8 +14,9 @@
  *   after the menu unfolds.
  * - Drawers and popups slide or fade out before they close (they open by CSS).
  *
- * Image scroll zoom (zoom): images zoom from 1 to 1.15 as the page scrolls down and back as it
- * scrolls up, inside their frames; only images on screen are updated, once per animation frame.
+ * Image scroll zoom (zoom): each image is at scale 1 when its section is centered on the screen and
+ * zooms to 1.15 as the section moves away, up or down, inside its frame (ScrollZoom below); only
+ * images on screen are updated, once per animation frame.
  *
  * Both run on content added later (theme editor sections, filtering, Load more). Prices, forms with
  * their errors and Add to cart, slideshows and galleries are never touched; product cards only zoom
@@ -144,29 +145,46 @@ class TextReveal {
   }
 }
 
-/** Image scroll zoom: on-screen images scale with their frame's place in the viewport. */
+/**
+ * Image scroll zoom: each image is at scale 1 when its section's center is at the screen's center,
+ * and zooms gradually to 1.15 as the section moves away, up or down: 1.15 to 1 as it comes into
+ * view, 1 to 1.15 as it leaves. A section taller than the screen stays at 1 while it covers the
+ * screen's center. Where the page cannot scroll a section to the center (the first section at the
+ * top), its resting point is as close as the page scrolls, so it still shows at 1 there; the last
+ * section stays at 1 from its center to the bottom of the page. The scale eases toward the scroll position each frame, so it moves smoothly;
+ * it zooms from the image's center, inside its frame. Only images on screen are updated.
+ */
 class ScrollZoom {
   constructor() {
     /** @type {Set<HTMLElement>} */
     this.watched = new Set();
     /** @type {Set<HTMLElement>} */
     this.visible = new Set();
+    /** @type {WeakMap<HTMLElement, number>} The scale each image shows now. */
+    this.scales = new WeakMap();
     this.frame = 0;
     this.abort = new AbortController();
     this.observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         const image = /** @type {HTMLElement} */ (entry.target);
-        if (entry.isIntersecting) this.visible.add(image);
-        else {
+        if (entry.isIntersecting) {
+          this.visible.add(image);
+          // Starts from where the scroll puts it, not from where it was when it left.
+          this.scales.delete(image);
+        } else {
           this.visible.delete(image);
-          this.update(image);
         }
       });
       this.request();
     });
     const { signal } = this.abort;
-    window.addEventListener('scroll', () => this.request(), { passive: true, signal });
-    window.addEventListener('resize', () => this.request(), { passive: true, signal });
+    const request = () => this.request();
+    window.addEventListener('scroll', request, { passive: true, signal });
+    window.addEventListener('resize', request, { passive: true, signal });
+    // Images that load later and sections that change move everything below them.
+    document.addEventListener('load', request, { capture: true, signal });
+    document.addEventListener('shopify:section:load', request, { signal });
+    document.addEventListener('shopify:section:unload', request, { signal });
   }
 
   /** @param {Element} node */
@@ -177,23 +195,71 @@ class ScrollZoom {
       this.watched.add(image);
       this.observer.observe(image);
     });
+    this.request();
   }
 
   request() {
     if (this.frame) return;
     this.frame = window.requestAnimationFrame(() => {
       this.frame = 0;
-      this.visible.forEach((image) => this.update(image));
+      if (this.update()) this.request();
     });
   }
 
-  /** 1 when the frame's top enters at the bottom of the screen, 1.15 when its bottom leaves at the top. @param {HTMLElement} image */
-  update(image) {
-    const frame = image.closest('.media, .hero__media') ?? image;
-    const box = frame.getBoundingClientRect();
+  /** Moves every image on screen toward its scale; true while any is still on its way. */
+  update() {
     const height = window.innerHeight;
-    const progress = Math.min(1, Math.max(0, (height - box.top) / (height + box.height)));
-    image.style.transform = `scale(${(1 + ZOOM * progress).toFixed(4)})`;
+    const scroll = window.scrollY;
+    const maxScroll = Math.max(0, document.documentElement.scrollHeight - height);
+    /** @type {Map<Element, number>} One measure per section per frame. */
+    const targets = new Map();
+    // The last section of the page content and of the footer rest until the end of the page.
+    const last = [
+      [...document.querySelectorAll('#main-content > .shopify-section')].pop(),
+      [...document.querySelectorAll('.shopify-section-group-footer-group')].pop(),
+    ];
+    let moving = false;
+    this.visible.forEach((image) => {
+      const section = image.closest('.shopify-section') ?? image.closest('.media, .hero__media') ?? image;
+      let target = targets.get(section);
+      if (target === undefined) {
+        target = this.target(section.getBoundingClientRect(), scroll, height, maxScroll, last.includes(section));
+        targets.set(section, target);
+      }
+      const current = this.scales.get(image);
+      // New on screen: straight to its scale. Otherwise a step of the way, so it moves smoothly.
+      let next = current === undefined ? target : current + (target - current) * 0.2;
+      if (Math.abs(target - next) < 0.0005) next = target;
+      else moving = true;
+      if (next !== current) {
+        this.scales.set(image, next);
+        image.style.transform = `scale(${next.toFixed(4)})`;
+      }
+    });
+    return moving;
+  }
+
+  /**
+   * The scale for a section: 1 within its resting span of scroll positions, rising to 1.15 at the
+   * point where it has just come in at the bottom (scrolling up from it) or just left at the top.
+   * The page's last section rests from its center to the end of the page, so it shows at 1 when
+   * the page is scrolled to the bottom.
+   * @param {DOMRect} box @param {number} scroll @param {number} height @param {number} maxScroll
+   * @param {boolean} last
+   */
+  target(box, scroll, height, maxScroll, last) {
+    const top = box.top + scroll;
+    const bottom = box.bottom + scroll;
+    const clamp = (/** @type {number} */ value) => Math.min(maxScroll, Math.max(0, value));
+    // Resting span: the center at the screen's center, or, for a section taller than the screen,
+    // every position where it covers the center. As close as the page can scroll.
+    const tall = box.height > height;
+    const start = clamp(tall ? top - height / 2 : (top + bottom) / 2 - height / 2);
+    const end = last ? maxScroll : clamp(tall ? bottom - height / 2 : start);
+    let away = 0;
+    if (scroll < start) away = (start - scroll) / Math.max(1, start - (top - height));
+    else if (scroll > end) away = (scroll - end) / Math.max(1, bottom - end);
+    return 1 + ZOOM * Math.min(1, away);
   }
 
   prune() {
