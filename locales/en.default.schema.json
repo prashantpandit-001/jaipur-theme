@@ -387,8 +387,9 @@
         },
         "motion_style": {
           "label": "Motion",
-          "info": "GSAP scroll zoom: headings, text, images and cards animate in as they appear, images zoom with the scroll, and menus and drawers unfold. None turns all of it off. Visitors who prefer reduced motion never see it.",
-          "options__gsap_scroll_zoom": "GSAP scroll zoom",
+          "info": "Smooth reveal: labels, headings, text and buttons fade up as they appear, menus unfold and drawers slide. Image scroll zoom: images zoom in as the page scrolls down and out as it scrolls up. None turns motion off. Visitors who prefer reduced motion never see it.",
+          "options__smooth_reveal": "Smooth reveal",
+          "options__image_scroll_zoom": "Image scroll zoom",
           "options__none": "None"
         },
         "smooth_scroll": {

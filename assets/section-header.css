@@ -353,9 +353,45 @@
   transition: opacity 200ms var(--motion-ease);
 }
 
-/* With the motion script (assets/theme-motion.js), menus fade and slide by GSAP instead. */
-html.has-motion :is(.dropdown__panel, .mega__panel) {
+/* Motion (Theme settings > Art direction > Motion). Smooth reveal: a menu unfolds from the top in
+   0.45s, then its links and images fade in one by one (assets/theme-motion.js gives each its
+   --menu-delay); it closes with a 0.2s fade. The other motion settings show and hide menus at once. */
+html:not([data-motion-style='reveal']) :is(.dropdown__panel, .mega__panel) {
   transition: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-motion-style='reveal'] :is(.dropdown__panel, .mega__panel) {
+    transition:
+      opacity 0.2s var(--reveal-ease),
+      visibility 0s linear 0.2s;
+  }
+
+  [data-motion-style='reveal'] [aria-expanded='true'] + :is(.dropdown__panel, .mega__panel) {
+    transition: none;
+    animation: menu-unfold 0.45s var(--reveal-ease) backwards;
+  }
+
+  [data-motion-style='reveal'] [aria-expanded='true'] + :is(.dropdown__panel, .mega__panel) [data-menu-item] {
+    animation: menu-item-in 0.35s var(--reveal-ease) calc(0.2s + var(--menu-delay, 0s)) backwards;
+  }
+}
+
+@keyframes menu-unfold {
+  from {
+    clip-path: inset(0 0 100% 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes menu-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

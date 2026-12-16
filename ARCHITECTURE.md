@@ -24,13 +24,13 @@ Tokens are rendered in `snippets/css-variables.liquid` from theme settings.
 | Typography | `--font-heading-family/weight/style`, `--font-body-family/weight/style`, `--font-heading-scale`, `--font-body-scale`, `--heading-letter-spacing`, `--heading-text-transform` |
 | Layout | `--site-width`, `--page-margin`, `--section-space`, `--grid-gap`, `--radius-button`, `--radius-input`, `--radius-card` |
 | Color (per scheme) | `--color-background`, `--color-foreground`, `--color-muted`, `--color-accent`, `--color-button`, `--color-button-text`, `--color-secondary-button`, `--color-border`, `--color-badge-sale`, `--color-badge-text` |
-| Art direction | `--motion-duration` (lively 0.35s / slow 0.9s); dividers and section borders are 1px lines in the scheme's border color; signup form style (`signup_style`: bordered in Jaipur, underline in Udaipur) styles the one shared `newsletter-form` snippet |
+| Art direction | `--motion-duration` (400ms, small interface changes) and `--reveal-ease` (Smooth reveal); dividers and section borders are 1px lines in the scheme's border color; signup form style (`signup_style`: bordered in Jaipur, underline in Udaipur) styles the one shared `newsletter-form` snippet |
 
 Color schemes use Shopify's `color_scheme_group`; every section has a `color_scheme` setting and outputs `class="color-{{ section.settings.color_scheme }}"`.
 
 Art direction is driven by theme settings, not by duplicated code. Media has square corners in both presets, and dividers are always plain 1px lines.
 - `card_style`: `editorial` (hover image swap, overlaid badges, quick add) or `minimal` (text below, size list on hover).
-- `motion_style`: `lively`, `slow`, `none`.
+- `motion_style`: `smooth_reveal` (Udaipur), `image_scroll_zoom` (Jaipur) or `none`; one at a time, no library. `snippets/motion-scripts.liquid` sets `html[data-motion-style]` (`reveal` or `zoom`) and loads `assets/theme-motion.js` (IntersectionObserver, requestAnimationFrame); the animations are CSS keyframes in `base.css` and `section-header.css`. Smooth reveal fades up labels, headings, text and buttons 0.12s apart, unfolds menus (0.45s) and slides drawers and popups (0.4s); Image scroll zoom scales on-screen images 1 to 1.15 inside their frames. Prices, forms and Add to cart never wait; content shows without JavaScript and after a 3s failsafe; reduced motion turns it all off.
 - Carousel and slideshow arrows: one button snippet (`arrow-button`) and one stylesheet (`component-arrow-button.css`) serve the featured collection, collection list and slideshow. Each section exposes the same arrow settings (button style, shape, size, icon, background and border colors, border width); `arrow-button-style` writes the color variables.
 - Header section `layout`: `center_mega` (centered logo, mega menu with image tiles) or `left_drawer` (left logo, minimal links, slide-in drawer).
 

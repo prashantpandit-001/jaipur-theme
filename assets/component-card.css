@@ -65,10 +65,12 @@ viewed-products {
   scroll-snap-stop: always;
 }
 
+/* Hover zoom uses the scale property, so it adds to Image scroll zoom (a transform) instead of
+   replacing it. */
 .card__image {
   transition:
     opacity var(--hover-duration) var(--motion-ease),
-    transform calc(var(--hover-duration) * 2) var(--motion-ease);
+    scale calc(var(--hover-duration) * 2) var(--motion-ease);
 }
 
 .card__image--secondary {
@@ -92,7 +94,7 @@ viewed-products {
   }
 
   .card:hover .card__image {
-    transform: scale(1.03);
+    scale: 1.03;
   }
 }
 

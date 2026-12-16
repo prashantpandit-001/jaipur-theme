@@ -1,26 +1,42 @@
 {%- doc -%}
-  Loads the theme's motion (Theme settings > Art direction > Motion), in every layout's head:
-  GSAP with ScrollTrigger and SplitText, then assets/theme-motion.js, once and deferred. Motion
-  None loads nothing. A saved value from before the two options (Lively, Slow fade) counts as GSAP
-  scroll zoom.
+  Loads the theme's motion (Theme settings > Art direction > Motion), in every layout's head, with
+  no library: assets/theme-motion.js, once. Motion None loads nothing.
 
-  The small inline script holds the first screen hidden (.motion-pending, assets/base.css) until
-  theme-motion.js has set its starting states, so it animates in without showing first. If the
-  scripts never run, the page shows after 2.5 seconds; without JavaScript, or for visitors who
-  prefer reduced motion, it is never hidden.
+  The inline script sets html[data-motion-style] ("reveal" or "zoom"), which the motion CSS keys
+  on. For Smooth reveal it also adds .motion-reveal, so text that fades up waits hidden from the
+  first paint (assets/base.css); if theme-motion.js has not started within 3 seconds the class
+  goes again and everything shows. Without JavaScript, or for visitors who prefer reduced motion,
+  nothing is hidden.
+
+  A saved value from an earlier version of the setting counts as Smooth reveal, the default.
 
   @example
   {% render 'motion-scripts' %}
 {%- enddoc -%}
-{%- if settings.motion_style != 'none' -%}
+{%- liquid
+  case settings.motion_style
+    when 'none'
+      assign motion = 'none'
+    when 'image_scroll_zoom'
+      assign motion = 'zoom'
+    else
+      assign motion = 'reveal'
+  endcase
+-%}
+{%- unless motion == 'none' -%}
   <script>
-    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.documentElement.classList.add('motion-pending');
-      window.setTimeout(() => document.documentElement.classList.remove('motion-pending'), 2500);
-    }
+    (() => {
+      const root = document.documentElement;
+      root.dataset.motionStyle = '{{ motion }}';
+      {%- if motion == 'reveal' %}
+        if (window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+          root.classList.add('motion-reveal');
+          window.setTimeout(() => {
+            if (!('motionReady' in root.dataset)) root.classList.remove('motion-reveal');
+          }, 3000);
+        }
+      {%- endif %}
+    })();
   </script>
-  <script src="{{ 'gsap.js' | asset_url }}" defer></script>
-  <script src="{{ 'gsap-scroll-trigger.js' | asset_url }}" defer></script>
-  <script src="{{ 'gsap-split-text.js' | asset_url }}" defer></script>
   <script src="{{ 'theme-motion.js' | asset_url }}" type="module"></script>
-{%- endif -%}
+{%- endunless -%}

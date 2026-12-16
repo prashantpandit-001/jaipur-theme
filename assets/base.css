@@ -1284,19 +1284,21 @@ a:focus-visible > .media--zoom img {
   overscroll-behavior: contain;
 }
 
+/* Drawers slide in and popups fade in only with Motion: Smooth reveal (0.4s); theme-motion.js plays
+   the way out. Other motion settings open them at once. */
 @media (prefers-reduced-motion: no-preference) {
-  .drawer[open] {
-    animation: drawer-in var(--motion-duration) var(--motion-ease);
+  [data-motion-style='reveal'] .drawer[open] {
+    animation: drawer-in 0.4s var(--reveal-ease);
   }
 
-  .drawer--start[open] {
+  [data-motion-style='reveal'] .drawer--start[open] {
     animation-name: drawer-in-start;
   }
 
-  .modal[open],
-  .drawer[open]::backdrop,
-  .modal[open]::backdrop {
-    animation: fade-in var(--motion-duration) var(--motion-ease);
+  [data-motion-style='reveal'] .modal[open],
+  [data-motion-style='reveal'] .drawer[open]::backdrop,
+  [data-motion-style='reveal'] .modal[open]::backdrop {
+    animation: fade-in 0.4s var(--reveal-ease);
   }
 }
 
@@ -1312,11 +1314,11 @@ a:focus-visible > .media--zoom img {
   }
 }
 
-[dir='rtl'] .drawer[open] {
+[dir='rtl'][data-motion-style='reveal'] .drawer[open] {
   animation-name: drawer-in-start;
 }
 
-[dir='rtl'] .drawer--start[open] {
+[dir='rtl'][data-motion-style='reveal'] .drawer--start[open] {
   animation-name: drawer-in;
 }
 
@@ -1326,29 +1328,92 @@ a:focus-visible > .media--zoom img {
   }
 }
 
-/* ---------- Motion (assets/theme-motion.js, GSAP) ----------
-   Once the script runs (.has-motion), it slides and fades drawers and popups itself, so their CSS
-   entry here stands down; the backdrop keeps its fade. Without the script, or with reduced motion,
-   the CSS above (or nothing) applies. */
-.has-motion :is(.drawer, .modal)[open] {
-  animation: none;
+/* ---------- Motion (Theme settings > Art direction > Motion) ----------
+   snippets/motion-scripts.liquid sets html[data-motion-style]: reveal (Smooth reveal) or zoom
+   (Image scroll zoom); None sets nothing. Only transform, opacity and clip-path animate.
+
+   Smooth reveal: labels, headings, text and buttons in the page and footer wait hidden while html
+   has .motion-reveal, then fade up in page order, 0.12s apart, as assets/theme-motion.js marks
+   them [data-revealed]. Keep the lists in step with TEXT and SKIP there. Prices, forms with their
+   errors and Add to cart, product cards, slideshows and galleries never wait; nor does text with
+   keyboard focus in it. */
+:root {
+  --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* The first screen waits, hidden, until the script has set its starting states, so it animates
-   in without showing first (.motion-pending: snippets/motion-scripts.liquid, for 2.5s at most).
-   The same elements the script animates; prices, forms and Add to cart never wait. */
-html.motion-pending
-  :is(#main-content, .shopify-section-group-footer-group)
-  :is(h1, h2, h3, h4, h5, h6, p, blockquote, .button, .button-link, .media, .hero__media, video):not(
-    :is(shop-card, .card, slide-show, slide-rail, hover-banner, .marquee, .carousel-track, media-viewer, .gallery, form, buy-form, .sticky-buy, .price, .gift-card__balance, dialog, details, [data-motion='none']) *,
-    button[type='submit'],
-    button[form],
-    .price,
-    .gift-card__balance
-  ),
-html.motion-pending :is(#main-content, .shopify-section-group-footer-group) :is(shop-card, .article-card, .testimonial-card, .mini-card) .media,
-html.motion-pending slide-show .hero__content > * {
-  visibility: hidden;
+@media (prefers-reduced-motion: no-preference) {
+  html.motion-reveal
+    :is(#main-content, .shopify-section-group-footer-group)
+    :is(h1, h2, h3, h4, h5, h6, p, blockquote, .label, .eyebrow, .button, .button-link, .rte > ul, .rte > ol):not(
+      [data-revealed],
+      :focus-within,
+      :is(
+          shop-card,
+          .card,
+          .mini-card,
+          slide-show,
+          slide-rail,
+          hover-banner,
+          .marquee,
+          .carousel-track,
+          media-viewer,
+          .gallery,
+          form,
+          buy-form,
+          .sticky-buy,
+          button[type='submit'],
+          button[form],
+          .price,
+          .gift-card__balance,
+          dialog,
+          details,
+          [role='alert'],
+          [aria-live]
+        ),
+      :is(
+          shop-card,
+          .card,
+          .mini-card,
+          slide-show,
+          slide-rail,
+          hover-banner,
+          .marquee,
+          .carousel-track,
+          media-viewer,
+          .gallery,
+          form,
+          buy-form,
+          .sticky-buy,
+          button[type='submit'],
+          button[form],
+          .price,
+          .gift-card__balance,
+          dialog,
+          details,
+          [role='alert'],
+          [aria-live]
+        )
+        *,
+      :is(h1, h2, h3, h4, h5, h6, p, blockquote, .label, .eyebrow, .button, .button-link, .rte > ul, .rte > ol) *
+    ) {
+    opacity: 0;
+  }
+
+  html.motion-reveal [data-revealed='in'] {
+    animation: reveal-up 0.8s var(--reveal-ease) var(--reveal-delay, 0s) backwards;
+  }
+}
+
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+}
+
+/* Image scroll zoom: theme-motion.js scales each image inside its frame, which keeps it clipped. */
+[data-motion-style='zoom'] :is(.media, .hero__media) {
+  overflow: hidden;
 }
 
 /* ---------- Pagination ----------
