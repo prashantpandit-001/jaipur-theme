@@ -53,7 +53,7 @@
 {%- endif -%}
 <div
   class="section main-product featured-product main-product--{{ gallery_layout }}{% if s.media_position == 'end' %} main-product--media-end{% endif %}{% if s.full_width %} main-product--full{% endif %} color-{{ s.color_scheme }}"
-  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --gallery-width: {{ gallery_width }}%; --gallery-gap: {{ gallery_gap }};"
+  style="--space-top: {{ s.padding_top }}px; --space-bottom: {{ s.padding_bottom }}px; --gallery-width: {{ gallery_width }}%; --gallery-gap: {{ gallery_gap }};"
   data-product-root
 >
   <div class="{% unless s.full_width %}site-width {% endunless %}main-product__grid">
@@ -473,52 +473,25 @@
       "default": "scheme-1"
     },
     {
-      "type": "select",
-      "id": "spacing_top",
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
       "label": "t:labels.spacing_top",
-      "options": [
-        {
-          "value": "0",
-          "label": "t:options.spacing.none"
-        },
-        {
-          "value": "0.5",
-          "label": "t:options.size.s"
-        },
-        {
-          "value": "1",
-          "label": "t:options.size.m"
-        },
-        {
-          "value": "1.4",
-          "label": "t:options.size.l"
-        }
-      ],
-      "default": "1"
+      "info": "t:labels.spacing_info",
+      "default": 64
     },
     {
-      "type": "select",
-      "id": "spacing_bottom",
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
       "label": "t:labels.spacing_bottom",
-      "options": [
-        {
-          "value": "0",
-          "label": "t:options.spacing.none"
-        },
-        {
-          "value": "0.5",
-          "label": "t:options.size.s"
-        },
-        {
-          "value": "1",
-          "label": "t:options.size.m"
-        },
-        {
-          "value": "1.4",
-          "label": "t:options.size.l"
-        }
-      ],
-      "default": "1"
+      "default": 64
     }
   ],
   "presets": [

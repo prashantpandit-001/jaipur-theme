@@ -64,7 +64,7 @@
 {%- if section.blocks.size > 0 -%}
 <div
   class="section split-banner split-banner--{{ split | replace: '_', '-' }} split-banner--height-{{ height }} split-banner--mobile-height-{{ height_mobile }} split-banner--mobile-{{ mobile_layout | replace: '_', '-' }} color-{{ s.color_scheme }}"
-  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --split-gap: {{ gap }}px;"
+  style="--space-top: {{ s.padding_top }}px; --space-bottom: {{ s.padding_bottom }}px; --split-gap: {{ gap }}px;"
 >
   <div class="split-banner__grid{% if single %} split-banner__grid--single{% endif %}{% unless s.full_width %} site-width{% endunless %}">
     {%- for block in section.blocks -%}
@@ -493,54 +493,25 @@
       "default": "scheme-1"
     },
     {
-      "type": "select",
-      "id": "spacing_top",
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
       "label": "t:labels.spacing_top",
-      "options": [
-        {
-          "value": "0",
-          "label": "t:options.spacing.none"
-        },
-        {
-          "value": "0.5",
-          "label": "t:options.size.s"
-        },
-        {
-          "value": "1",
-          "label": "t:options.size.m"
-        },
-        {
-          "value": "1.4",
-          "label": "t:options.size.l"
-        }
-      ],
-      "default": "1",
-      "info": "t:sections.split_banner.settings.spacing.info"
+      "info": "t:labels.spacing_info",
+      "default": 64
     },
     {
-      "type": "select",
-      "id": "spacing_bottom",
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
       "label": "t:labels.spacing_bottom",
-      "options": [
-        {
-          "value": "0",
-          "label": "t:options.spacing.none"
-        },
-        {
-          "value": "0.5",
-          "label": "t:options.size.s"
-        },
-        {
-          "value": "1",
-          "label": "t:options.size.m"
-        },
-        {
-          "value": "1.4",
-          "label": "t:options.size.l"
-        }
-      ],
-      "default": "1",
-      "info": "t:sections.split_banner.settings.spacing.info"
+      "default": 64
     }
   ],
   "blocks": [

@@ -70,7 +70,8 @@
     "button_style_info": "Uses the button colors and corner radius from theme settings.",
     "button_alignment": "Button alignment",
     "button_alignment_info": "Position of the button below the list.",
-    "arrow_look_info": "Arrow look is set in Theme settings, then Carousel arrows."
+    "arrow_look_info": "Arrow look is set in Theme settings, then Carousel arrows.",
+    "spacing_info": "Tablets and phones use three quarters of this space."
   },
   "options": {
     "alignment": {
@@ -363,10 +364,6 @@
         "page_margin": {
           "label": "Page margin",
           "info": "Space between the content and the screen edges. Phones use at most 16px."
-        },
-        "section_spacing": {
-          "label": "Space between sections on desktop",
-          "info": "Mobile spacing scales down automatically."
         },
         "grid_row_gap": {
           "label": "Row spacing",
@@ -2116,10 +2113,6 @@
         "pagination_space": {
           "label": "Space above pagination",
           "info": "Space between the products and the pagination buttons, on desktop. Smaller screens scale it down."
-        },
-        "pagination_space_bottom": {
-          "label": "Space below pagination",
-          "info": "Space between the end of the product grid and the footer, on desktop. Smaller screens scale it down."
         },
         "header_filters": {
           "content": "Filtering and sorting"

@@ -559,11 +559,10 @@ collection-facets[aria-busy='true'] .collection-results {
   }
 }
 
-/* Space below the grid and its pagination, before the footer (--pagination-space-bottom, px).
-   The section root is a custom element, inline by default, where block padding moves nothing. */
+/* The section root is a custom element, inline by default, where block padding moves nothing;
+   its Top and Bottom spacing come from .section (base.css). */
 .collection-page {
   display: block;
-  padding-block: 0 calc(var(--pagination-space-bottom, 64) * clamp(0.6px, 0.0694vw, 1px));
 }
 
 /* List collections */

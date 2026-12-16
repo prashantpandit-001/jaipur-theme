@@ -2,7 +2,7 @@
 
 <div
   class="section newsletter-section newsletter-section--{{ section.settings.layout }}{% if section.settings.show_motif %} newsletter-section--top-border{% endif %} color-{{ section.settings.color_scheme }}"
-  style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }};"
+  style="--space-top: {{ section.settings.padding_top }}px; --space-bottom: {{ section.settings.padding_bottom }}px;"
 >
   <div class="site-width newsletter-section__inner">
     {% render 'section-intro', section: section %}
@@ -155,52 +155,25 @@
       "default": "scheme-2"
     },
     {
-      "type": "select",
-      "id": "spacing_top",
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
       "label": "t:labels.spacing_top",
-      "options": [
-        {
-          "value": "0",
-          "label": "t:options.spacing.none"
-        },
-        {
-          "value": "0.5",
-          "label": "t:options.size.s"
-        },
-        {
-          "value": "1",
-          "label": "t:options.size.m"
-        },
-        {
-          "value": "1.4",
-          "label": "t:options.size.l"
-        }
-      ],
-      "default": "1"
+      "info": "t:labels.spacing_info",
+      "default": 64
     },
     {
-      "type": "select",
-      "id": "spacing_bottom",
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
       "label": "t:labels.spacing_bottom",
-      "options": [
-        {
-          "value": "0",
-          "label": "t:options.spacing.none"
-        },
-        {
-          "value": "0.5",
-          "label": "t:options.size.s"
-        },
-        {
-          "value": "1",
-          "label": "t:options.size.m"
-        },
-        {
-          "value": "1.4",
-          "label": "t:options.size.l"
-        }
-      ],
-      "default": "1"
+      "default": 64
     }
   ],
   "presets": [

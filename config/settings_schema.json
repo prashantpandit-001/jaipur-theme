@@ -375,17 +375,6 @@
       },
       {
         "type": "range",
-        "id": "section_spacing",
-        "min": 64,
-        "max": 160,
-        "step": 8,
-        "unit": "px",
-        "label": "t:settings_schema.layout.settings.section_spacing.label",
-        "default": 112,
-        "info": "t:settings_schema.layout.settings.section_spacing.info"
-      },
-      {
-        "type": "range",
         "id": "grid_row_gap",
         "min": 1,
         "max": 96,

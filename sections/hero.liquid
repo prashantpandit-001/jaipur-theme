@@ -37,8 +37,8 @@
 -%}
 
 <div
-  class="hero hero--{{ section.settings.height }}{% if section.settings.link_whole_image %} hero--link-whole link-area{% endif %} color-{{ section.settings.color_scheme }}"
-  style="--overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};{% if section.settings.height == 'adapt' %} {% render 'image-ratio', image: ratio_image, image_mobile: section.settings.image_mobile, video: section.settings.video %}{% endif %}"
+  class="hero section-margin hero--{{ section.settings.height }}{% if section.settings.link_whole_image %} hero--link-whole link-area{% endif %} color-{{ section.settings.color_scheme }}"
+  style="--space-top: {{ section.settings.padding_top }}px; --space-bottom: {{ section.settings.padding_bottom }}px; --overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};{% if section.settings.height == 'adapt' %} {% render 'image-ratio', image: ratio_image, image_mobile: section.settings.image_mobile, video: section.settings.video %}{% endif %}"
 >
   {% render 'hero-media', image: section.settings.image, image_mobile: section.settings.image_mobile, video: section.settings.video, priority: priority %}
   <div class="hero__overlay hero__overlay--{{ position | replace: '_', '-' }} site-width">
@@ -122,6 +122,27 @@
       "id": "color_scheme",
       "label": "t:labels.color_scheme",
       "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.spacing_top",
+      "info": "t:labels.spacing_info",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.spacing_bottom",
+      "default": 0
     }
   ],
   "presets": [

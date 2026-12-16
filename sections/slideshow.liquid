@@ -107,8 +107,8 @@
 {%- endif -%}
 
 <slide-show
-  class="{{ root_class }}"
-  style="--arrow-inset: {{ ss.arrow_inset }}px; --arrow-box: {{ arrow_box }}; --zoom-time: {{ zoom_time }}; --slide-duration: {{ slide_duration }}; --slide-fade: {{ slide_fade }};{% render 'arrow-button-style', settings: ss %}{% if ss.height == 'adapt' %} {% render 'image-ratio', image: ratio_image, image_mobile: first_slide.image_mobile, video: first_slide.video %}{% endif %}"
+  class="{{ root_class }} section-margin"
+  style="--space-top: {{ ss.padding_top }}px; --space-bottom: {{ ss.padding_bottom }}px; --arrow-inset: {{ ss.arrow_inset }}px; --arrow-box: {{ arrow_box }}; --zoom-time: {{ zoom_time }}; --slide-duration: {{ slide_duration }}; --slide-fade: {{ slide_fade }};{% render 'arrow-button-style', settings: ss %}{% if ss.height == 'adapt' %} {% render 'image-ratio', image: ratio_image, image_mobile: first_slide.image_mobile, video: first_slide.video %}{% endif %}"
   role="region"
   aria-roledescription="{{ 'sections.slideshow.label' | t }}"
   aria-label="{{ 'sections.slideshow.label' | t }}"
@@ -403,6 +403,27 @@
       ],
       "default": "bottom_center",
       "visible_if": "{{ section.settings.show_pagination or section.settings.autoplay and section.settings.show_pause }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.spacing_top",
+      "info": "t:labels.spacing_info",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.spacing_bottom",
+      "default": 0
     }
   ],
   "presets": [

@@ -17,7 +17,7 @@
 
 <footer
   class="footer{% if section.settings.show_motif_band %} footer--top-border{% endif %} color-{{ section.settings.color_scheme }}"
-  style="--footer-columns: {{ columns }};"
+  style="--footer-columns: {{ columns }}; --space-top: {{ section.settings.padding_top }}px; --space-bottom: {{ section.settings.padding_bottom }}px;"
 >
 
   {%- if section.blocks.size > 0 -%}
@@ -209,6 +209,27 @@
       "label": "t:sections.footer.settings.show_follow_on_shop.label",
       "info": "t:sections.footer.settings.show_follow_on_shop.info",
       "default": true
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.spacing_top",
+      "info": "t:labels.spacing_info",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.spacing_bottom",
+      "default": 32
     }
   ],
   "blocks": [

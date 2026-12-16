@@ -9,7 +9,7 @@
 
 <div
   class="section lookbook lookbook--{{ section.settings.layout }}{% if section.settings.full_width %} lookbook--full{% endif %} color-{{ section.settings.color_scheme }}"
-  style="--space-top: {{ section.settings.spacing_top }}; --space-bottom: {{ section.settings.spacing_bottom }}; --lookbook-gap: {{ section.settings.gap | default: 120 }};"
+  style="--space-top: {{ section.settings.padding_top }}px; --space-bottom: {{ section.settings.padding_bottom }}px; --lookbook-gap: {{ section.settings.gap | default: 120 }};"
 >
   <div class="{% unless section.settings.full_width %}site-width {% endunless %}lookbook__grid">
     <div class="lookbook__media media ratio-{{ section.settings.image_ratio }}"{% if section.settings.image_ratio == 'adapt' %} style="{% render 'image-ratio', image: section.settings.image %}"{% endif %} data-zoom-scope>
@@ -154,8 +154,27 @@
     { "type": "select", "id": "alignment", "label": "t:labels.content_alignment", "options": [ { "value": "start", "label": "t:options.alignment.left" }, { "value": "center", "label": "t:options.alignment.center" } ], "default": "start" },
     { "type": "header", "content": "t:labels.header_style" },
     { "type": "color_scheme", "id": "color_scheme", "label": "t:labels.color_scheme", "default": "scheme-2" },
-    { "type": "select", "id": "spacing_top", "label": "t:labels.spacing_top", "options": [ { "value": "0", "label": "t:options.spacing.none" }, { "value": "0.5", "label": "t:options.size.s" }, { "value": "1", "label": "t:options.size.m" }, { "value": "1.4", "label": "t:options.size.l" } ], "default": "1" },
-    { "type": "select", "id": "spacing_bottom", "label": "t:labels.spacing_bottom", "options": [ { "value": "0", "label": "t:options.spacing.none" }, { "value": "0.5", "label": "t:options.size.s" }, { "value": "1", "label": "t:options.size.m" }, { "value": "1.4", "label": "t:options.size.l" } ], "default": "1" }
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.spacing_top",
+      "info": "t:labels.spacing_info",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.spacing_bottom",
+      "default": 64
+    }
   ],
   "blocks": [
     {

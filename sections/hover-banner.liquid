@@ -173,7 +173,7 @@
 
 <hover-banner
   class="{{ root_class | replace: '_', '-' }} color-{{ s.color_scheme }}"
-  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --hb-speed: {{ speed }}ms; --hb-info-speed: {{ info_speed }}ms; --hb-nav-gap: {{ nav_spacing }}px; --info-x: {{ info_x }}; --info-y: {{ info_y }}; --nav-align: {{ nav_align }};{% if info_border != '' %} --info-border: {{ info_border }};{% endif %}{% if ratio_style != blank %} {{ ratio_style }}{% endif %}"
+  style="--space-top: {{ s.padding_top }}px; --space-bottom: {{ s.padding_bottom }}px; --hb-speed: {{ speed }}ms; --hb-info-speed: {{ info_speed }}ms; --hb-nav-gap: {{ nav_spacing }}px; --info-x: {{ info_x }}; --info-y: {{ info_y }}; --nav-align: {{ nav_align }};{% if info_border != '' %} --info-border: {{ info_border }};{% endif %}{% if ratio_style != blank %} {{ ratio_style }}{% endif %}"
   data-trigger="{{ trigger }}"
   {% if interval > 0 %}
     data-interval="{{ interval }}"
@@ -845,52 +845,25 @@
       "default": "scheme-1"
     },
     {
-      "type": "select",
-      "id": "spacing_top",
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
       "label": "t:labels.spacing_top",
-      "options": [
-        {
-          "value": "0",
-          "label": "t:options.spacing.none"
-        },
-        {
-          "value": "0.5",
-          "label": "t:options.size.s"
-        },
-        {
-          "value": "1",
-          "label": "t:options.size.m"
-        },
-        {
-          "value": "1.4",
-          "label": "t:options.size.l"
-        }
-      ],
-      "default": "0"
+      "info": "t:labels.spacing_info",
+      "default": 0
     },
     {
-      "type": "select",
-      "id": "spacing_bottom",
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
       "label": "t:labels.spacing_bottom",
-      "options": [
-        {
-          "value": "0",
-          "label": "t:options.spacing.none"
-        },
-        {
-          "value": "0.5",
-          "label": "t:options.size.s"
-        },
-        {
-          "value": "1",
-          "label": "t:options.size.m"
-        },
-        {
-          "value": "1.4",
-          "label": "t:options.size.l"
-        }
-      ],
-      "default": "0"
+      "default": 0
     }
   ],
   "blocks": [

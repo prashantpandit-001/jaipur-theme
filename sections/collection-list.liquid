@@ -116,7 +116,7 @@
     data-mobile="{{ layout_mobile }}"
     data-step="{{ arrow_step }}"
   {% endif %}
-  style="--space-top: {{ s.spacing_top }}; --space-bottom: {{ s.spacing_bottom }}; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }}; --tile-ratio: {{ tile_ratio }}; --overlay: {{ s.overlay_opacity | divided_by: 100.0 }};"
+  style="--space-top: {{ s.padding_top }}px; --space-bottom: {{ s.padding_bottom }}px; --columns: {{ columns }}; --columns-tablet: {{ columns_tablet }}; --tile-ratio: {{ tile_ratio }}; --overlay: {{ s.overlay_opacity | divided_by: 100.0 }};"
 >
   <div class="site-width">
     {%- if show_arrows and arrow_position == 'top_right' -%}
@@ -612,52 +612,25 @@
       "default": "scheme-1"
     },
     {
-      "type": "select",
-      "id": "spacing_top",
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
       "label": "t:labels.spacing_top",
-      "options": [
-        {
-          "value": "0",
-          "label": "t:options.spacing.none"
-        },
-        {
-          "value": "0.5",
-          "label": "t:options.size.s"
-        },
-        {
-          "value": "1",
-          "label": "t:options.size.m"
-        },
-        {
-          "value": "1.4",
-          "label": "t:options.size.l"
-        }
-      ],
-      "default": "1"
+      "info": "t:labels.spacing_info",
+      "default": 64
     },
     {
-      "type": "select",
-      "id": "spacing_bottom",
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
       "label": "t:labels.spacing_bottom",
-      "options": [
-        {
-          "value": "0",
-          "label": "t:options.spacing.none"
-        },
-        {
-          "value": "0.5",
-          "label": "t:options.size.s"
-        },
-        {
-          "value": "1",
-          "label": "t:options.size.m"
-        },
-        {
-          "value": "1.4",
-          "label": "t:options.size.l"
-        }
-      ],
-      "default": "1"
+      "default": 64
     }
   ],
   "blocks": [

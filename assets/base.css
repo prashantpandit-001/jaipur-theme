@@ -343,16 +343,25 @@ a {
   margin-inline: auto;
 }
 
+/* Section spacing: each section's Top and Bottom spacing (0 to 80px, --space-top and --space-bottom),
+   at three quarters on tablets and phones. Full-width media sections (hero, slideshow, marquee) keep
+   the space outside them (.section-margin), so their media still meets the edges. */
+:root {
+  --space-scale: 0.75;
+}
+
+@media (min-width: 990px) {
+  :root {
+    --space-scale: 1;
+  }
+}
+
 .section {
-  padding-block: calc(var(--section-space) * var(--space-top, 1)) calc(var(--section-space) * var(--space-bottom, 1));
+  padding-block: calc(var(--space-top, 64px) * var(--space-scale)) calc(var(--space-bottom, 64px) * var(--space-scale));
 }
 
-.section--flush-top {
-  --space-top: 0;
-}
-
-.section--flush-bottom {
-  --space-bottom: 0;
+.section-margin {
+  margin-block: calc(var(--space-top, 0px) * var(--space-scale)) calc(var(--space-bottom, 0px) * var(--space-scale));
 }
 
 .grid-12 {

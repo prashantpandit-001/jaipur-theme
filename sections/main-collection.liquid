@@ -118,7 +118,7 @@
 {%- paginate collection.products by s.products_per_page -%}
   <collection-facets
     class="section main-collection collection-page collection-page--{{ layout }}"
-    style="--pagination-space: {{ s.pagination_space | default: 48 }}; --pagination-space-bottom: {{ s.pagination_space_bottom | default: 64 }};"
+    style="--pagination-space: {{ s.pagination_space | default: 48 }}; --space-top: {{ s.padding_top }}px; --space-bottom: {{ s.padding_bottom }}px;"
     data-section="{{ section.id }}"
     data-form="{{ form_id }}"
     data-drawer="{{ drawer_id }}"
@@ -646,17 +646,6 @@
       "default": 48
     },
     {
-      "type": "range",
-      "id": "pagination_space_bottom",
-      "min": 0,
-      "max": 160,
-      "step": 4,
-      "unit": "px",
-      "label": "t:sections.main_collection.settings.pagination_space_bottom.label",
-      "info": "t:sections.main_collection.settings.pagination_space_bottom.info",
-      "default": 64
-    },
-    {
       "type": "header",
       "content": "t:sections.main_collection.settings.header_filters.content"
     },
@@ -746,6 +735,27 @@
       ],
       "default": "end",
       "visible_if": "{{ section.settings.show_count }}"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.spacing_top",
+      "info": "t:labels.spacing_info",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.spacing_bottom",
+      "default": 64
     }
   ],
   "blocks": [

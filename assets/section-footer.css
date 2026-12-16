@@ -3,7 +3,7 @@
    gaps and type come from preset tokens, so each preset keeps its own character. Under 750px
    menus are native accordions; other blocks stay open. */
 .footer {
-  padding-block: calc(var(--section-space) * 0.75) 2rem;
+  padding-block: calc(var(--space-top, 64px) * var(--space-scale)) calc(var(--space-bottom, 32px) * var(--space-scale));
   font-size: var(--text-s);
 }
 
