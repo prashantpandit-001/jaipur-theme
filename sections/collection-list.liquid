@@ -170,7 +170,7 @@
               assign media_tag = 'collection-video'
             endif
           -%}
-          <li class="collection-list__item reveal" {{ block.shopify_attributes }}>
+          <li class="collection-list__item" {{ block.shopify_attributes }}>
             <a href="{{ url }}" class="collection-tile{% if has_info %} collection-tile--has-info{% endif %}">
               {%- unless show_name -%}
                 <span class="visually-hidden">{{ title | escape }}</span>

@@ -256,7 +256,7 @@
       <ul class="grid product-grid collection-banner__grid{% if card_ratio == 'adapt' %} grid--top{% endif %}" role="list">
         {%- if has_products -%}
           {%- for product in collection.products limit: shown -%}
-            <li class="reveal">
+            <li>
               {% render 'shop-card', product: product, sizes: card_sizes, info_alignment: info_alignment, image_ratio: card_ratio %}
             </li>
           {%- endfor -%}

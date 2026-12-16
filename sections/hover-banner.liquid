@@ -178,9 +178,6 @@
   {% if interval > 0 %}
     data-interval="{{ interval }}"
   {% endif %}
-  {% unless s.image_zoom %}
-    data-no-zoom
-  {% endunless %}
 >
   <div class="hover-banner__width{% unless s.full_width %} site-width{% endunless %}">
     <div class="hover-banner__frame">
@@ -691,13 +688,6 @@
       "id": "full_width",
       "label": "t:sections.hover_banner.settings.full_width.label",
       "info": "t:sections.hover_banner.settings.full_width.info",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "image_zoom",
-      "label": "t:sections.hover_banner.settings.image_zoom.label",
-      "info": "t:sections.hover_banner.settings.image_zoom.info",
       "default": true
     },
     {

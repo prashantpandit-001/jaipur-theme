@@ -387,7 +387,7 @@
         },
         "motion_style": {
           "label": "Motion",
-          "info": "Motion is turned off for visitors who prefer reduced motion.",
+          "info": "Headings and text fade up softly as they scroll into view; Slow fade is gentler, None turns it off. Motion is turned off for visitors who prefer reduced motion.",
           "options__1": {
             "label": "Lively"
           },
@@ -401,16 +401,6 @@
         "smooth_scroll": {
           "label": "Smooth scrolling",
           "info": "Anchor links and back to top glide to their place. Scrolling with a mouse, trackpad or touch is unchanged."
-        },
-        "image_scroll_zoom": {
-          "label": "Image zoom on scroll",
-          "info": "Large images in every section grow slightly as visitors scroll down and shrink back as they scroll up. Not used on slideshows, product galleries, lookbooks or video.",
-          "options__1": {
-            "label": "Off"
-          },
-          "options__2": {
-            "label": "Zoom in"
-          }
         },
         "input_radius": {
           "label": "Input corner radius"
@@ -1356,10 +1346,6 @@
         "full_width": {
           "label": "Full width",
           "info": "The banner meets the screen edges."
-        },
-        "image_zoom": {
-          "label": "Image zoom on scroll",
-          "info": "Works when Theme settings > Art direction > Image zoom on scroll is on. Turn off to keep this banner still."
         },
         "header_behavior": {
           "content": "Behavior"

@@ -148,7 +148,7 @@
       >
         {%- if has_products -%}
           {%- for product in collection.products limit: limit -%}
-            <li class="reveal">
+            <li>
               {% render 'shop-card', product: product, sizes: sizes, info_alignment: info_alignment, image_ratio: card_ratio %}
             </li>
           {%- endfor -%}

@@ -1078,13 +1078,6 @@ a:focus-visible > .media--zoom img {
   }
 }
 
-/* Image zoom on scroll (Theme settings > Art direction): assets/scroll-zoom.js scales large images
-   with the scale property, which adds to the hover zoom's transform. When an image's wrapper does not
-   clip, the script adds .zoom-frame; clip keeps the wrapper's size, radius and mask. */
-.zoom-frame {
-  overflow: clip;
-}
-
 .ratio-portrait {
   --ratio: 4 / 5;
 }
@@ -1341,21 +1334,21 @@ a:focus-visible > .media--zoom img {
   }
 }
 
-/* ---------- Scroll reveal (CSS only, progressive enhancement) ---------- */
+/* ---------- Fade-up for headings and text (assets/fade-up.js) ----------
+   The only scroll animation: text that starts below the screen rises a few pixels into place, with
+   opacity and transform only. Without the script, or with reduced motion, text simply shows. */
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: reveal linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 35%;
-    }
-  }
-}
-
-@keyframes reveal {
-  from {
+  .fade-up {
     opacity: 0;
-    transform: translateY(var(--motion-distance));
+    transform: translateY(min(var(--motion-distance), 14px));
+    transition:
+      opacity calc(var(--motion-duration) * 1.6) var(--motion-ease) var(--fade-delay, 0ms),
+      transform calc(var(--motion-duration) * 1.6) var(--motion-ease) var(--fade-delay, 0ms);
+  }
+
+  .fade-up.is-shown {
+    opacity: 1;
+    transform: none;
   }
 }
 

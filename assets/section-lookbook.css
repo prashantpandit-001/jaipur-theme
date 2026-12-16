@@ -46,9 +46,7 @@
   }
 }
 
-/* The media wrapper must not clip hotspot focus rings; the image clips inside its own layer.
-   Image zoom on scroll scales the image from its center and sets --scroll-zoom on the wrapper, so
-   each hotspot moves out by the same factor and stays on its product. */
+/* The media wrapper must not clip hotspot focus rings; the image clips inside its own layer. */
 .lookbook__media {
   overflow: visible;
 }
@@ -75,8 +73,8 @@
 
 .lookbook__hotspot {
   position: absolute;
-  inset-inline-start: calc(50% + (var(--x) - 50%) * var(--scroll-zoom, 1));
-  inset-block-start: calc(50% + (var(--y) - 50%) * var(--scroll-zoom, 1));
+  inset-inline-start: var(--x);
+  inset-block-start: var(--y);
   display: grid;
   place-items: center;
   width: 2.75rem;

@@ -11,7 +11,6 @@
   dir="{{ text_direction }}"
   class="card-{{ settings.card_style }}"
   {% if settings.smooth_scroll != false %}data-smooth-scroll{% endif %}
-  data-motion="{{ settings.image_scroll_zoom | default: 'off' }}"
   data-button-hover="{{ settings.button_hover | default: 'fill' }}"
 >
   <head>
@@ -102,8 +101,8 @@
       };
     </script>
     <script src="{{ 'theme.js' | asset_url }}" type="module"></script>
-    {%- if settings.image_scroll_zoom == 'zoom_in' -%}
-      <script src="{{ 'scroll-zoom.js' | asset_url }}" type="module"></script>
+    {%- if settings.motion_style != 'none' -%}
+      <script src="{{ 'fade-up.js' | asset_url }}" type="module"></script>
     {%- endif -%}
 
     {{ content_for_header }}
