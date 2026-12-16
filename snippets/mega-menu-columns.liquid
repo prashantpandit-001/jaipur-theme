@@ -1,85 +1,153 @@
 {%- doc -%}
-  The columns of a Mega menu block (Image columns and Text and image columns styles), as list items
-  for the desktop panel or the mobile menu. The columns are the Menu column and Image column blocks
-  placed below the Mega menu block (header.liquid works out which), up to 7. Image columns uses only
-  the Image column blocks. A column without content is skipped (an Image column without an image
-  shows a placeholder in the theme editor), so the rest share the row. With no columns, each of the
-  menu item's own top-level links shows as a menu column, so the menu is never empty.
+  The columns of a Mega menu block in the Image columns and Menu columns and images styles: the
+  desktop panel's one row, or list items for the mobile menu.
+
+  Image columns shows Image 1 up to Number of images (1 to 7). Menu columns and images shows Menu
+  column 1 up to Number of menu columns, then the images; 7 columns in total at most, so beyond 7
+  the first 7 show (the menu columns first). A menu column without a menu, or an image column
+  without an image, is skipped (in the theme editor an image column shows a placeholder), so the
+  rest fill the row. With no columns at all, each of the menu item's own top-level links shows as a
+  menu column, so the menu is never empty.
+
+  Desktop row: each column takes a share of the width (a menu column 2, an image Small 2, Medium 3,
+  Large 4), so the row is always full, and every image is as tall as a Medium one in the chosen
+  shape, so all images share one height.
 
   @param {object} block - The Mega menu block
   @param {object} link - The main menu item
-  @param {object[]} blocks - The header's blocks
-  @param {string} columns - "-" then the positions of this block's column blocks, comma separated
   @param {string} context - panel (desktop) or drawer (mobile menu)
   @param {string} [icon] - The header's dropdown icon style, for the mobile groups
 
   @example
-  {% render 'mega-menu-columns', block: block, link: link, blocks: section.blocks, columns: '-,3,4', context: 'panel' %}
+  {% render 'mega-menu-columns', block: block, link: link, context: 'panel' %}
 {%- enddoc -%}
 {%- liquid
   assign s = block.settings
-  assign positions = columns | default: '-' | split: ','
   assign mixed = true
-  assign on_image = true
   if s.style == 'image_columns'
     assign mixed = false
-    if s.text_position != 'on_image'
-      assign on_image = false
-    endif
   endif
-  assign count = positions.size | minus: 1 | at_least: 1 | at_most: 7
-  if context == 'panel'
-    assign sizes = '(min-width: 990px) calc(min(100vw, 1360px) / ' | append: count | append: '), 100vw'
-  else
-    assign sizes = '(min-width: 750px) 24rem, 90vw'
+  assign menu_count = 0
+  if mixed
+    assign menu_count = s.menu_count | default: 3 | at_least: 0 | at_most: 7
   endif
+  assign image_count = s.image_count | default: 3 | at_least: 1 | at_most: 7
+  assign room = 7 | minus: menu_count
+  assign image_count = image_count | at_most: room
+
+  # First pass: which columns show, and their shares of the row.
   assign shown = 0
+  assign shares = 0
+  for i in (1..menu_count)
+    assign key = 'menu_' | append: i
+    if s[key].links.size > 0
+      assign shown = shown | plus: 1
+      assign shares = shares | plus: 2
+    endif
+  endfor
+  if image_count > 0
+    for i in (1..image_count)
+      assign key = 'image_' | append: i
+      if s[key] != blank or request.design_mode
+        assign shown = shown | plus: 1
+        assign width_key = key | append: '_width'
+        case s[width_key]
+          when 'small'
+            assign shares = shares | plus: 2
+          when 'large'
+            assign shares = shares | plus: 4
+          else
+            assign shares = shares | plus: 3
+        endcase
+      endif
+    endfor
+  endif
+  assign fallback = false
+  if shown == 0
+    assign fallback = true
+    assign shown = link.links.size | at_most: 7 | at_least: 1
+    assign shares = shown | times: 2
+  endif
+
+  case s.image_ratio
+    when 'portrait'
+      assign shape = '1.25'
+    when 'square'
+      assign shape = '1'
+    when 'landscape'
+      assign shape = '0.6667'
+    else
+      assign shape = '1.5'
+  endcase
 -%}
-{%- capture output -%}
-  {%- for position in positions -%}
-    {%- if position != '-' and shown < 7 -%}
-      {%- liquid
-        assign index = position | plus: 0
-        assign column = blocks[index]
-        assign c = column.settings
-      -%}
-      {%- if column.type == 'image_column' -%}
-        {%- if c.image != blank or request.design_mode -%}
-          {%- assign shown = shown | plus: 1 -%}
-          {%- render 'mega-menu-image-column',
-            image: c.image,
-            title: c.title,
-            link_label: c.link_label,
-            url: c.link,
-            ratio: s.image_ratio,
-            on_image: on_image,
-            overlay: s.overlay_opacity,
-            wide: mixed,
-            images: s.show_mobile_images,
-            sizes: sizes,
-            attributes: column.shopify_attributes,
-            context: context
-          -%}
-        {%- endif -%}
-      {%- elsif mixed and c.menu.links.size > 0 -%}
-        {%- assign shown = shown | plus: 1 -%}
-        {%- render 'mega-menu-menu-column',
-          links: c.menu.links,
-          accent_label: c.accent_label,
-          accent_url: c.accent_link,
-          attributes: column.shopify_attributes,
-          context: context,
-          icon: icon
-        -%}
-      {%- endif -%}
+{%- if context == 'panel' -%}
+  <ul
+    class="mega__inner mega__inner--columns site-width"
+    role="list"
+    style="--mega-count: {{ shown }}; --mega-shares: {{ shares }}; --mega-shape: {{ shape }};"
+    {{ block.shopify_attributes }}
+  >
+{%- endif -%}
+{%- if fallback -%}
+  {%- if mixed or context == 'panel' -%}
+    {%- comment -%} In the mobile menu, Image columns adds to the links already listed, so it adds nothing here. {%- endcomment -%}
+    {%- for item in link.links limit: 7 -%}
+      {%- render 'mega-menu-menu-column', links: link.links, only: forloop.index, share: 2, context: context, icon: icon -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- else -%}
+  {%- for i in (1..menu_count) -%}
+    {%- assign key = 'menu_' | append: i -%}
+    {%- if s[key].links.size > 0 -%}
+      {%- render 'mega-menu-menu-column', links: s[key].links, share: 2, context: context, icon: icon -%}
     {%- endif -%}
   {%- endfor -%}
-{%- endcapture -%}
-{%- if output != blank -%}
-  {{ output }}
-{%- elsif mixed or context == 'panel' -%}
-  {%- comment -%} In the mobile menu, Image columns adds to the links already listed, so it adds nothing here. {%- endcomment -%}
-  {%- for item in link.links limit: 7 -%}
-    {%- render 'mega-menu-menu-column', links: link.links, only: forloop.index, context: context, icon: icon -%}
-  {%- endfor -%}
+  {%- if image_count > 0 -%}
+    {%- for i in (1..image_count) -%}
+      {%- assign key = 'image_' | append: i -%}
+      {%- if s[key] != blank or request.design_mode -%}
+        {%- liquid
+          assign width_key = key | append: '_width'
+          case s[width_key]
+            when 'small'
+              assign share = 2
+            when 'large'
+              assign share = 4
+            else
+              assign share = 3
+          endcase
+          if context == 'panel'
+            assign part = share | times: 100.0 | divided_by: shares | round: 2
+            assign sizes = '(min-width: 990px) calc(min(100vw, 1360px) * ' | append: part | append: ' / 100), 100vw'
+          else
+            assign sizes = '(min-width: 750px) 24rem, 90vw'
+          endif
+          assign text = ''
+          unless mixed
+            assign text_key = key | append: '_text'
+            assign text = s[text_key]
+          endunless
+          assign heading_key = key | append: '_heading'
+          assign button_key = key | append: '_button_label'
+          assign link_key = key | append: '_link'
+        -%}
+        {%- render 'mega-menu-image-column',
+          image: s[key],
+          heading: s[heading_key],
+          text: text,
+          button_label: s[button_key],
+          url: s[link_key],
+          share: share,
+          ratio: s.image_ratio,
+          overlay: s.overlay_opacity,
+          images: s.show_mobile_images,
+          sizes: sizes,
+          context: context
+        -%}
+      {%- endif -%}
+    {%- endfor -%}
+  {%- endif -%}
+{%- endif -%}
+{%- if context == 'panel' -%}
+  </ul>
 {%- endif -%}

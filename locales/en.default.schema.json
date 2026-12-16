@@ -387,7 +387,7 @@
         },
         "motion_style": {
           "label": "Motion",
-          "info": "Smooth reveal: labels, headings, text and buttons fade up as they appear, menus unfold and drawers slide. Image scroll zoom: images zoom in as the page scrolls down and out as it scrolls up. None turns motion off. Visitors who prefer reduced motion never see it.",
+          "info": "Image scroll zoom: images zoom in as the page scrolls down and out as it scrolls up. Smooth reveal: labels, headings, text and buttons fade up as they appear, menus unfold and drawers slide. None turns motion off. Visitors who prefer reduced motion never see it.",
           "options__smooth_reveal": "Smooth reveal",
           "options__image_scroll_zoom": "Image scroll zoom",
           "options__none": "None"
@@ -655,11 +655,6 @@
     "announcement_bar": {
       "name": "Announcement bar",
       "settings": {
-        "mode": {
-          "label": "Style",
-          "info": "Announcements take turns, one at a time. A bar with one announcement shows it without moving. Bars saved with the removed Static style rotate.",
-          "options__rotate": "Rotating"
-        },
         "rotation_direction": {
           "label": "Rotation direction",
           "info": "How the next message moves in. With reduced motion the first message stays.",
@@ -894,7 +889,7 @@
           "name": "Mega menu",
           "settings": {
             "paragraph": {
-              "content": "Turns a main menu item into a full-width mega menu. Add one block for each menu item; other menu items open a compact dropdown. For the column styles, add Menu column and Image column blocks right below this block."
+              "content": "Turns a main menu item into a full-width mega menu. Add one block for each menu item; other menu items open a compact dropdown. Each style keeps its own content, so switching styles loses nothing."
             },
             "menu_item": {
               "label": "Main menu item",
@@ -902,14 +897,14 @@
             },
             "style": {
               "label": "Mega menu style",
-              "info": "Image with text: text beside one image. Image columns: up to 7 Image column blocks of equal width. Text and image columns: up to 7 Menu column and Image column blocks in any mix.",
+              "info": "Image with text: text beside one image. Image columns: 1 to 7 images with text on them. Menu columns and images: menus and images in one row, 7 in total at most.",
               "options__image_with_text": "Image with text",
               "options__image_columns": "Image columns",
-              "options__text_image_columns": "Text and image columns"
+              "options__text_image_columns": "Menu columns and images"
             },
             "show_mobile_images": {
               "label": "Show images on mobile",
-              "info": "Shows the images in the mobile menu. Off shows image column titles as links."
+              "info": "Shows the images in the mobile menu. Off shows each image's heading as a link."
             },
             "feature": {
               "content": "Image with text"
@@ -938,21 +933,84 @@
             "columns": {
               "content": "Columns"
             },
-            "text_position": {
-              "label": "Text position",
-              "info": "Where the title and link text of each Image column sit.",
-              "options__below_image": "Below image",
-              "options__on_image": "On image"
-            },
             "overlay_opacity": {
               "label": "Overlay opacity",
-              "info": "Darkens the image behind text on the image. 0% shows no overlay."
+              "info": "Darkens each image behind its heading, text and button. 0% shows no overlay."
             },
             "image_ratio": {
-              "info": "The shape of every Image column, so they share one height."
+              "info": "The shape of a Medium image. All images in the row share its height."
             },
             "columns_help": {
-              "content": "The Menu column and Image column blocks placed below this block, up to the next Mega menu block, are its columns (up to 7). Without any, the menu item's own links show as columns."
+              "content": "The columns fill one row on desktop. In the mobile menu they stack. Without any menus or images, the menu item's own links show as columns."
+            },
+            "menu_count": {
+              "label": "Number of menu columns",
+              "info": "Menu columns and images share one row of 7 at most. Above 7 in total, the first 7 show: the menu columns, then the images."
+            },
+            "image_count": {
+              "label": "Number of images",
+              "info": "Image columns shows 1 to 7. With menu columns, the row holds 7 in total at most: images past the 7th column do not show."
+            },
+            "menus": {
+              "content": "Menu columns"
+            },
+            "menu_1": {
+              "label": "Menu column 1"
+            },
+            "menu_2": {
+              "label": "Menu column 2"
+            },
+            "menu_3": {
+              "label": "Menu column 3"
+            },
+            "menu_4": {
+              "label": "Menu column 4"
+            },
+            "menu_5": {
+              "label": "Menu column 5"
+            },
+            "menu_6": {
+              "label": "Menu column 6"
+            },
+            "menu_7": {
+              "label": "Menu column 7"
+            },
+            "menu": {
+              "info": "Top-level items show as headings, with their sub-items as links below."
+            },
+            "image_1": {
+              "content": "Image 1"
+            },
+            "image_2": {
+              "content": "Image 2"
+            },
+            "image_3": {
+              "content": "Image 3"
+            },
+            "image_4": {
+              "content": "Image 4"
+            },
+            "image_5": {
+              "content": "Image 5"
+            },
+            "image_6": {
+              "content": "Image 6"
+            },
+            "image_7": {
+              "content": "Image 7"
+            },
+            "image_text": {
+              "info": "Shows on the image in the Image columns style."
+            },
+            "image_button_label": {
+              "info": "Shows on the image when a link is set. The whole image links there."
+            },
+            "image_width": {
+              "label": "Width",
+              "info": "The image's share of the row: Small matches a menu column.",
+              "options__small": "Small",
+              "options__medium": "Medium",
+              "options__large": "Large"
             }
           }
         },
@@ -964,40 +1022,6 @@
             },
             "term": {
               "label": "Search term"
-            }
-          }
-        },
-        "menu_column": {
-          "name": "Menu column",
-          "settings": {
-            "paragraph": {
-              "content": "A column of a Mega menu block's Text and image columns style. Place it below that Mega menu block."
-            },
-            "menu": {
-              "label": "Menu",
-              "info": "Each top-level item shows as a bold uppercase heading with its links below."
-            },
-            "accent_label": {
-              "label": "Accent link label",
-              "info": "An optional link in the accent color, below the menu. Shows when a label and a link are both set."
-            },
-            "accent_link": {
-              "label": "Accent link"
-            }
-          }
-        },
-        "image_column": {
-          "name": "Image column",
-          "settings": {
-            "paragraph": {
-              "content": "A column of a Mega menu block's Image columns or Text and image columns style. Place it below that Mega menu block."
-            },
-            "title": {
-              "label": "Title"
-            },
-            "link_label": {
-              "label": "Link text",
-              "info": "Shows underlined when a link is set. The whole column links there."
             }
           }
         }

@@ -1,28 +1,20 @@
 {%- doc -%}
-  A menu column of a Mega menu block (Menu column block, or the menu item's own links when the
-  block has no columns). Each top-level item of the menu is a bold uppercase heading with its links
-  below; an optional accent link follows in the accent color. Desktop: one column. Mobile menu: each
-  top-level item is a collapsible group.
+  A menu column of a Mega menu block (one of its menu pickers, or the menu item's own links when the
+  block has no columns). Each top-level item of the menu is a bold uppercase heading with its
+  sub-items as links below. Desktop: one column. Mobile menu: each top-level item is a collapsible
+  group.
 
   @param {object[]} links - The top-level menu items shown in the column
   @param {number} [only] - Show only the item at this position (1-based), for one column per item
-  @param {string} [accent_label] - The accent link's text
-  @param {string} [accent_url] - The accent link
-  @param {string} [attributes] - The block's theme editor attributes
+  @param {number} [share] - The column's share of the desktop row
   @param {string} context - panel (desktop) or drawer (mobile menu)
   @param {string} [icon] - The header's dropdown icon style, for the mobile groups
 
   @example
-  {% render 'mega-menu-menu-column', links: menu.links, context: 'panel' %}
+  {% render 'mega-menu-menu-column', links: menu.links, share: 2, context: 'panel' %}
 {%- enddoc -%}
-{%- liquid
-  assign accent = false
-  if accent_label != blank and accent_url != blank
-    assign accent = true
-  endif
--%}
 {%- if context == 'panel' -%}
-  <li class="mega-col mega-col--menu" {{ attributes }}>
+  <li class="mega-col mega-col--menu" style="--mega-share: {{ share | default: 2 }};">
     {%- for item in links -%}
       {%- if only == blank or forloop.index == only -%}
         <div class="mega-col__group">
@@ -55,9 +47,6 @@
         </div>
       {%- endif -%}
     {%- endfor -%}
-    {%- if accent -%}
-      <a href="{{ accent_url }}" class="mega-col__link mega-col__link--accent">{{ accent_label | escape }}</a>
-    {%- endif -%}
   </li>
 {%- else -%}
   {%- for item in links -%}
@@ -96,7 +85,4 @@
       </li>
     {%- endif -%}
   {%- endfor -%}
-  {%- if accent -%}
-    <li><a href="{{ accent_url }}" class="nav-drawer__sublink mega-col__link--accent">{{ accent_label | escape }}</a></li>
-  {%- endif -%}
 {%- endif -%}

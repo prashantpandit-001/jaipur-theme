@@ -32,7 +32,6 @@
         "announcement-3"
       ],
       "settings": {
-        "mode": "rotate",
         "color_scheme": "scheme-2",
         "interval": 5,
         "separator": "block_print"

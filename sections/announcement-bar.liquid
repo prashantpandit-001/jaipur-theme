@@ -9,7 +9,8 @@
     assign announcements = section.blocks | where: 'type', 'announcement'
   endif
 
-  # One style: messages take turns. Bars saved with the removed static or marquee style rotate too.
+  # Messages always take turns; one message stays still. Bars saved with a removed style (static,
+  # marquee) rotate the same way: the saved value is never read.
   assign rotating = false
   if announcements.size > 1
     assign rotating = true
@@ -134,16 +135,6 @@
   "class": "section-announcement",
   "max_blocks": 5,
   "settings": [
-    {
-      "type": "select",
-      "id": "mode",
-      "label": "t:sections.announcement_bar.settings.mode.label",
-      "info": "t:sections.announcement_bar.settings.mode.info",
-      "options": [
-        { "value": "rotate", "label": "t:sections.announcement_bar.settings.mode.options__rotate" }
-      ],
-      "default": "rotate"
-    },
     {
       "type": "select",
       "id": "rotation_direction",

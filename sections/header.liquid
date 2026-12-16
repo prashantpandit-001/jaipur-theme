@@ -5,21 +5,9 @@
   assign layout = section.settings.layout
   assign menu = section.settings.menu
   assign mega_menus = section.blocks | where: 'type', 'mega_menu'
-  # Menu column and Image column blocks belong to the Mega menu block above them, up to the next
-  # one: column_lists holds, for each Mega menu block in order, "-" then the column block positions.
-  assign column_lists = '-'
-  for block in section.blocks
-    case block.type
-      when 'mega_menu'
-        assign column_lists = column_lists | append: '|-'
-      when 'menu_column', 'image_column'
-        assign column_lists = column_lists | append: ',' | append: forloop.index0
-    endcase
-  endfor
-  assign column_lists = column_lists | split: '|'
   # One entry per main menu item, read by the desktop menu and the drawer alike: "-" for no mega
   # menu, or "block position,style". The menu item name is matched without case and extra spaces.
-  # A style saved before the three styles existed shows as Text and image columns.
+  # A style saved before the three styles existed shows as Menu columns and images.
   assign mega_info = ''
   for link in menu.links
     assign entry = '-'
@@ -179,7 +167,6 @@
                   if info[0] != blank and info[0] != '-'
                     assign block_position = info[0] | plus: 0
                     assign mega_block = mega_menus[block_position]
-                    assign mega_position = block_position | plus: 1
                     assign mega_style = info[1]
                   endif
                   assign dropdown_id = 'HeaderDropdown-' | append: section.id | append: '-' | append: forloop.index
@@ -202,9 +189,7 @@
                           {%- render 'mega-menu-feature', block: mega_block, link: link, context: 'panel' -%}
                         </div>
                       {%- else -%}
-                        <ul class="mega__inner mega__inner--columns site-width" role="list" {{ mega_block.shopify_attributes }}>
-                          {%- render 'mega-menu-columns', block: mega_block, link: link, blocks: section.blocks, columns: column_lists[mega_position], context: 'panel' -%}
-                        </ul>
+                        {%- render 'mega-menu-columns', block: mega_block, link: link, context: 'panel' -%}
                       {%- endif -%}
                     </div>
                   </div>
@@ -369,15 +354,14 @@
             <li>
               {%- if link.links.size > 0 -%}
                 {%- liquid
-                  # This item's Mega menu block in the mobile menu. Text and image columns replace the
-                  # links with their columns (each text column a collapsible group); the other styles
-                  # add their content below the links.
+                  # This item's Mega menu block in the mobile menu. Menu columns and images replaces the
+                  # links with its columns (each menu item a collapsible group); the other styles add
+                  # their content below the links.
                   assign info = mega_info[forloop.index0] | split: ','
                   assign drawer_block = false
                   if info[0] != blank and info[0] != '-'
                     assign block_position = info[0] | plus: 0
                     assign drawer_block = mega_menus[block_position]
-                    assign mega_position = block_position | plus: 1
                     assign mega_style = info[1]
                   endif
                 -%}
@@ -388,7 +372,7 @@
                   </summary>
                   {%- if drawer_block and mega_style == 'text_image_columns' -%}
                     <ul class="nav-drawer__sublist" role="list">
-                      {%- render 'mega-menu-columns', block: drawer_block, link: link, blocks: section.blocks, columns: column_lists[mega_position], context: 'drawer', icon: dropdown_icon -%}
+                      {%- render 'mega-menu-columns', block: drawer_block, link: link, context: 'drawer', icon: dropdown_icon -%}
                     </ul>
                   {%- else -%}
                     <ul class="nav-drawer__sublist" role="list">
@@ -435,7 +419,7 @@
                         {%- if mega_style == 'image_with_text' -%}
                           {%- render 'mega-menu-feature', block: drawer_block, link: link, context: 'drawer' -%}
                         {%- else -%}
-                          {%- render 'mega-menu-columns', block: drawer_block, link: link, blocks: section.blocks, columns: column_lists[mega_position], context: 'drawer', icon: dropdown_icon -%}
+                          {%- render 'mega-menu-columns', block: drawer_block, link: link, context: 'drawer', icon: dropdown_icon -%}
                         {%- endif -%}
                       </ul>
                     {%- endif -%}
@@ -1002,22 +986,26 @@
           "visible_if": "{{ block.settings.style != 'image_with_text' }}"
         },
         {
-          "type": "select",
-          "id": "text_position",
-          "label": "t:sections.header.blocks.mega_menu.settings.text_position.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.text_position.info",
-          "options": [
-            {
-              "value": "below_image",
-              "label": "t:sections.header.blocks.mega_menu.settings.text_position.options__below_image"
-            },
-            {
-              "value": "on_image",
-              "label": "t:sections.header.blocks.mega_menu.settings.text_position.options__on_image"
-            }
-          ],
-          "default": "below_image",
-          "visible_if": "{{ block.settings.style == 'image_columns' }}"
+          "type": "range",
+          "id": "menu_count",
+          "min": 0,
+          "max": 7,
+          "step": 1,
+          "label": "t:sections.header.blocks.mega_menu.settings.menu_count.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.menu_count.info",
+          "default": 3,
+          "visible_if": "{{ block.settings.style == 'text_image_columns' }}"
+        },
+        {
+          "type": "range",
+          "id": "image_count",
+          "min": 1,
+          "max": 7,
+          "step": 1,
+          "label": "t:sections.header.blocks.mega_menu.settings.image_count.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_count.info",
+          "default": 3,
+          "visible_if": "{{ block.settings.style != 'image_with_text' }}"
         },
         {
           "type": "range",
@@ -1029,7 +1017,7 @@
           "label": "t:sections.header.blocks.mega_menu.settings.overlay_opacity.label",
           "info": "t:sections.header.blocks.mega_menu.settings.overlay_opacity.info",
           "default": 30,
-          "visible_if": "{{ block.settings.style == 'text_image_columns' or block.settings.text_position == 'on_image' and block.settings.style == 'image_columns' }}"
+          "visible_if": "{{ block.settings.style != 'image_with_text' }}"
         },
         {
           "type": "select",
@@ -1056,64 +1044,473 @@
           ],
           "default": "tall",
           "visible_if": "{{ block.settings.style != 'image_with_text' }}"
-        }
-      ]
-    },
-    {
-      "type": "menu_column",
-      "name": "t:sections.header.blocks.menu_column.name",
-      "settings": [
+        },
         {
-          "type": "paragraph",
-          "content": "t:sections.header.blocks.menu_column.settings.paragraph.content"
+          "type": "header",
+          "content": "t:sections.header.blocks.mega_menu.settings.menus.content",
+          "visible_if": "{{ block.settings.style == 'text_image_columns' }}"
         },
         {
           "type": "link_list",
-          "id": "menu",
-          "label": "t:sections.header.blocks.menu_column.settings.menu.label",
-          "info": "t:sections.header.blocks.menu_column.settings.menu.info"
+          "id": "menu_1",
+          "label": "t:sections.header.blocks.mega_menu.settings.menu_1.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.menu.info",
+          "visible_if": "{{ block.settings.style == 'text_image_columns' }}"
         },
         {
-          "type": "text",
-          "id": "accent_label",
-          "label": "t:sections.header.blocks.menu_column.settings.accent_label.label",
-          "info": "t:sections.header.blocks.menu_column.settings.accent_label.info"
+          "type": "link_list",
+          "id": "menu_2",
+          "label": "t:sections.header.blocks.mega_menu.settings.menu_2.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.menu.info",
+          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.menu_count >= 2 }}"
         },
         {
-          "type": "url",
-          "id": "accent_link",
-          "label": "t:sections.header.blocks.menu_column.settings.accent_link.label"
-        }
-      ]
-    },
-    {
-      "type": "image_column",
-      "name": "t:sections.header.blocks.image_column.name",
-      "settings": [
+          "type": "link_list",
+          "id": "menu_3",
+          "label": "t:sections.header.blocks.mega_menu.settings.menu_3.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.menu.info",
+          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.menu_count >= 3 }}"
+        },
         {
-          "type": "paragraph",
-          "content": "t:sections.header.blocks.image_column.settings.paragraph.content"
+          "type": "link_list",
+          "id": "menu_4",
+          "label": "t:sections.header.blocks.mega_menu.settings.menu_4.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.menu.info",
+          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.menu_count >= 4 }}"
+        },
+        {
+          "type": "link_list",
+          "id": "menu_5",
+          "label": "t:sections.header.blocks.mega_menu.settings.menu_5.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.menu.info",
+          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.menu_count >= 5 }}"
+        },
+        {
+          "type": "link_list",
+          "id": "menu_6",
+          "label": "t:sections.header.blocks.mega_menu.settings.menu_6.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.menu.info",
+          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.menu_count >= 6 }}"
+        },
+        {
+          "type": "link_list",
+          "id": "menu_7",
+          "label": "t:sections.header.blocks.mega_menu.settings.menu_7.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.menu.info",
+          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.menu_count >= 7 }}"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.header.blocks.mega_menu.settings.image_1.content",
+          "visible_if": "{{ block.settings.style != 'image_with_text' }}"
         },
         {
           "type": "image_picker",
-          "id": "image",
-          "label": "t:labels.image"
+          "id": "image_1",
+          "label": "t:labels.image",
+          "visible_if": "{{ block.settings.style != 'image_with_text' }}"
         },
         {
           "type": "text",
-          "id": "title",
-          "label": "t:sections.header.blocks.image_column.settings.title.label"
+          "id": "image_1_heading",
+          "label": "t:labels.heading",
+          "visible_if": "{{ block.settings.style != 'image_with_text' }}"
+        },
+        {
+          "type": "textarea",
+          "id": "image_1_text",
+          "label": "t:labels.text",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_text.info",
+          "visible_if": "{{ block.settings.style == 'image_columns' }}"
         },
         {
           "type": "text",
-          "id": "link_label",
-          "label": "t:sections.header.blocks.image_column.settings.link_label.label",
-          "info": "t:sections.header.blocks.image_column.settings.link_label.info"
+          "id": "image_1_button_label",
+          "label": "t:labels.button_label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_button_label.info",
+          "visible_if": "{{ block.settings.style != 'image_with_text' }}"
         },
         {
           "type": "url",
-          "id": "link",
-          "label": "t:labels.link"
+          "id": "image_1_link",
+          "label": "t:labels.link",
+          "visible_if": "{{ block.settings.style != 'image_with_text' }}"
+        },
+        {
+          "type": "select",
+          "id": "image_1_width",
+          "label": "t:sections.header.blocks.mega_menu.settings.image_width.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_width.info",
+          "options": [
+            {
+              "value": "small",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__small"
+            },
+            {
+              "value": "medium",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__medium"
+            },
+            {
+              "value": "large",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__large"
+            }
+          ],
+          "default": "medium",
+          "visible_if": "{{ block.settings.style != 'image_with_text' }}"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.header.blocks.mega_menu.settings.image_2.content",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 2 }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_2",
+          "label": "t:labels.image",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 2 }}"
+        },
+        {
+          "type": "text",
+          "id": "image_2_heading",
+          "label": "t:labels.heading",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 2 }}"
+        },
+        {
+          "type": "textarea",
+          "id": "image_2_text",
+          "label": "t:labels.text",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_text.info",
+          "visible_if": "{{ block.settings.style == 'image_columns' and block.settings.image_count >= 2 }}"
+        },
+        {
+          "type": "text",
+          "id": "image_2_button_label",
+          "label": "t:labels.button_label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_button_label.info",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 2 }}"
+        },
+        {
+          "type": "url",
+          "id": "image_2_link",
+          "label": "t:labels.link",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 2 }}"
+        },
+        {
+          "type": "select",
+          "id": "image_2_width",
+          "label": "t:sections.header.blocks.mega_menu.settings.image_width.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_width.info",
+          "options": [
+            {
+              "value": "small",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__small"
+            },
+            {
+              "value": "medium",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__medium"
+            },
+            {
+              "value": "large",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__large"
+            }
+          ],
+          "default": "medium",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 2 }}"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.header.blocks.mega_menu.settings.image_3.content",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 3 }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_3",
+          "label": "t:labels.image",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 3 }}"
+        },
+        {
+          "type": "text",
+          "id": "image_3_heading",
+          "label": "t:labels.heading",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 3 }}"
+        },
+        {
+          "type": "textarea",
+          "id": "image_3_text",
+          "label": "t:labels.text",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_text.info",
+          "visible_if": "{{ block.settings.style == 'image_columns' and block.settings.image_count >= 3 }}"
+        },
+        {
+          "type": "text",
+          "id": "image_3_button_label",
+          "label": "t:labels.button_label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_button_label.info",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 3 }}"
+        },
+        {
+          "type": "url",
+          "id": "image_3_link",
+          "label": "t:labels.link",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 3 }}"
+        },
+        {
+          "type": "select",
+          "id": "image_3_width",
+          "label": "t:sections.header.blocks.mega_menu.settings.image_width.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_width.info",
+          "options": [
+            {
+              "value": "small",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__small"
+            },
+            {
+              "value": "medium",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__medium"
+            },
+            {
+              "value": "large",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__large"
+            }
+          ],
+          "default": "medium",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 3 }}"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.header.blocks.mega_menu.settings.image_4.content",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 4 }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_4",
+          "label": "t:labels.image",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 4 }}"
+        },
+        {
+          "type": "text",
+          "id": "image_4_heading",
+          "label": "t:labels.heading",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 4 }}"
+        },
+        {
+          "type": "textarea",
+          "id": "image_4_text",
+          "label": "t:labels.text",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_text.info",
+          "visible_if": "{{ block.settings.style == 'image_columns' and block.settings.image_count >= 4 }}"
+        },
+        {
+          "type": "text",
+          "id": "image_4_button_label",
+          "label": "t:labels.button_label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_button_label.info",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 4 }}"
+        },
+        {
+          "type": "url",
+          "id": "image_4_link",
+          "label": "t:labels.link",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 4 }}"
+        },
+        {
+          "type": "select",
+          "id": "image_4_width",
+          "label": "t:sections.header.blocks.mega_menu.settings.image_width.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_width.info",
+          "options": [
+            {
+              "value": "small",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__small"
+            },
+            {
+              "value": "medium",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__medium"
+            },
+            {
+              "value": "large",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__large"
+            }
+          ],
+          "default": "medium",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 4 }}"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.header.blocks.mega_menu.settings.image_5.content",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 5 }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_5",
+          "label": "t:labels.image",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 5 }}"
+        },
+        {
+          "type": "text",
+          "id": "image_5_heading",
+          "label": "t:labels.heading",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 5 }}"
+        },
+        {
+          "type": "textarea",
+          "id": "image_5_text",
+          "label": "t:labels.text",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_text.info",
+          "visible_if": "{{ block.settings.style == 'image_columns' and block.settings.image_count >= 5 }}"
+        },
+        {
+          "type": "text",
+          "id": "image_5_button_label",
+          "label": "t:labels.button_label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_button_label.info",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 5 }}"
+        },
+        {
+          "type": "url",
+          "id": "image_5_link",
+          "label": "t:labels.link",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 5 }}"
+        },
+        {
+          "type": "select",
+          "id": "image_5_width",
+          "label": "t:sections.header.blocks.mega_menu.settings.image_width.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_width.info",
+          "options": [
+            {
+              "value": "small",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__small"
+            },
+            {
+              "value": "medium",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__medium"
+            },
+            {
+              "value": "large",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__large"
+            }
+          ],
+          "default": "medium",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 5 }}"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.header.blocks.mega_menu.settings.image_6.content",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 6 }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_6",
+          "label": "t:labels.image",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 6 }}"
+        },
+        {
+          "type": "text",
+          "id": "image_6_heading",
+          "label": "t:labels.heading",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 6 }}"
+        },
+        {
+          "type": "textarea",
+          "id": "image_6_text",
+          "label": "t:labels.text",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_text.info",
+          "visible_if": "{{ block.settings.style == 'image_columns' and block.settings.image_count >= 6 }}"
+        },
+        {
+          "type": "text",
+          "id": "image_6_button_label",
+          "label": "t:labels.button_label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_button_label.info",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 6 }}"
+        },
+        {
+          "type": "url",
+          "id": "image_6_link",
+          "label": "t:labels.link",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 6 }}"
+        },
+        {
+          "type": "select",
+          "id": "image_6_width",
+          "label": "t:sections.header.blocks.mega_menu.settings.image_width.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_width.info",
+          "options": [
+            {
+              "value": "small",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__small"
+            },
+            {
+              "value": "medium",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__medium"
+            },
+            {
+              "value": "large",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__large"
+            }
+          ],
+          "default": "medium",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 6 }}"
+        },
+        {
+          "type": "header",
+          "content": "t:sections.header.blocks.mega_menu.settings.image_7.content",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 7 }}"
+        },
+        {
+          "type": "image_picker",
+          "id": "image_7",
+          "label": "t:labels.image",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 7 }}"
+        },
+        {
+          "type": "text",
+          "id": "image_7_heading",
+          "label": "t:labels.heading",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 7 }}"
+        },
+        {
+          "type": "textarea",
+          "id": "image_7_text",
+          "label": "t:labels.text",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_text.info",
+          "visible_if": "{{ block.settings.style == 'image_columns' and block.settings.image_count >= 7 }}"
+        },
+        {
+          "type": "text",
+          "id": "image_7_button_label",
+          "label": "t:labels.button_label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_button_label.info",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 7 }}"
+        },
+        {
+          "type": "url",
+          "id": "image_7_link",
+          "label": "t:labels.link",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 7 }}"
+        },
+        {
+          "type": "select",
+          "id": "image_7_width",
+          "label": "t:sections.header.blocks.mega_menu.settings.image_width.label",
+          "info": "t:sections.header.blocks.mega_menu.settings.image_width.info",
+          "options": [
+            {
+              "value": "small",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__small"
+            },
+            {
+              "value": "medium",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__medium"
+            },
+            {
+              "value": "large",
+              "label": "t:sections.header.blocks.mega_menu.settings.image_width.options__large"
+            }
+          ],
+          "default": "medium",
+          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.image_count >= 7 }}"
         }
       ]
     }

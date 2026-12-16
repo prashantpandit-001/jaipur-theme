@@ -418,19 +418,19 @@
         "info": "t:settings_schema.art_direction.settings.motion_style.info",
         "options": [
           {
-            "value": "smooth_reveal",
-            "label": "t:settings_schema.art_direction.settings.motion_style.options__smooth_reveal"
-          },
-          {
             "value": "image_scroll_zoom",
             "label": "t:settings_schema.art_direction.settings.motion_style.options__image_scroll_zoom"
+          },
+          {
+            "value": "smooth_reveal",
+            "label": "t:settings_schema.art_direction.settings.motion_style.options__smooth_reveal"
           },
           {
             "value": "none",
             "label": "t:settings_schema.art_direction.settings.motion_style.options__none"
           }
         ],
-        "default": "smooth_reveal"
+        "default": "image_scroll_zoom"
       },
       {
         "type": "checkbox",

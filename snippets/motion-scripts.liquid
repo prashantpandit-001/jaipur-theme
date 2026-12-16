@@ -8,7 +8,7 @@
   goes again and everything shows. Without JavaScript, or for visitors who prefer reduced motion,
   nothing is hidden.
 
-  A saved value from an earlier version of the setting counts as Smooth reveal, the default.
+  A saved value from an earlier version of the setting counts as Image scroll zoom, the default.
 
   @example
   {% render 'motion-scripts' %}
@@ -17,10 +17,10 @@
   case settings.motion_style
     when 'none'
       assign motion = 'none'
-    when 'image_scroll_zoom'
-      assign motion = 'zoom'
-    else
+    when 'smooth_reveal'
       assign motion = 'reveal'
+    else
+      assign motion = 'zoom'
   endcase
 -%}
 {%- unless motion == 'none' -%}

@@ -1,37 +1,36 @@
 {%- doc -%}
-  An image column of a Mega menu block (Image column block): an image with an optional title and
-  underlined link text, the whole column one link when a link is set. On the image, the title (large,
-  white, italic) and the link text sit near the bottom over an optional overlay; below the image they
-  follow it in the menu's colors. In the theme editor a column without an image shows a placeholder;
-  on the storefront it is skipped before this runs. In the mobile menu the image shows only with
-  Show images on mobile; otherwise the title or link text is a plain link.
+  An image column of a Mega menu block: an image with its heading, optional text (Image columns
+  only) and button label on it, near the bottom over an optional overlay. With a link the whole
+  column is one link and the button label shows as a button. In the theme editor a column without
+  an image shows a placeholder; on the storefront it is skipped before this runs. In the mobile
+  menu the image shows only with Show images on mobile; otherwise the heading (or the button label)
+  is a plain link.
 
   @param {object} [image] - The column image
-  @param {string} [title] - The title
-  @param {string} [link_label] - The link text
+  @param {string} [heading] - The heading
+  @param {string} [text] - The text
+  @param {string} [button_label] - The button label
   @param {string} [url] - The column link
-  @param {string} ratio - tall, portrait, square or landscape
-  @param {boolean} on_image - The text sits on the image
-  @param {number} [overlay] - Overlay opacity behind text on the image, 0 to 80
-  @param {boolean} wide - Wider than a menu column (Text and image columns)
+  @param {number} share - The column's share of the desktop row: 2 (Small), 3 (Medium) or 4 (Large)
+  @param {string} ratio - tall, portrait, square or landscape (the mobile menu's image shape)
+  @param {number} [overlay] - Overlay opacity behind the text, 0 to 80
   @param {boolean} images - Show images on mobile
   @param {string} sizes - The image sizes attribute
-  @param {string} [attributes] - The block's theme editor attributes
   @param {string} context - panel (desktop) or drawer (mobile menu)
 
   @example
-  {% render 'mega-menu-image-column', image: image, title: 'New in', url: '/collections/all', ratio: 'tall', on_image: true, wide: true, images: false, sizes: '25vw', context: 'panel' %}
+  {% render 'mega-menu-image-column', image: image, heading: 'New in', button_label: 'Shop', url: '/collections/all', share: 3, ratio: 'tall', images: false, sizes: '25vw', context: 'panel' %}
 {%- enddoc -%}
 {%- liquid
-  assign label = link_label
+  assign label = button_label
   if url == blank
     assign label = ''
   endif
 -%}
 {%- if context == 'drawer' and images == false -%}
-  {%- assign text = title | default: label -%}
-  {%- if text != blank and url != blank -%}
-    <li {{ attributes }}><a href="{{ url }}" class="nav-drawer__sublink">{{ text | escape }}</a></li>
+  {%- assign link_text = heading | default: label -%}
+  {%- if link_text != blank and url != blank -%}
+    <li><a href="{{ url }}" class="nav-drawer__sublink">{{ link_text | escape }}</a></li>
   {%- endif -%}
 {%- else -%}
   {%- liquid
@@ -40,14 +39,10 @@
       assign tag = 'a'
     endif
     assign class_list = 'mega-col mega-col--image'
-    if wide and context == 'panel'
-      assign class_list = class_list | append: ' mega-col--wide'
-    endif
-    if on_image
-      assign class_list = class_list | append: ' mega-col--on-image'
-    endif
     if context == 'drawer'
       assign class_list = class_list | append: ' nav-drawer__card'
+    elsif share == 2
+      assign class_list = class_list | append: ' mega-col--small'
     endif
     case ratio
       when 'portrait', 'square', 'landscape'
@@ -57,11 +52,11 @@
     endcase
     assign shade = overlay | default: 0 | at_least: 0 | at_most: 80 | divided_by: 100.0
     assign has_text = false
-    if title != blank or label != blank
+    if heading != blank or text != blank or label != blank
       assign has_text = true
     endif
   -%}
-  <li class="{{ class_list }}" {{ attributes }}>
+  <li class="{{ class_list }}" style="--mega-share: {{ share }};">
     <{{ tag }}
       {% if url != blank %}
         href="{{ url }}"
@@ -70,22 +65,25 @@
     >
       <span class="media media--zoom ratio-{{ ratio_class }}">
         {%- if image != blank -%}
-          {%- assign alt = image.alt | default: title -%}
-          {{ image | image_url: width: 1200 | image_tag: widths: '240, 360, 480, 600, 800, 1000, 1200', sizes: sizes, loading: 'lazy', alt: alt }}
+          {%- assign alt = image.alt | default: heading -%}
+          {{ image | image_url: width: 1600 | image_tag: widths: '240, 360, 480, 600, 800, 1000, 1200, 1600', sizes: sizes, loading: 'lazy', alt: alt }}
         {%- else -%}
           {{ 'image' | placeholder_svg_tag: 'placeholder-svg' }}
         {%- endif -%}
-        {%- if on_image and has_text and shade > 0 -%}
+        {%- if has_text and shade > 0 -%}
           <span class="mega-col__overlay" style="--overlay: {{ shade }};"></span>
         {%- endif -%}
       </span>
       {%- if has_text -%}
         <span class="mega-col__caption">
-          {%- if title != blank -%}
-            <span class="mega-col__title">{{ title | escape }}</span>
+          {%- if heading != blank -%}
+            <span class="mega-col__title">{{ heading | escape }}</span>
+          {%- endif -%}
+          {%- if text != blank -%}
+            <span class="mega-col__text">{{ text | escape | newline_to_br }}</span>
           {%- endif -%}
           {%- if label != blank -%}
-            <span class="mega-col__more">{{ label | escape }}</span>
+            <span class="mega-col__button">{{ label | escape }}</span>
           {%- endif -%}
         </span>
       {%- endif -%}

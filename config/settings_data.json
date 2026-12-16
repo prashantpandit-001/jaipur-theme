@@ -175,7 +175,7 @@
       "section_spacing": 136,
       "grid_row_gap": 64,
       "grid_column_gap": 32,
-      "motion_style": "smooth_reveal",
+      "motion_style": "image_scroll_zoom",
       "image_scroll_zoom": "zoom_in",
       "button_radius": 0,
       "card_style": "minimal",
