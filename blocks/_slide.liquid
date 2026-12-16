@@ -1,7 +1,8 @@
 {%- doc -%}
   One slideshow slide: full-width media (image, optional mobile image, optional background video)
-  with its label, heading, text and button blocks at the bottom, over a soft gradient. The section
-  sets the text alignment (left or center). Only the first slide of the first section loads eagerly.
+  with its label, heading, text and button blocks laid over it together at one of the banner's six
+  positions (sections/hero.liquid), with the same overlay. The section's text alignment (left or
+  center) aligns the lines inside them. Only the first slide of the first section loads eagerly.
 {%- enddoc -%}
 {%- liquid
   assign slide_index = 1
@@ -23,11 +24,22 @@
     assign suspended = true
   endif
 
+  # Content position, as in the banner: values saved before the six positions existed map to
+  # their closest match; anything else unknown falls back to the default.
+  assign positions = 'middle_left,middle_center,middle_right,bottom_left,bottom_center,bottom_right' | split: ','
+  assign position = block.settings.content_position
+  case position
+    when 'bottom_start'
+      assign position = 'bottom_left'
+    when 'center'
+      assign position = 'middle_center'
+  endcase
+  unless positions contains position
+    assign position = 'bottom_left'
+  endunless
   assign align = 'start'
-  assign position = 'bottom-left'
   if section.settings.text_alignment == 'center'
     assign align = 'center'
-    assign position = 'bottom-center'
   endif
   # With the cursor arrow a click on the slide changes it, so the slide is never one big link.
   assign link_whole = block.settings.link_whole_slide
@@ -52,7 +64,7 @@
     placeholder: 'lifestyle-2',
     suspended: suspended
   %}
-  <div class="hero__overlay hero__overlay--{{ position }} site-width">
+  <div class="hero__overlay hero__overlay--{{ position | replace: '_', '-' }} site-width">
     <div class="hero__content content-stack content-align-{{ align }}">
       {% content_for 'blocks' %}
     </div>
@@ -81,6 +93,21 @@
       "id": "video",
       "label": "t:sections.hero.settings.video.label",
       "info": "t:sections.hero.settings.video.info"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "t:sections.hero.settings.content_position.label",
+      "info": "t:blocks.slide.settings.content_position.info",
+      "options": [
+        { "value": "middle_left", "label": "t:sections.hero.settings.content_position.options__middle_left" },
+        { "value": "middle_center", "label": "t:sections.hero.settings.content_position.options__middle_center" },
+        { "value": "middle_right", "label": "t:sections.hero.settings.content_position.options__middle_right" },
+        { "value": "bottom_left", "label": "t:sections.hero.settings.content_position.options__bottom_left" },
+        { "value": "bottom_center", "label": "t:sections.hero.settings.content_position.options__bottom_center" },
+        { "value": "bottom_right", "label": "t:sections.hero.settings.content_position.options__bottom_right" }
+      ],
+      "default": "bottom_left"
     },
     {
       "type": "range",

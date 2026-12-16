@@ -2451,7 +2451,7 @@
         },
         "text_alignment": {
           "label": "Text alignment",
-          "info": "The label, heading, text and button sit at the bottom of each slide, over a soft gradient.",
+          "info": "Aligns the lines of the label, heading, text and button on every slide. Each slide sets where they sit with Content position.",
           "options__left": "Left",
           "options__center": "Center"
         },
@@ -3028,12 +3028,15 @@
     "slide": {
       "name": "Slide",
       "settings": {
+        "content_position": {
+          "info": "Moves the label, heading, text and button together. Their alignment is set on the slideshow section."
+        },
         "image_mobile": {
-          "info": "Shown on phones instead of the image, with the text at the bottom. Leave empty to use the image."
+          "info": "Shown on phones instead of the image. Leave empty to use the image."
         },
         "overlay_opacity": {
           "label": "Gradient strength",
-          "info": "The soft gradient behind the text, darkest at the bottom."
+          "info": "Bottom positions use a soft gradient, darkest at the bottom. Middle positions use an even overlay."
         },
         "link_whole_slide": {
           "label": "Link whole slide",

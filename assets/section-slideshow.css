@@ -1,6 +1,7 @@
 /* Slideshow: full-width slides with square corners that crossfade over one another, each image
-   zooming slowly while it shows. The label, heading, text and button sit at the bottom over a
-   soft gradient, aligned left or center (blocks/_slide.liquid). Root classes
+   zooming slowly while it shows. Each slide places its label, heading, text and button together
+   at one of the banner's six positions (section-hero.css); the section aligns their lines left or
+   center (blocks/_slide.liquid). Root classes
    (sections/slideshow.liquid):
    - slideshow--arrows-{sides|cursor}, slideshow--arrows-mobile (sides on phones)
    - slideshow--controls, slideshow--controls-{bottom_left|bottom_center|bottom_right}
@@ -71,8 +72,10 @@
   object-fit: contain;
 }
 
-/* A soft gradient behind the copy: darkest at the bottom, clear in the upper part of the image.
-   It never drops below 30% where the copy sits, so white text keeps its contrast. */
+/* Bottom positions: a soft gradient behind the copy, darkest at the bottom and clear in the upper
+   part of the image. It never drops below 30% where the copy sits, so white text keeps its
+   contrast. Middle positions keep the banner's even overlay (its rule in section-hero.css is more
+   specific). */
 .slideshow .hero__media::after {
   --shade: max(var(--overlay), 0.3);
   background: linear-gradient(
