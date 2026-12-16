@@ -5,6 +5,18 @@
   assign layout = section.settings.layout
   assign menu = section.settings.menu
   assign mega_menus = section.blocks | where: 'type', 'mega_menu'
+  # Menu column and Image column blocks belong to the Mega menu block above them, up to the next
+  # one: column_lists holds, for each Mega menu block in order, "-" then the column block positions.
+  assign column_lists = '-'
+  for block in section.blocks
+    case block.type
+      when 'mega_menu'
+        assign column_lists = column_lists | append: '|-'
+      when 'menu_column', 'image_column'
+        assign column_lists = column_lists | append: ',' | append: forloop.index0
+    endcase
+  endfor
+  assign column_lists = column_lists | split: '|'
   # One entry per main menu item, read by the desktop menu and the drawer alike: "-" for no mega
   # menu, or "block position,style". The menu item name is matched without case and extra spaces.
   # A style saved before the three styles existed shows as Text and image columns.
@@ -167,6 +179,7 @@
                   if info[0] != blank and info[0] != '-'
                     assign block_position = info[0] | plus: 0
                     assign mega_block = mega_menus[block_position]
+                    assign mega_position = block_position | plus: 1
                     assign mega_style = info[1]
                   endif
                   assign dropdown_id = 'HeaderDropdown-' | append: section.id | append: '-' | append: forloop.index
@@ -190,7 +203,7 @@
                         </div>
                       {%- else -%}
                         <ul class="mega__inner mega__inner--columns site-width" role="list" {{ mega_block.shopify_attributes }}>
-                          {%- render 'mega-menu-columns', block: mega_block, link: link, context: 'panel' -%}
+                          {%- render 'mega-menu-columns', block: mega_block, link: link, blocks: section.blocks, columns: column_lists[mega_position], context: 'panel' -%}
                         </ul>
                       {%- endif -%}
                     </div>
@@ -364,6 +377,7 @@
                   if info[0] != blank and info[0] != '-'
                     assign block_position = info[0] | plus: 0
                     assign drawer_block = mega_menus[block_position]
+                    assign mega_position = block_position | plus: 1
                     assign mega_style = info[1]
                   endif
                 -%}
@@ -374,7 +388,7 @@
                   </summary>
                   {%- if drawer_block and mega_style == 'text_image_columns' -%}
                     <ul class="nav-drawer__sublist" role="list">
-                      {%- render 'mega-menu-columns', block: drawer_block, link: link, context: 'drawer', icon: dropdown_icon -%}
+                      {%- render 'mega-menu-columns', block: drawer_block, link: link, blocks: section.blocks, columns: column_lists[mega_position], context: 'drawer', icon: dropdown_icon -%}
                     </ul>
                   {%- else -%}
                     <ul class="nav-drawer__sublist" role="list">
@@ -421,7 +435,7 @@
                         {%- if mega_style == 'image_with_text' -%}
                           {%- render 'mega-menu-feature', block: drawer_block, link: link, context: 'drawer' -%}
                         {%- else -%}
-                          {%- render 'mega-menu-columns', block: drawer_block, link: link, context: 'drawer', icon: dropdown_icon -%}
+                          {%- render 'mega-menu-columns', block: drawer_block, link: link, blocks: section.blocks, columns: column_lists[mega_position], context: 'drawer', icon: dropdown_icon -%}
                         {%- endif -%}
                       </ul>
                     {%- endif -%}
@@ -466,7 +480,7 @@
 {
   "name": "t:sections.header.name",
   "class": "site-header",
-  "max_blocks": 20,
+  "max_blocks": 50,
   "settings": [
     {
       "type": "select",
@@ -983,14 +997,8 @@
           "visible_if": "{{ block.settings.style != 'image_with_text' }}"
         },
         {
-          "type": "range",
-          "id": "column_count",
-          "min": 1,
-          "max": 7,
-          "step": 1,
-          "label": "t:sections.header.blocks.mega_menu.settings.column_count.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_count.info",
-          "default": 4,
+          "type": "paragraph",
+          "content": "t:sections.header.blocks.mega_menu.settings.columns_help.content",
           "visible_if": "{{ block.settings.style != 'image_with_text' }}"
         },
         {
@@ -1009,7 +1017,7 @@
             }
           ],
           "default": "below_image",
-          "visible_if": "{{ block.settings.style != 'image_with_text' }}"
+          "visible_if": "{{ block.settings.style == 'image_columns' }}"
         },
         {
           "type": "range",
@@ -1021,7 +1029,7 @@
           "label": "t:sections.header.blocks.mega_menu.settings.overlay_opacity.label",
           "info": "t:sections.header.blocks.mega_menu.settings.overlay_opacity.info",
           "default": 30,
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.text_position == 'on_image' }}"
+          "visible_if": "{{ block.settings.style == 'text_image_columns' or block.settings.text_position == 'on_image' and block.settings.style == 'image_columns' }}"
         },
         {
           "type": "select",
@@ -1044,427 +1052,68 @@
             {
               "value": "landscape",
               "label": "t:options.ratio.landscape"
-            },
-            {
-              "value": "natural",
-              "label": "t:options.ratio.natural"
             }
           ],
           "default": "tall",
           "visible_if": "{{ block.settings.style != 'image_with_text' }}"
-        },
+        }
+      ]
+    },
+    {
+      "type": "menu_column",
+      "name": "t:sections.header.blocks.menu_column.name",
+      "settings": [
         {
-          "type": "header",
-          "content": "t:sections.header.blocks.mega_menu.settings.column_1.content",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 1 }}"
-        },
-        {
-          "type": "select",
-          "id": "col_1_type",
-          "label": "t:sections.header.blocks.mega_menu.settings.column_type.label",
-          "options": [
-            {
-              "value": "text",
-              "label": "t:sections.header.blocks.mega_menu.settings.column_type.options__text"
-            },
-            {
-              "value": "image",
-              "label": "t:sections.header.blocks.mega_menu.settings.column_type.options__image"
-            }
-          ],
-          "default": "text",
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 1 }}"
-        },
-        {
-          "type": "text",
-          "id": "col_1_heading",
-          "label": "t:labels.heading",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_heading.info",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 1 }}"
+          "type": "paragraph",
+          "content": "t:sections.header.blocks.menu_column.settings.paragraph.content"
         },
         {
           "type": "link_list",
-          "id": "col_1_menu",
-          "label": "t:sections.header.blocks.mega_menu.settings.column_menu.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_menu.info",
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 1 and block.settings.col_1_type == 'text' }}"
-        },
-        {
-          "type": "range",
-          "id": "col_1_accent",
-          "min": 0,
-          "max": 12,
-          "step": 1,
-          "label": "t:sections.header.blocks.mega_menu.settings.column_accent.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_accent.info",
-          "default": 0,
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 1 and block.settings.col_1_type == 'text' }}"
-        },
-        {
-          "type": "image_picker",
-          "id": "col_1_image",
-          "label": "t:labels.image",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 1 and block.settings.col_1_type == 'image' or block.settings.style == 'image_columns' }}"
-        },
-        {
-          "type": "url",
-          "id": "col_1_link",
-          "label": "t:labels.link",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 1 and block.settings.col_1_type == 'image' or block.settings.style == 'image_columns' }}"
-        },
-        {
-          "type": "header",
-          "content": "t:sections.header.blocks.mega_menu.settings.column_2.content",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 2 }}"
-        },
-        {
-          "type": "select",
-          "id": "col_2_type",
-          "label": "t:sections.header.blocks.mega_menu.settings.column_type.label",
-          "options": [
-            {
-              "value": "text",
-              "label": "t:sections.header.blocks.mega_menu.settings.column_type.options__text"
-            },
-            {
-              "value": "image",
-              "label": "t:sections.header.blocks.mega_menu.settings.column_type.options__image"
-            }
-          ],
-          "default": "text",
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 2 }}"
+          "id": "menu",
+          "label": "t:sections.header.blocks.menu_column.settings.menu.label",
+          "info": "t:sections.header.blocks.menu_column.settings.menu.info"
         },
         {
           "type": "text",
-          "id": "col_2_heading",
-          "label": "t:labels.heading",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_heading.info",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 2 }}"
-        },
-        {
-          "type": "link_list",
-          "id": "col_2_menu",
-          "label": "t:sections.header.blocks.mega_menu.settings.column_menu.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_menu.info",
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 2 and block.settings.col_2_type == 'text' }}"
-        },
-        {
-          "type": "range",
-          "id": "col_2_accent",
-          "min": 0,
-          "max": 12,
-          "step": 1,
-          "label": "t:sections.header.blocks.mega_menu.settings.column_accent.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_accent.info",
-          "default": 0,
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 2 and block.settings.col_2_type == 'text' }}"
-        },
-        {
-          "type": "image_picker",
-          "id": "col_2_image",
-          "label": "t:labels.image",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 2 and block.settings.col_2_type == 'image' or block.settings.style == 'image_columns' }}"
+          "id": "accent_label",
+          "label": "t:sections.header.blocks.menu_column.settings.accent_label.label",
+          "info": "t:sections.header.blocks.menu_column.settings.accent_label.info"
         },
         {
           "type": "url",
-          "id": "col_2_link",
-          "label": "t:labels.link",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 2 and block.settings.col_2_type == 'image' or block.settings.style == 'image_columns' }}"
+          "id": "accent_link",
+          "label": "t:sections.header.blocks.menu_column.settings.accent_link.label"
+        }
+      ]
+    },
+    {
+      "type": "image_column",
+      "name": "t:sections.header.blocks.image_column.name",
+      "settings": [
+        {
+          "type": "paragraph",
+          "content": "t:sections.header.blocks.image_column.settings.paragraph.content"
         },
         {
-          "type": "header",
-          "content": "t:sections.header.blocks.mega_menu.settings.column_3.content",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 3 }}"
-        },
-        {
-          "type": "select",
-          "id": "col_3_type",
-          "label": "t:sections.header.blocks.mega_menu.settings.column_type.label",
-          "options": [
-            {
-              "value": "text",
-              "label": "t:sections.header.blocks.mega_menu.settings.column_type.options__text"
-            },
-            {
-              "value": "image",
-              "label": "t:sections.header.blocks.mega_menu.settings.column_type.options__image"
-            }
-          ],
-          "default": "text",
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 3 }}"
+          "type": "image_picker",
+          "id": "image",
+          "label": "t:labels.image"
         },
         {
           "type": "text",
-          "id": "col_3_heading",
-          "label": "t:labels.heading",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_heading.info",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 3 }}"
-        },
-        {
-          "type": "link_list",
-          "id": "col_3_menu",
-          "label": "t:sections.header.blocks.mega_menu.settings.column_menu.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_menu.info",
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 3 and block.settings.col_3_type == 'text' }}"
-        },
-        {
-          "type": "range",
-          "id": "col_3_accent",
-          "min": 0,
-          "max": 12,
-          "step": 1,
-          "label": "t:sections.header.blocks.mega_menu.settings.column_accent.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_accent.info",
-          "default": 0,
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 3 and block.settings.col_3_type == 'text' }}"
-        },
-        {
-          "type": "image_picker",
-          "id": "col_3_image",
-          "label": "t:labels.image",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 3 and block.settings.col_3_type == 'image' or block.settings.style == 'image_columns' }}"
-        },
-        {
-          "type": "url",
-          "id": "col_3_link",
-          "label": "t:labels.link",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 3 and block.settings.col_3_type == 'image' or block.settings.style == 'image_columns' }}"
-        },
-        {
-          "type": "header",
-          "content": "t:sections.header.blocks.mega_menu.settings.column_4.content",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 4 }}"
-        },
-        {
-          "type": "select",
-          "id": "col_4_type",
-          "label": "t:sections.header.blocks.mega_menu.settings.column_type.label",
-          "options": [
-            {
-              "value": "text",
-              "label": "t:sections.header.blocks.mega_menu.settings.column_type.options__text"
-            },
-            {
-              "value": "image",
-              "label": "t:sections.header.blocks.mega_menu.settings.column_type.options__image"
-            }
-          ],
-          "default": "text",
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 4 }}"
+          "id": "title",
+          "label": "t:sections.header.blocks.image_column.settings.title.label"
         },
         {
           "type": "text",
-          "id": "col_4_heading",
-          "label": "t:labels.heading",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_heading.info",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 4 }}"
-        },
-        {
-          "type": "link_list",
-          "id": "col_4_menu",
-          "label": "t:sections.header.blocks.mega_menu.settings.column_menu.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_menu.info",
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 4 and block.settings.col_4_type == 'text' }}"
-        },
-        {
-          "type": "range",
-          "id": "col_4_accent",
-          "min": 0,
-          "max": 12,
-          "step": 1,
-          "label": "t:sections.header.blocks.mega_menu.settings.column_accent.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_accent.info",
-          "default": 0,
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 4 and block.settings.col_4_type == 'text' }}"
-        },
-        {
-          "type": "image_picker",
-          "id": "col_4_image",
-          "label": "t:labels.image",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 4 and block.settings.col_4_type == 'image' or block.settings.style == 'image_columns' }}"
+          "id": "link_label",
+          "label": "t:sections.header.blocks.image_column.settings.link_label.label",
+          "info": "t:sections.header.blocks.image_column.settings.link_label.info"
         },
         {
           "type": "url",
-          "id": "col_4_link",
-          "label": "t:labels.link",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 4 and block.settings.col_4_type == 'image' or block.settings.style == 'image_columns' }}"
-        },
-        {
-          "type": "header",
-          "content": "t:sections.header.blocks.mega_menu.settings.column_5.content",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 5 }}"
-        },
-        {
-          "type": "select",
-          "id": "col_5_type",
-          "label": "t:sections.header.blocks.mega_menu.settings.column_type.label",
-          "options": [
-            {
-              "value": "text",
-              "label": "t:sections.header.blocks.mega_menu.settings.column_type.options__text"
-            },
-            {
-              "value": "image",
-              "label": "t:sections.header.blocks.mega_menu.settings.column_type.options__image"
-            }
-          ],
-          "default": "text",
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 5 }}"
-        },
-        {
-          "type": "text",
-          "id": "col_5_heading",
-          "label": "t:labels.heading",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_heading.info",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 5 }}"
-        },
-        {
-          "type": "link_list",
-          "id": "col_5_menu",
-          "label": "t:sections.header.blocks.mega_menu.settings.column_menu.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_menu.info",
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 5 and block.settings.col_5_type == 'text' }}"
-        },
-        {
-          "type": "range",
-          "id": "col_5_accent",
-          "min": 0,
-          "max": 12,
-          "step": 1,
-          "label": "t:sections.header.blocks.mega_menu.settings.column_accent.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_accent.info",
-          "default": 0,
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 5 and block.settings.col_5_type == 'text' }}"
-        },
-        {
-          "type": "image_picker",
-          "id": "col_5_image",
-          "label": "t:labels.image",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 5 and block.settings.col_5_type == 'image' or block.settings.style == 'image_columns' }}"
-        },
-        {
-          "type": "url",
-          "id": "col_5_link",
-          "label": "t:labels.link",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 5 and block.settings.col_5_type == 'image' or block.settings.style == 'image_columns' }}"
-        },
-        {
-          "type": "header",
-          "content": "t:sections.header.blocks.mega_menu.settings.column_6.content",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 6 }}"
-        },
-        {
-          "type": "select",
-          "id": "col_6_type",
-          "label": "t:sections.header.blocks.mega_menu.settings.column_type.label",
-          "options": [
-            {
-              "value": "text",
-              "label": "t:sections.header.blocks.mega_menu.settings.column_type.options__text"
-            },
-            {
-              "value": "image",
-              "label": "t:sections.header.blocks.mega_menu.settings.column_type.options__image"
-            }
-          ],
-          "default": "text",
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 6 }}"
-        },
-        {
-          "type": "text",
-          "id": "col_6_heading",
-          "label": "t:labels.heading",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_heading.info",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 6 }}"
-        },
-        {
-          "type": "link_list",
-          "id": "col_6_menu",
-          "label": "t:sections.header.blocks.mega_menu.settings.column_menu.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_menu.info",
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 6 and block.settings.col_6_type == 'text' }}"
-        },
-        {
-          "type": "range",
-          "id": "col_6_accent",
-          "min": 0,
-          "max": 12,
-          "step": 1,
-          "label": "t:sections.header.blocks.mega_menu.settings.column_accent.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_accent.info",
-          "default": 0,
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 6 and block.settings.col_6_type == 'text' }}"
-        },
-        {
-          "type": "image_picker",
-          "id": "col_6_image",
-          "label": "t:labels.image",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 6 and block.settings.col_6_type == 'image' or block.settings.style == 'image_columns' }}"
-        },
-        {
-          "type": "url",
-          "id": "col_6_link",
-          "label": "t:labels.link",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 6 and block.settings.col_6_type == 'image' or block.settings.style == 'image_columns' }}"
-        },
-        {
-          "type": "header",
-          "content": "t:sections.header.blocks.mega_menu.settings.column_7.content",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 7 }}"
-        },
-        {
-          "type": "select",
-          "id": "col_7_type",
-          "label": "t:sections.header.blocks.mega_menu.settings.column_type.label",
-          "options": [
-            {
-              "value": "text",
-              "label": "t:sections.header.blocks.mega_menu.settings.column_type.options__text"
-            },
-            {
-              "value": "image",
-              "label": "t:sections.header.blocks.mega_menu.settings.column_type.options__image"
-            }
-          ],
-          "default": "text",
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 7 }}"
-        },
-        {
-          "type": "text",
-          "id": "col_7_heading",
-          "label": "t:labels.heading",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_heading.info",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 7 }}"
-        },
-        {
-          "type": "link_list",
-          "id": "col_7_menu",
-          "label": "t:sections.header.blocks.mega_menu.settings.column_menu.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_menu.info",
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 7 and block.settings.col_7_type == 'text' }}"
-        },
-        {
-          "type": "range",
-          "id": "col_7_accent",
-          "min": 0,
-          "max": 12,
-          "step": 1,
-          "label": "t:sections.header.blocks.mega_menu.settings.column_accent.label",
-          "info": "t:sections.header.blocks.mega_menu.settings.column_accent.info",
-          "default": 0,
-          "visible_if": "{{ block.settings.style == 'text_image_columns' and block.settings.column_count >= 7 and block.settings.col_7_type == 'text' }}"
-        },
-        {
-          "type": "image_picker",
-          "id": "col_7_image",
-          "label": "t:labels.image",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 7 and block.settings.col_7_type == 'image' or block.settings.style == 'image_columns' }}"
-        },
-        {
-          "type": "url",
-          "id": "col_7_link",
-          "label": "t:labels.link",
-          "visible_if": "{{ block.settings.style != 'image_with_text' and block.settings.column_count >= 7 and block.settings.col_7_type == 'image' or block.settings.style == 'image_columns' }}"
+          "id": "link",
+          "label": "t:labels.link"
         }
       ]
     }

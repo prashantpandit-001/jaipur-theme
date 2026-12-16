@@ -900,7 +900,7 @@
           "name": "Mega menu",
           "settings": {
             "paragraph": {
-              "content": "Turns a main menu item into a full-width mega menu. Add one block for each menu item; other menu items open a compact dropdown."
+              "content": "Turns a main menu item into a full-width mega menu. Add one block for each menu item; other menu items open a compact dropdown. For the column styles, add Menu column and Image column blocks right below this block."
             },
             "menu_item": {
               "label": "Main menu item",
@@ -908,7 +908,7 @@
             },
             "style": {
               "label": "Mega menu style",
-              "info": "Image with text: text beside one image. Image columns: up to 7 images with a title. Text and image columns: up to 7 columns, each a list of links or an image.",
+              "info": "Image with text: text beside one image. Image columns: up to 7 Image column blocks of equal width. Text and image columns: up to 7 Menu column and Image column blocks in any mix.",
               "options__image_with_text": "Image with text",
               "options__image_columns": "Image columns",
               "options__text_image_columns": "Text and image columns"
@@ -944,59 +944,21 @@
             "columns": {
               "content": "Columns"
             },
-            "column_count": {
-              "label": "Number of columns",
-              "info": "Columns share one row. Columns without content are skipped and the others widen to fill the row."
-            },
             "text_position": {
               "label": "Text position",
-              "info": "Where the title of an image column sits.",
+              "info": "Where the title and link text of each Image column sit.",
               "options__below_image": "Below image",
               "options__on_image": "On image"
             },
             "overlay_opacity": {
               "label": "Overlay opacity",
-              "info": "Darkens the image behind the title. 0% shows no overlay."
+              "info": "Darkens the image behind text on the image. 0% shows no overlay."
             },
             "image_ratio": {
-              "info": "Natural shows each image at its own shape."
+              "info": "The shape of every Image column, so they share one height."
             },
-            "column_type": {
-              "label": "Column type",
-              "options__text": "Text column",
-              "options__image": "Image column"
-            },
-            "column_heading": {
-              "info": "Text column: the heading above the links. Empty shows the menu name. Image column: the title."
-            },
-            "column_menu": {
-              "label": "Menu",
-              "info": "The links listed in the column. Empty uses the next second-level item of this menu item and its links."
-            },
-            "column_accent": {
-              "label": "Accent link",
-              "info": "The link at this position in the list uses the accent color. 0 uses none."
-            },
-            "column_1": {
-              "content": "Column 1"
-            },
-            "column_2": {
-              "content": "Column 2"
-            },
-            "column_3": {
-              "content": "Column 3"
-            },
-            "column_4": {
-              "content": "Column 4"
-            },
-            "column_5": {
-              "content": "Column 5"
-            },
-            "column_6": {
-              "content": "Column 6"
-            },
-            "column_7": {
-              "content": "Column 7"
+            "columns_help": {
+              "content": "The Menu column and Image column blocks placed below this block, up to the next Mega menu block, are its columns (up to 7). Without any, the menu item's own links show as columns."
             }
           }
         },
@@ -1008,6 +970,40 @@
             },
             "term": {
               "label": "Search term"
+            }
+          }
+        },
+        "menu_column": {
+          "name": "Menu column",
+          "settings": {
+            "paragraph": {
+              "content": "A column of a Mega menu block's Text and image columns style. Place it below that Mega menu block."
+            },
+            "menu": {
+              "label": "Menu",
+              "info": "Each top-level item shows as a bold uppercase heading with its links below."
+            },
+            "accent_label": {
+              "label": "Accent link label",
+              "info": "An optional link in the accent color, below the menu. Shows when a label and a link are both set."
+            },
+            "accent_link": {
+              "label": "Accent link"
+            }
+          }
+        },
+        "image_column": {
+          "name": "Image column",
+          "settings": {
+            "paragraph": {
+              "content": "A column of a Mega menu block's Image columns or Text and image columns style. Place it below that Mega menu block."
+            },
+            "title": {
+              "label": "Title"
+            },
+            "link_label": {
+              "label": "Link text",
+              "info": "Shows underlined when a link is set. The whole column links there."
             }
           }
         }
