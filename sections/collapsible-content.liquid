@@ -1,49 +1,103 @@
 {% render 'stylesheet', file: 'section-collapsible-content.css', section: section %}
+<script src="{{ 'faq-accordion.js' | asset_url }}" type="module"></script>
 
 {%- liquid
   assign s = section.settings
   assign faq_entries = 0
+  # Layout: without or with image. The earlier "heading beside rows" layout shows without image.
+  assign with_image = false
+  if s.layout == 'image'
+    assign with_image = true
+  endif
+  assign image_text = false
+  if with_image and s.show_image_text
+    if s.image_heading != blank or s.image_text != blank or s.image_button_label != blank
+      assign image_text = true
+    endif
+  endif
+  assign text_position = s.image_text_position
+  unless text_position == 'top' or text_position == 'bottom'
+    assign text_position = 'center'
+  endunless
+  assign text_align = 'start'
+  if s.image_text_alignment == 'center'
+    assign text_align = 'center'
+  endif
+  assign ratio = s.image_ratio | default: 'portrait'
 -%}
+{%- if image_text -%}
+  {% render 'stylesheet', file: 'section-hero.css', section: section %}
+{%- endif -%}
 <div
-  class="section collapsible-content collapsible-content--{{ s.layout }} color-{{ s.color_scheme }}"
+  class="section collapsible-content collapsible-content--{% if with_image %}image collapsible-content--image-{{ s.image_position | default: 'left' }}{% else %}stacked{% endif %} color-{{ s.color_scheme }}"
   style="--space-top: {{ s.padding_top }}px; --space-bottom: {{ s.padding_bottom }}px;"
 >
-  <div class="site-width{% if s.layout == 'stacked' %}--narrow{% endif %} collapsible-content__grid">
-    {%- if s.heading != blank or s.text != blank -%}
-      <div class="collapsible-content__intro content-stack content-align-{{ s.alignment }}">
-        {%- if s.heading != blank -%}
-          <{{ s.heading_tag }} class="collapsible-content__heading {{ s.heading_size }}">{{ s.heading }}</{{ s.heading_tag }}>
+  <div class="{% if with_image %}site-width{% else %}site-width--narrow{% endif %} collapsible-content__grid">
+    {%- if with_image -%}
+      <div
+        class="collapsible-content__media media ratio-{{ ratio }}{% if image_text %} collapsible-content__media--text collapsible-content__media--{{ text_position }}{% endif %}"
+        style="--overlay: {{ s.image_overlay_opacity | divided_by: 100.0 }};{% if ratio == 'adapt' %} {% render 'image-ratio', image: s.image %}{% endif %}"
+      >
+        {%- if s.image != blank -%}
+          {% render 'responsive-image', image: s.image, sizes: '(min-width: 990px) 50vw, 100vw' %}
+        {%- else -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
         {%- endif -%}
-        {%- if s.text != blank -%}
-          <div class="rte text-muted text-{{ s.text_size }}">{{ s.text }}</div>
+        {%- if image_text -%}
+          <div class="hero__overlay collapsible-content__overlay">
+            <div class="hero__content content-stack content-align-{{ text_align }}">
+              {%- if s.image_heading != blank -%}
+                <p class="{{ s.image_heading_size | default: 'heading-l' }}">{{ s.image_heading }}</p>
+              {%- endif -%}
+              {%- if s.image_text != blank -%}
+                <div class="rte text-{{ s.text_size }}">{{ s.image_text }}</div>
+              {%- endif -%}
+              {%- if s.image_button_label != blank and s.image_button_link != blank -%}
+                <a href="{{ s.image_button_link }}" class="button button--primary">{{ s.image_button_label | escape }}</a>
+              {%- endif -%}
+            </div>
+          </div>
         {%- endif -%}
       </div>
     {%- endif -%}
 
-    <div class="collapsible-content__rows">
-      {%- for block in section.blocks -%}
-        {%- liquid
-          capture answer
-            if block.settings.page != blank
-              echo block.settings.page.content
-            else
-              echo block.settings.answer
+    <div class="collapsible-content__body">
+      {%- if s.heading != blank or s.text != blank -%}
+        <div class="collapsible-content__intro content-stack content-align-{{ s.alignment }}">
+          {%- if s.heading != blank -%}
+            <{{ s.heading_tag }} class="collapsible-content__heading {{ s.heading_size }}">{{ s.heading }}</{{ s.heading_tag }}>
+          {%- endif -%}
+          {%- if s.text != blank -%}
+            <div class="rte text-muted text-{{ s.text_size }}">{{ s.text }}</div>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+
+      <faq-accordion class="collapsible-content__rows">
+        {%- for block in section.blocks -%}
+          {%- liquid
+            capture answer
+              if block.settings.page != blank
+                echo block.settings.page.content
+              else
+                echo block.settings.answer
+              endif
+            endcapture
+            if block.settings.question != blank and answer != blank
+              assign faq_entries = faq_entries | plus: 1
             endif
-          endcapture
-          if block.settings.question != blank and answer != blank
-            assign faq_entries = faq_entries | plus: 1
-          endif
-        -%}
-        <details class="accordion" {% if s.open_first and forloop.first %}open{% endif %} {{ block.shopify_attributes }}>
-          <summary class="accordion__summary">
-            <span class="accordion__title">{{ block.settings.question | escape }}</span>
-            <span class="accordion__toggle" aria-hidden="true"></span>
-          </summary>
-          <div class="accordion__content rte text-{{ s.text_size }}">
-            {{- answer -}}
-          </div>
-        </details>
-      {%- endfor -%}
+          -%}
+          <details class="accordion" {% if s.open_first and forloop.first %}open{% endif %} {{ block.shopify_attributes }}>
+            <summary class="accordion__summary">
+              <span class="accordion__title">{{ block.settings.question | escape }}</span>
+              <span class="accordion__toggle" aria-hidden="true"></span>
+            </summary>
+            <div class="accordion__content rte text-{{ s.text_size }}">
+              {{- answer -}}
+            </div>
+          </details>
+        {%- endfor -%}
+      </faq-accordion>
     </div>
   </div>
 </div>
@@ -118,44 +172,187 @@
   ],
   "settings": [
     {
-      "type": "inline_richtext",
-      "id": "heading",
-      "label": "t:labels.heading",
-      "default": "t:sections.collapsible_content.settings.heading.default"
-    },
-    {
-      "type": "richtext",
-      "id": "text",
-      "label": "t:labels.text"
-    },
-    {
       "type": "select",
       "id": "layout",
       "label": "t:labels.layout",
       "options": [
         {
           "value": "stacked",
-          "label": "t:sections.collapsible_content.settings.layout.options__1.label"
+          "label": "t:sections.collapsible_content.settings.layout.options__stacked"
         },
         {
-          "value": "split",
-          "label": "t:sections.collapsible_content.settings.layout.options__2.label"
+          "value": "image",
+          "label": "t:sections.collapsible_content.settings.layout.options__image"
         }
       ],
-      "default": "split"
+      "default": "stacked",
+      "info": "t:sections.collapsible_content.settings.layout.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.collapsible_content.settings.header_image.content",
+      "visible_if": "{{ section.settings.layout == 'image' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "t:labels.image",
+      "visible_if": "{{ section.settings.layout == 'image' }}"
+    },
+    {
+      "type": "select",
+      "id": "image_position",
+      "label": "t:sections.collapsible_content.settings.image_position.label",
+      "options": [
+        {
+          "value": "left",
+          "label": "t:sections.collapsible_content.settings.image_position.options__left"
+        },
+        {
+          "value": "right",
+          "label": "t:sections.collapsible_content.settings.image_position.options__right"
+        }
+      ],
+      "default": "left",
+      "visible_if": "{{ section.settings.layout == 'image' }}"
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:labels.image_ratio",
+      "info": "t:sections.collapsible_content.settings.image_ratio.info",
+      "options": [
+        {
+          "value": "portrait",
+          "label": "t:options.ratio.portrait"
+        },
+        {
+          "value": "square",
+          "label": "t:options.ratio.square"
+        },
+        {
+          "value": "adapt",
+          "label": "t:options.ratio.adapt"
+        }
+      ],
+      "default": "portrait",
+      "visible_if": "{{ section.settings.layout == 'image' }}"
     },
     {
       "type": "checkbox",
-      "id": "open_first",
-      "label": "t:sections.collapsible_content.settings.open_first.label",
-      "default": false
+      "id": "show_image_text",
+      "label": "t:sections.collapsible_content.settings.show_image_text.label",
+      "default": false,
+      "visible_if": "{{ section.settings.layout == 'image' }}"
     },
     {
-      "type": "checkbox",
-      "id": "faq_schema",
-      "label": "t:sections.collapsible_content.settings.faq_schema.label",
-      "info": "t:sections.collapsible_content.settings.faq_schema.info",
-      "default": false
+      "type": "inline_richtext",
+      "id": "image_heading",
+      "label": "t:sections.collapsible_content.settings.image_heading.label",
+      "visible_if": "{{ section.settings.layout == 'image' and section.settings.show_image_text }}"
+    },
+    {
+      "type": "select",
+      "id": "image_heading_size",
+      "label": "t:labels.heading_size",
+      "options": [
+        {
+          "value": "heading-m",
+          "label": "t:options.size.s"
+        },
+        {
+          "value": "heading-l",
+          "label": "t:options.size.m"
+        },
+        {
+          "value": "heading-xl",
+          "label": "t:options.size.l"
+        },
+        {
+          "value": "heading-2xl",
+          "label": "t:options.size.xl"
+        }
+      ],
+      "default": "heading-l",
+      "visible_if": "{{ section.settings.layout == 'image' and section.settings.show_image_text }}"
+    },
+    {
+      "type": "richtext",
+      "id": "image_text",
+      "label": "t:sections.collapsible_content.settings.image_text.label",
+      "visible_if": "{{ section.settings.layout == 'image' and section.settings.show_image_text }}"
+    },
+    {
+      "type": "text",
+      "id": "image_button_label",
+      "label": "t:labels.button_label",
+      "visible_if": "{{ section.settings.layout == 'image' and section.settings.show_image_text }}"
+    },
+    {
+      "type": "url",
+      "id": "image_button_link",
+      "label": "t:sections.collapsible_content.settings.image_button_link.label",
+      "visible_if": "{{ section.settings.layout == 'image' and section.settings.show_image_text }}"
+    },
+    {
+      "type": "select",
+      "id": "image_text_position",
+      "label": "t:sections.collapsible_content.settings.image_text_position.label",
+      "options": [
+        {
+          "value": "top",
+          "label": "t:sections.collapsible_content.settings.image_text_position.options__top"
+        },
+        {
+          "value": "center",
+          "label": "t:sections.collapsible_content.settings.image_text_position.options__center"
+        },
+        {
+          "value": "bottom",
+          "label": "t:sections.collapsible_content.settings.image_text_position.options__bottom"
+        }
+      ],
+      "default": "bottom",
+      "visible_if": "{{ section.settings.layout == 'image' and section.settings.show_image_text }}"
+    },
+    {
+      "type": "select",
+      "id": "image_text_alignment",
+      "label": "t:sections.collapsible_content.settings.image_text_alignment.label",
+      "options": [
+        {
+          "value": "start",
+          "label": "t:options.alignment.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.alignment.center"
+        }
+      ],
+      "default": "start",
+      "visible_if": "{{ section.settings.layout == 'image' and section.settings.show_image_text }}"
+    },
+    {
+      "type": "range",
+      "id": "image_overlay_opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "label": "t:sections.collapsible_content.settings.image_overlay_opacity.label",
+      "info": "t:sections.collapsible_content.settings.image_overlay_opacity.info",
+      "default": 30,
+      "visible_if": "{{ section.settings.layout == 'image' and section.settings.show_image_text }}"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_intro"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "t:sections.collapsible_content.settings.heading.default"
     },
     {
       "type": "select",
@@ -207,6 +404,11 @@
       "default": "h2"
     },
     {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.text"
+    },
+    {
       "type": "select",
       "id": "text_size",
       "label": "t:labels.text_size",
@@ -241,6 +443,19 @@
         }
       ],
       "default": "start"
+    },
+    {
+      "type": "checkbox",
+      "id": "open_first",
+      "label": "t:sections.collapsible_content.settings.open_first.label",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "faq_schema",
+      "label": "t:sections.collapsible_content.settings.faq_schema.label",
+      "info": "t:sections.collapsible_content.settings.faq_schema.info",
+      "default": false
     },
     {
       "type": "header",

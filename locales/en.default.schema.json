@@ -2431,36 +2431,69 @@
           "default": "Questions, answered"
         },
         "layout": {
-          "options__1": {
-            "label": "Stacked"
-          },
-          "options__2": {
-            "label": "Heading beside rows"
-          }
+          "options__stacked": "Without image",
+          "options__image": "With image",
+          "info": "Without image, the questions sit in a centered column. With image, the image sits beside them, and above them on mobile."
         },
         "open_first": {
-          "label": "Open the first row"
+          "label": "Open first question"
         },
         "faq_schema": {
           "label": "Add FAQ structured data",
           "info": "Helps search engines show your questions and answers. Use only for real customer questions, and add it to one section per page."
+        },
+        "header_image": {
+          "content": "Image"
+        },
+        "image_position": {
+          "label": "Image position",
+          "options__left": "Left",
+          "options__right": "Right"
+        },
+        "image_ratio": {
+          "info": "The image keeps this shape however long the answers are, and stays in view while they scroll past on desktop."
+        },
+        "show_image_text": {
+          "label": "Show text on image"
+        },
+        "image_heading": {
+          "label": "Heading"
+        },
+        "image_text": {
+          "label": "Text"
+        },
+        "image_button_link": {
+          "label": "Button link"
+        },
+        "image_text_position": {
+          "label": "Text position",
+          "options__top": "Top",
+          "options__center": "Center",
+          "options__bottom": "Bottom"
+        },
+        "image_text_alignment": {
+          "label": "Text alignment"
+        },
+        "image_overlay_opacity": {
+          "label": "Overlay opacity",
+          "info": "Darkens the image behind the text so it stays readable."
         }
       },
       "blocks": {
         "row": {
-          "name": "Row",
+          "name": "Question",
           "settings": {
             "question": {
-              "label": "Heading",
+              "label": "Question",
               "default": "How long does delivery take?"
             },
             "answer": {
-              "label": "Content",
+              "label": "Answer",
               "default": "<p>Share real delivery times, sizing help or care advice here.</p>"
             },
             "page": {
               "label": "Page content",
-              "info": "Replaces the content above."
+              "info": "Replaces the answer above."
             }
           }
         }

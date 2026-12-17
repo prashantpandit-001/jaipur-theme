@@ -1,7 +1,17 @@
-/* Collapsible content (FAQ): intro beside or above a list of disclosure rows. */
+/* Collapsible content (FAQ), sections/collapsible-content.liquid. Without image: the intro and the
+   questions in one centered, readable column. With image: the image on one side (left or right)
+   and the questions on the other; on phones the image goes above them. The image keeps its
+   shape and stays in view on desktop however long the open answers are, and may carry text over
+   a shade (top, center or bottom). Square corners; questions open smoothly (faq-accordion.js). */
 .collapsible-content__grid {
   display: grid;
   gap: clamp(2rem, 5vw, 3rem);
+}
+
+.collapsible-content__body {
+  display: grid;
+  gap: clamp(2rem, 5vw, 3rem);
+  min-width: 0;
 }
 
 .collapsible-content__heading {
@@ -12,24 +22,158 @@
   max-width: 32rem;
 }
 
+.collapsible-content__intro.content-align-center .rte {
+  margin-inline: auto;
+}
+
+/* ---------- Questions ---------- */
 .collapsible-content__rows {
+  display: block;
   border-block-start: 1px solid var(--color-border);
 }
 
-@media (min-width: 990px) {
-  .collapsible-content--split .collapsible-content__grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    gap: var(--grid-column-gap);
+/* Questions read as sentences, in the body font, not as small labels. */
+.collapsible-content .accordion__title {
+  font-size: var(--text-m);
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.collapsible-content .accordion__summary {
+  padding-block: 1rem;
+}
+
+.collapsible-content .accordion__summary:focus-visible {
+  outline-offset: -1px;
+}
+
+/* The minus turns back into a plus as soon as a question starts to close. */
+.collapsible-content .accordion[data-closing] .accordion__toggle::after {
+  transform: rotate(90deg);
+}
+
+/* ---------- Image ---------- */
+/* The shape comes from a spacer in the same grid cell as the text, so text taller than that
+   shape (long copy on a phone) makes the frame grow instead of being cut off. More specific than
+   the scroll zoom frame rule, which would clip it with hidden. */
+.collapsible-content .collapsible-content__media.media {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  aspect-ratio: auto;
+  overflow: clip;
+}
+
+.collapsible-content__media::before {
+  content: '';
+  grid-area: 1 / 1;
+  align-self: start;
+  width: 100%;
+  aspect-ratio: var(--ratio, 4 / 5);
+}
+
+.collapsible-content__media.ratio-adapt {
+  --ratio: var(--image-ratio, 4 / 5);
+}
+
+.collapsible-content__media > :is(img, svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Text on the image: the banner's white text and buttons, over a shade where the text sits. */
+.collapsible-content__media--text::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.collapsible-content__media--top::after {
+  background: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / max(var(--overlay), 0.3)),
+    rgb(0 0 0 / calc(max(var(--overlay), 0.3) * 0.45)) 55%,
+    rgb(0 0 0 / calc(var(--overlay) * 0.3))
+  );
+}
+
+.collapsible-content__media--center::after {
+  background: rgb(0 0 0 / max(var(--overlay), 0.3));
+}
+
+.collapsible-content__media--bottom::after {
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / max(var(--overlay), 0.3)),
+    rgb(0 0 0 / calc(max(var(--overlay), 0.3) * 0.45)) 55%,
+    rgb(0 0 0 / calc(var(--overlay) * 0.3))
+  );
+}
+
+.collapsible-content__overlay {
+  grid-area: 1 / 1;
+  padding: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+.collapsible-content__media--top .collapsible-content__overlay {
+  align-items: flex-start;
+}
+
+.collapsible-content__media--center .collapsible-content__overlay {
+  align-items: center;
+}
+
+.collapsible-content__media--bottom .collapsible-content__overlay {
+  align-items: flex-end;
+}
+
+.collapsible-content__overlay .hero__content {
+  max-width: 100%;
+}
+
+/* ---------- Two columns with an image ---------- */
+@media (min-width: 750px) {
+  .collapsible-content--image .collapsible-content__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(2rem, 5vw, 5rem);
     align-items: start;
   }
 
-  .collapsible-content--split .collapsible-content__intro {
-    grid-column: 1 / span 4;
-    position: sticky;
-    top: calc(var(--header-height, 0px) + 2rem);
+  .collapsible-content--image-right .collapsible-content__media {
+    order: 2;
   }
 
-  .collapsible-content--split .collapsible-content__rows {
-    grid-column: 6 / span 7;
+  /* The image stays in view while long answers scroll past, at its own shape. */
+  .collapsible-content__media {
+    position: sticky;
+    top: calc(var(--header-height, 0px) + 1.5rem);
+  }
+}
+
+@media (min-width: 990px) {
+  .collapsible-content--image .collapsible-content__grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--grid-column-gap);
+  }
+
+  .collapsible-content--image-left .collapsible-content__media {
+    grid-column: 1 / span 5;
+  }
+
+  .collapsible-content--image-left .collapsible-content__body {
+    grid-column: 7 / span 6;
+  }
+
+  .collapsible-content--image-right .collapsible-content__body {
+    grid-column: 1 / span 6;
+    grid-row: 1;
+  }
+
+  .collapsible-content--image-right .collapsible-content__media {
+    grid-column: 8 / span 5;
+    grid-row: 1;
   }
 }
