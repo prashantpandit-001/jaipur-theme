@@ -1,0 +1,109 @@
+/* Newsletter pop-up (snippets/signup-dialog.liquid). Without an image: a compact, centered form.
+   With an image: the image on one side (left or right) and the form on the other; on phones the
+   image is a short band above the form, and it is left out on very short screens so the form
+   always fits. Square corners; it fades in and rises slightly (not under reduced motion). */
+.signup-dialog.modal {
+  width: min(28rem, 100% - 2rem);
+  border-radius: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.signup-dialog--image.modal {
+  width: min(52rem, 100% - 2rem);
+}
+
+.signup-dialog[open] {
+  animation: signup-dialog-in 400ms var(--motion-ease);
+}
+
+.signup-dialog[open]::backdrop {
+  animation: signup-dialog-fade 400ms var(--motion-ease);
+}
+
+@keyframes signup-dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+}
+
+@keyframes signup-dialog-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.signup-dialog__panel {
+  display: grid;
+}
+
+.signup-dialog__panel:focus {
+  outline: none;
+}
+
+.signup-dialog__body {
+  padding: clamp(2.5rem, 6vw, 3.5rem) clamp(1.5rem, 5vw, 2.5rem) clamp(2rem, 5vw, 2.5rem);
+}
+
+.signup-dialog__body.content-align-center .newsletter-form {
+  margin-inline: auto;
+}
+
+.signup-dialog__heading {
+  margin: 0;
+  padding-inline-end: 1.5rem;
+}
+
+.content-align-center > .signup-dialog__heading {
+  padding-inline: 1.5rem;
+}
+
+.signup-dialog__body .rte > :last-child {
+  margin-block-end: 0;
+}
+
+.signup-dialog__media {
+  aspect-ratio: 16 / 9;
+  max-height: 30svh;
+  width: 100%;
+}
+
+.signup-dialog__media > :is(img, svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The close button stays readable over the image. */
+.signup-dialog__close {
+  position: absolute;
+  inset-block-start: 0.5rem;
+  inset-inline-end: 0.5rem;
+  background-color: var(--color-background);
+}
+
+@media (max-height: 560px) {
+  .signup-dialog__media {
+    display: none;
+  }
+}
+
+@media (min-width: 750px) {
+  .signup-dialog--image .signup-dialog__panel {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+  }
+
+  .signup-dialog--image .signup-dialog__media {
+    align-self: stretch;
+    aspect-ratio: 4 / 5;
+    max-height: none;
+  }
+
+  .signup-dialog--image-right .signup-dialog__media {
+    order: 2;
+  }
+}

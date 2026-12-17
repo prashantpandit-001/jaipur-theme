@@ -3,6 +3,8 @@
   The look follows the theme setting "Signup form style" (bordered or underline).
 
   @param {string} id - Unique id used for the form and its fields
+  @param {string} [button_label] - Button text, default "Subscribe"
+  @param {string} [success_message] - Message after signing up, default "Thanks for subscribing."
 {%- enddoc -%}
 {%- liquid
   assign form_id = 'newsletter-' | append: id
@@ -34,7 +36,7 @@
       {% endif %}
     >
     <button type="submit" class="{% unless settings.signup_style == 'underline' %}button {% endunless %}newsletter-form__button" name="commit">
-      <span>{{ 'newsletter.button' | t }}</span>
+      <span>{% if button_label != blank %}{{ button_label | escape }}{% else %}{{ 'newsletter.button' | t }}{% endif %}</span>
       {%- if settings.signup_style == 'underline' -%}
         {% render 'icon', icon: 'arrow-right' %}
       {%- endif -%}
@@ -49,7 +51,7 @@
   {%- elsif form.posted_successfully? -%}
     <p id="{{ message_id }}" class="form-message" role="status" tabindex="-1">
       {% render 'icon', icon: 'check' %}
-      <span>{{ 'newsletter.success' | t }}</span>
+      <span>{% if success_message != blank %}{{ success_message | escape }}{% else %}{{ 'newsletter.success' | t }}{% endif %}</span>
     </p>
   {%- endif -%}
 {%- endform -%}

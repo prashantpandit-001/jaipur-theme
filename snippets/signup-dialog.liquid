@@ -1,0 +1,75 @@
+{%- doc -%}
+  Newsletter pop-up (Theme settings > Newsletter pop-up): a modal dialog with the theme's signup
+  form, with or without an image. signup-dialog.js decides when it opens. It is not rendered on
+  account pages, on the password page or for customers who already accept email marketing.
+{%- enddoc -%}
+{%- liquid
+  assign skip = false
+  if settings.signup_popup_enable != true
+    assign skip = true
+  elsif template.directory == 'customers' or template.name == 'password' or template.name == 'gift_card'
+    assign skip = true
+  elsif customer and customer.accepts_marketing
+    assign skip = true
+  endif
+
+  assign with_image = false
+  if settings.signup_popup_show_image
+    assign with_image = true
+  endif
+
+  assign heading_id = 'signup-dialog-heading'
+  assign signature = settings.signup_popup_heading | append: settings.signup_popup_text | append: settings.signup_popup_show_image | append: settings.signup_popup_image | append: settings.signup_popup_image_position | append: settings.signup_popup_color_scheme | append: settings.signup_popup_button_label | md5
+-%}
+{%- unless skip -%}
+  {{ 'component-signup-dialog.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'signup-dialog.js' | asset_url }}" type="module"></script>
+  <signup-dialog
+    data-delay="{{ settings.signup_popup_delay }}"
+    data-days="{{ settings.signup_popup_frequency }}"
+    data-form-id="newsletter-signup-dialog"
+    data-signature="{{ signature }}"
+    {% if request.design_mode %}data-design-mode{% endif %}
+  >
+    <dialog
+      class="signup-dialog modal is-modal color-{{ settings.signup_popup_color_scheme }}{% if with_image %} signup-dialog--image signup-dialog--image-{{ settings.signup_popup_image_position }}{% endif %}"
+      {% if settings.signup_popup_heading != blank %}
+        aria-labelledby="{{ heading_id }}"
+      {% else %}
+        aria-label="{{ 'newsletter.popup_label' | t }}"
+      {% endif %}
+    >
+      <div class="signup-dialog__panel" tabindex="-1" autofocus data-signup-panel>
+        {%- if with_image -%}
+          <div class="signup-dialog__media media">
+            {%- if settings.signup_popup_image != blank -%}
+              {% render 'responsive-image',
+                image: settings.signup_popup_image,
+                sizes: '(min-width: 750px) 25rem, 100vw',
+                widths: '360, 540, 720, 900'
+              %}
+            {%- else -%}
+              {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+        <div class="signup-dialog__body content-stack{% unless with_image %} content-align-center{% endunless %}">
+          {%- if settings.signup_popup_heading != blank -%}
+            <h2 class="signup-dialog__heading heading-m" id="{{ heading_id }}">{{ settings.signup_popup_heading | escape }}</h2>
+          {%- endif -%}
+          {%- if settings.signup_popup_text != blank -%}
+            <div class="rte text-s text-muted">{{ settings.signup_popup_text }}</div>
+          {%- endif -%}
+          {% render 'newsletter-form',
+            id: 'signup-dialog',
+            button_label: settings.signup_popup_button_label,
+            success_message: settings.signup_popup_success
+          %}
+        </div>
+      </div>
+      <button type="button" class="icon-button signup-dialog__close" data-signup-close aria-label="{{ 'accessibility.close' | t }}">
+        {% render 'icon', icon: 'close' %}
+      </button>
+    </dialog>
+  </signup-dialog>
+{%- endunless -%}

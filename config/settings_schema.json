@@ -1006,6 +1006,153 @@
     ]
   },
   {
+    "name": "t:settings_schema.page_top.name",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "page_top_enable",
+        "label": "t:settings_schema.page_top.settings.page_top_enable.label",
+        "info": "t:settings_schema.page_top.settings.page_top_enable.info",
+        "default": false
+      },
+      {
+        "type": "select",
+        "id": "page_top_position",
+        "label": "t:settings_schema.page_top.settings.page_top_position.label",
+        "info": "t:settings_schema.page_top.settings.page_top_position.info",
+        "options": [
+          {
+            "value": "bottom_left",
+            "label": "t:settings_schema.page_top.settings.page_top_position.options__bottom_left"
+          },
+          {
+            "value": "bottom_right",
+            "label": "t:settings_schema.page_top.settings.page_top_position.options__bottom_right"
+          }
+        ],
+        "default": "bottom_right",
+        "visible_if": "{{ settings.page_top_enable }}"
+      }
+    ]
+  },
+  {
+    "name": "t:settings_schema.signup_popup.name",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "signup_popup_enable",
+        "label": "t:settings_schema.signup_popup.settings.signup_popup_enable.label",
+        "info": "t:settings_schema.signup_popup.settings.signup_popup_enable.info",
+        "default": false
+      },
+      {
+        "type": "color_scheme",
+        "id": "signup_popup_color_scheme",
+        "label": "t:settings_schema.signup_popup.settings.signup_popup_color_scheme.label",
+        "default": "scheme-1",
+        "visible_if": "{{ settings.signup_popup_enable }}"
+      },
+      {
+        "type": "header",
+        "content": "t:settings_schema.signup_popup.settings.header_image.content",
+        "visible_if": "{{ settings.signup_popup_enable }}"
+      },
+      {
+        "type": "checkbox",
+        "id": "signup_popup_show_image",
+        "label": "t:settings_schema.signup_popup.settings.signup_popup_show_image.label",
+        "info": "t:settings_schema.signup_popup.settings.signup_popup_show_image.info",
+        "default": true,
+        "visible_if": "{{ settings.signup_popup_enable }}"
+      },
+      {
+        "type": "image_picker",
+        "id": "signup_popup_image",
+        "label": "t:settings_schema.signup_popup.settings.signup_popup_image.label",
+        "visible_if": "{{ settings.signup_popup_enable and settings.signup_popup_show_image }}"
+      },
+      {
+        "type": "select",
+        "id": "signup_popup_image_position",
+        "label": "t:settings_schema.signup_popup.settings.signup_popup_image_position.label",
+        "options": [
+          {
+            "value": "left",
+            "label": "t:settings_schema.signup_popup.settings.signup_popup_image_position.options__left"
+          },
+          {
+            "value": "right",
+            "label": "t:settings_schema.signup_popup.settings.signup_popup_image_position.options__right"
+          }
+        ],
+        "default": "left",
+        "visible_if": "{{ settings.signup_popup_enable and settings.signup_popup_show_image }}"
+      },
+      {
+        "type": "header",
+        "content": "t:settings_schema.signup_popup.settings.header_content.content",
+        "visible_if": "{{ settings.signup_popup_enable }}"
+      },
+      {
+        "type": "text",
+        "id": "signup_popup_heading",
+        "label": "t:settings_schema.signup_popup.settings.signup_popup_heading.label",
+        "default": "t:settings_schema.signup_popup.settings.signup_popup_heading.default",
+        "visible_if": "{{ settings.signup_popup_enable }}"
+      },
+      {
+        "type": "richtext",
+        "id": "signup_popup_text",
+        "label": "t:settings_schema.signup_popup.settings.signup_popup_text.label",
+        "default": "t:settings_schema.signup_popup.settings.signup_popup_text.default",
+        "visible_if": "{{ settings.signup_popup_enable }}"
+      },
+      {
+        "type": "text",
+        "id": "signup_popup_button_label",
+        "label": "t:settings_schema.signup_popup.settings.signup_popup_button_label.label",
+        "default": "t:settings_schema.signup_popup.settings.signup_popup_button_label.default",
+        "visible_if": "{{ settings.signup_popup_enable }}"
+      },
+      {
+        "type": "text",
+        "id": "signup_popup_success",
+        "label": "t:settings_schema.signup_popup.settings.signup_popup_success.label",
+        "info": "t:settings_schema.signup_popup.settings.signup_popup_success.info",
+        "default": "t:settings_schema.signup_popup.settings.signup_popup_success.default",
+        "visible_if": "{{ settings.signup_popup_enable }}"
+      },
+      {
+        "type": "header",
+        "content": "t:settings_schema.signup_popup.settings.header_timing.content",
+        "visible_if": "{{ settings.signup_popup_enable }}"
+      },
+      {
+        "type": "range",
+        "id": "signup_popup_delay",
+        "label": "t:settings_schema.signup_popup.settings.signup_popup_delay.label",
+        "min": 3,
+        "max": 30,
+        "step": 1,
+        "unit": "s",
+        "default": 8,
+        "visible_if": "{{ settings.signup_popup_enable }}"
+      },
+      {
+        "type": "range",
+        "id": "signup_popup_frequency",
+        "label": "t:settings_schema.signup_popup.settings.signup_popup_frequency.label",
+        "info": "t:settings_schema.signup_popup.settings.signup_popup_frequency.info",
+        "min": 1,
+        "max": 30,
+        "step": 1,
+        "unit": "d",
+        "default": 7,
+        "visible_if": "{{ settings.signup_popup_enable }}"
+      }
+    ]
+  },
+  {
     "name": "t:settings_schema.currency.name",
     "settings": [
       {

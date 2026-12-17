@@ -1,0 +1,13 @@
+{%- doc -%}
+  Back to top button (Theme settings > Back to top button). page-top.js shows it after one screen
+  of scrolling and keeps it clear of other floating buttons.
+{%- enddoc -%}
+{%- if settings.page_top_enable -%}
+  {{ 'component-page-top.css' | asset_url | stylesheet_tag }}
+  <script src="{{ 'page-top.js' | asset_url }}" type="module"></script>
+  <page-top class="page-top page-top--{{ settings.page_top_position }}">
+    <button type="button" class="page-top__button" aria-label="{{ 'accessibility.back_to_top' | t }}">
+      {% render 'icon', icon: 'arrow-up' %}
+    </button>
+  </page-top>
+{%- endif -%}

@@ -211,7 +211,8 @@
     "go_to_item": "Go to item {{ index }} of {{ count }}",
     "carousel": "carousel",
     "slide": "slide",
-    "slide_position": "{{ index }} of {{ count }}"
+    "slide_position": "{{ index }} of {{ count }}",
+    "back_to_top": "Back to top"
   },
   "sections": {
     "announcement": {
@@ -313,7 +314,8 @@
     "label": "Email",
     "placeholder": "Email address",
     "button": "Subscribe",
-    "success": "Thanks for subscribing."
+    "success": "Thanks for subscribing.",
+    "popup_label": "Newsletter signup"
   },
   "social": {
     "instagram": "Instagram",

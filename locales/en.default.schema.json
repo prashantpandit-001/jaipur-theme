@@ -653,6 +653,78 @@
     "carousel_arrows": {
       "name": "Carousel arrows",
       "paragraph": "The look of the arrows on card carousels: multicolumn, featured collection, collection list, testimonials and collection tabs."
+    },
+    "page_top": {
+      "name": "Back to top button",
+      "settings": {
+        "page_top_enable": {
+          "label": "Show back to top button",
+          "info": "Appears after visitors scroll down one screen."
+        },
+        "page_top_position": {
+          "label": "Position",
+          "info": "The button moves up when a chat button or the sticky add to cart bar takes its corner.",
+          "options__bottom_left": "Bottom left",
+          "options__bottom_right": "Bottom right"
+        }
+      }
+    },
+    "signup_popup": {
+      "name": "Newsletter pop-up",
+      "settings": {
+        "signup_popup_enable": {
+          "label": "Show newsletter pop-up",
+          "info": "Signups are saved as customers who accept email marketing. The pop-up doesn't open on account pages or for customers who already subscribed. In the theme editor it opens at once."
+        },
+        "signup_popup_color_scheme": {
+          "label": "Color scheme"
+        },
+        "header_image": {
+          "content": "Image"
+        },
+        "signup_popup_show_image": {
+          "label": "Show image",
+          "info": "Without an image the form is compact and centered. On mobile the image sits above the form."
+        },
+        "signup_popup_image": {
+          "label": "Image"
+        },
+        "signup_popup_image_position": {
+          "label": "Image position",
+          "options__left": "Left",
+          "options__right": "Right"
+        },
+        "header_content": {
+          "content": "Content"
+        },
+        "signup_popup_heading": {
+          "label": "Heading",
+          "default": "Join our list"
+        },
+        "signup_popup_text": {
+          "label": "Text",
+          "default": "<p>Hear first about new pieces and stories from the studio.</p>"
+        },
+        "signup_popup_button_label": {
+          "label": "Button label",
+          "default": "Subscribe"
+        },
+        "signup_popup_success": {
+          "label": "Success message",
+          "info": "Shown after signup. The pop-up doesn't show again for that visitor.",
+          "default": "Thank you for signing up."
+        },
+        "header_timing": {
+          "content": "Timing"
+        },
+        "signup_popup_delay": {
+          "label": "Delay before showing"
+        },
+        "signup_popup_frequency": {
+          "label": "Show again after",
+          "info": "Days after a visitor closes the pop-up."
+        }
+      }
     }
   },
   "sections": {
