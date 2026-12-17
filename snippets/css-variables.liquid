@@ -172,6 +172,15 @@
     --logo-width: {{ settings.logo_width }}px;
     --logo-width-mobile: {{ settings.logo_width_mobile }}px;
 
+    /* Image zoom amount (Theme settings > Art direction): the scale Image scroll zoom and the
+       slideshow zoom to. Motion None keeps every image at 1. */
+    {%- liquid
+      assign image_zoom = 1
+      if settings.motion_style != 'none'
+        assign image_zoom = settings.image_zoom_amount | default: 0 | divided_by: 100.0 | plus: 1
+      endif
+    %}
+    --image-zoom: {{ image_zoom }};
     --motion-duration: 400ms;
     --motion-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
     --hover-duration: 450ms;

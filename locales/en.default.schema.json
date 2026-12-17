@@ -387,10 +387,14 @@
         },
         "motion_style": {
           "label": "Motion",
-          "info": "Image scroll zoom: images zoom in as the page scrolls down and out as it scrolls up. Smooth reveal: labels, headings, text and buttons fade up as they appear, menus unfold and drawers slide. None turns motion off. Visitors who prefer reduced motion never see it.",
+          "info": "Image scroll zoom: images show at full size when their section is at the center of the screen, and zoom in as it moves away. Smooth reveal: labels, headings, text and buttons fade up as they appear, menus unfold and drawers slide. None turns motion off. Visitors who prefer reduced motion never see it.",
           "options__smooth_reveal": "Smooth reveal",
           "options__image_scroll_zoom": "Image scroll zoom",
           "options__none": "None"
+        },
+        "image_zoom_amount": {
+          "label": "Image zoom amount",
+          "info": "How far images zoom with Image scroll zoom and in the slideshow. 0% turns zoom off."
         },
         "smooth_scroll": {
           "label": "Smooth scrolling",

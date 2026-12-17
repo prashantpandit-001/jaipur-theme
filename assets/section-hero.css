@@ -175,20 +175,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* A slow, subtle settle on the image (transform only, so the LCP image paints at once). */
-  .hero .hero__media img {
-    animation: hero-settle calc(var(--motion-duration) * 6) var(--motion-ease) both;
-  }
-
   .hero .hero__content {
     animation: fade-in calc(var(--motion-duration) * 2) var(--motion-ease) both;
     animation-delay: var(--motion-duration);
-  }
-}
-
-@keyframes hero-settle {
-  from {
-    transform: scale(1.03);
   }
 }
 

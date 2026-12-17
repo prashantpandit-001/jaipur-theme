@@ -433,6 +433,18 @@
         "default": "image_scroll_zoom"
       },
       {
+        "type": "range",
+        "id": "image_zoom_amount",
+        "min": 0,
+        "max": 15,
+        "step": 1,
+        "unit": "%",
+        "label": "t:settings_schema.art_direction.settings.image_zoom_amount.label",
+        "info": "t:settings_schema.art_direction.settings.image_zoom_amount.info",
+        "default": 8,
+        "visible_if": "{{ settings.motion_style != 'none' }}"
+      },
+      {
         "type": "checkbox",
         "id": "smooth_scroll",
         "label": "t:settings_schema.art_direction.settings.smooth_scroll.label",

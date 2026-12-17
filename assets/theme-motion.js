@@ -15,12 +15,13 @@
  * - Drawers and popups slide or fade out before they close (they open by CSS).
  *
  * Image scroll zoom (zoom): each image is at scale 1 when its section is centered on the screen and
- * zooms to 1.15 as the section moves away, up or down, inside its frame (ScrollZoom below); only
- * images on screen are updated, once per animation frame.
+ * zooms to the Image zoom amount (--image-zoom, from snippets/css-variables.liquid; 1.08 by default)
+ * as the section moves away, up or down, inside its frame (ScrollZoom below); only images on screen
+ * are updated, once per animation frame.
  *
  * Both run on content added later (theme editor sections, filtering, Load more). Prices, forms with
- * their errors and Add to cart, slideshows and galleries are never touched; product cards only zoom
- * their images. Visitors who prefer reduced motion get none of it.
+ * their errors and Add to cart, slideshows (they zoom by themselves) and galleries are never
+ * touched; product cards only zoom their images. Visitors who prefer reduced motion get none of it.
  */
 const root = document.documentElement;
 const style = root.dataset.motionStyle;
@@ -58,10 +59,11 @@ const TEXT = 'h1, h2, h3, h4, h5, h6, p, blockquote, .label, .eyebrow, .button, 
 /** What zooms under Image scroll zoom: images in their frames, product card images included. */
 const IMAGE = ':is(.media, .hero__media) img';
 /** Left alone by Image scroll zoom: images with their own motion or zoom, and forms. */
-const ZOOM_SKIP = 'slide-show, hover-banner, .marquee, media-viewer, .gallery, form, buy-form, dialog';
+const ZOOM_SKIP = 'slide-show, .marquee, media-viewer, .gallery, form, buy-form, dialog';
 const STAGGER = 0.12;
 const MAX_STEPS = 8;
-const ZOOM = 0.15;
+/** How much Image scroll zoom adds at most: the Image zoom amount (1.08 gives 0.08). */
+const ZOOM = Math.max(0, (parseFloat(getComputedStyle(root).getPropertyValue('--image-zoom')) || 1) - 1);
 const EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
 const DIALOG_DURATION = 400;
 
@@ -147,8 +149,8 @@ class TextReveal {
 
 /**
  * Image scroll zoom: each image is at scale 1 when its section's center is at the screen's center,
- * and zooms gradually to 1.15 as the section moves away, up or down: 1.15 to 1 as it comes into
- * view, 1 to 1.15 as it leaves. A section taller than the screen stays at 1 while it covers the
+ * and zooms gradually to 1 + ZOOM (the Image zoom amount) as the section moves away, up or down:
+ * down to 1 as it comes into view, up from 1 as it leaves. A section taller than the screen stays at 1 while it covers the
  * screen's center. Where the page cannot scroll a section to the center (the first section at the
  * top), its resting point is as close as the page scrolls, so it still shows at 1 there; the last
  * section stays at 1 from its center to the bottom of the page. The scale eases toward the scroll position each frame, so it moves smoothly;
@@ -240,7 +242,7 @@ class ScrollZoom {
   }
 
   /**
-   * The scale for a section: 1 within its resting span of scroll positions, rising to 1.15 at the
+   * The scale for a section: 1 within its resting span of scroll positions, rising to 1 + ZOOM at the
    * point where it has just come in at the bottom (scrolling up from it) or just left at the top.
    * The page's last section rests from its center to the end of the page, so it shows at 1 when
    * the page is scrolled to the bottom.
@@ -361,7 +363,7 @@ function start() {
       // Text waits hidden only while the inline script's class is there (it is not, if this file
       // came too late or the visitor prefers reduced motion).
       if (root.classList.contains('motion-reveal')) parts.push(new TextReveal());
-    } else if (style === 'zoom') {
+    } else if (style === 'zoom' && ZOOM > 0) {
       parts.push(new ScrollZoom());
     }
     parts.forEach((part) => part.add(document.body));

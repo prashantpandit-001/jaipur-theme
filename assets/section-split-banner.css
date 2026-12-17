@@ -202,13 +202,14 @@
   --overlay-rgb: var(--color-background-rgb);
 }
 
-/* ---------- Hover: a quiet zoom when the whole block is a link ---------- */
+/* ---------- Hover: a quiet zoom when the whole block is a link ----------
+   Only without Image scroll zoom: an image never gets two zooms. */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .split-banner__block .hero__media img {
+  html:not([data-motion-style='zoom']) .split-banner__block .hero__media img {
     transition: transform calc(var(--hover-duration) * 2) var(--motion-ease);
   }
 
-  .split-banner__block:has(.split-banner__link:hover) .hero__media img {
+  html:not([data-motion-style='zoom']) .split-banner__block:has(.split-banner__link:hover) .hero__media img {
     transform: scale(1.03);
   }
 }

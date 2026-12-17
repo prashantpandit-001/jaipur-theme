@@ -87,8 +87,7 @@
   );
 }
 
-/* The slide's media and copy only move with the crossfade and the zoom below. */
-.slideshow .hero__media :is(img, .hero__video, .placeholder-svg),
+/* The slide's copy only moves with the crossfade below (not the banner's fade-in). */
 .slideshow .hero__content {
   animation: none;
 }
@@ -99,7 +98,8 @@
     animation: slide-fade var(--slide-time) var(--slide-ease) both;
   }
 
-  /* Slow zoom from 1 to 1.15 while the slide shows. The leaving slide keeps the same animation,
+  /* Slow zoom from 1 to the Image zoom amount (--image-zoom, 1.08 by default; 1 with Motion
+     None) while the slide shows. The leaving slide keeps the same animation,
      so it never snaps back while it fades out. */
   .slideshow .slideshow__slide:is(.is-active, .is-leaving) .hero__media :is(img, .hero__video, .placeholder-svg),
   .slideshow__track:not(:has(.is-active)) > :first-child .hero__media :is(img, .hero__video, .placeholder-svg) {
@@ -126,7 +126,7 @@
   }
 
   to {
-    transform: scale(1.15);
+    transform: scale(var(--image-zoom, 1));
   }
 }
 

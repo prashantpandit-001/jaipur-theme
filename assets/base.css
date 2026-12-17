@@ -1024,8 +1024,8 @@ collection-video.is-playing > .card-video {
   object-fit: contain;
 }
 
-/* Hover zoom uses the scale property, so it adds to the scroll zoom (a transform) instead of
-   replacing it. */
+/* Hover zoom (scale property). Under Image scroll zoom, images on the page keep only the scroll
+   zoom (see Motion below); menu images, which never scroll-zoom, keep this one. */
 .media--zoom img {
   transition: scale calc(var(--hover-duration) * 2) var(--motion-ease);
 }
@@ -1412,9 +1412,14 @@ a:focus-visible > .media--zoom img {
   }
 }
 
-/* Image scroll zoom: theme-motion.js scales each image inside its frame, which keeps it clipped. */
+/* Image scroll zoom: theme-motion.js scales each image inside its frame, which keeps it clipped.
+   Hover zooms on the page's images step aside, so an image never gets two zooms. */
 [data-motion-style='zoom'] :is(.media, .hero__media) {
   overflow: hidden;
+}
+
+html[data-motion-style='zoom'] :is(#main-content, .shopify-section-group-footer-group) :is(.media--zoom img, .card__image) {
+  scale: none;
 }
 
 /* ---------- Pagination ----------

@@ -9,6 +9,7 @@
   nothing is hidden.
 
   A saved value from an earlier version of the setting counts as Image scroll zoom, the default.
+  Image scroll zoom with an Image zoom amount of 0% has nothing to do, so it loads nothing either.
 
   @example
   {% render 'motion-scripts' %}
@@ -21,6 +22,9 @@
       assign motion = 'reveal'
     else
       assign motion = 'zoom'
+      if settings.image_zoom_amount == 0
+        assign motion = 'none'
+      endif
   endcase
 -%}
 {%- unless motion == 'none' -%}
