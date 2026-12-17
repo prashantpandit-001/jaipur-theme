@@ -1275,7 +1275,7 @@
           "content": "Collection info"
         },
         "info_position": {
-          "label": "Info position",
+          "label": "Text position",
           "info": "Where the collection name and product count sit on each card.",
           "options__below": "Below image",
           "options__overlay": "On image"
@@ -1300,6 +1300,13 @@
         "text_alignment": {
           "label": "Column alignment",
           "info": "Aligns the name and product count on every card, below or on the image, including video cards."
+        },
+        "card_style": {
+          "label": "Card style",
+          "info": "Hover reveal shows the title when a mouse is over the card, over the block's hover image or a darker image. Editorial puts the title on the left and the product count on the right. Touch screens always show the title.",
+          "options__hover_reveal": "Hover reveal",
+          "options__editorial": "Editorial",
+          "options__simple": "Simple"
         }
       },
       "blocks": {
@@ -1319,6 +1326,10 @@
             "video": {
               "label": "Video",
               "info": "Plays muted on a loop in place of the image. The image becomes its poster."
+            },
+            "hover_image": {
+              "label": "Hover image",
+              "info": "Shows when a mouse is over the card. Without it, the image darkens."
             }
           }
         }

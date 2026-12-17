@@ -143,3 +143,78 @@ collection-video.collection-tile__media {
   display: block;
 }
 
+/* ---------- Card style: Hover reveal ----------
+   With a mouse the name and count show on hover or keyboard focus, over the block's hover image
+   or, without one, a darker image (text below) or the Overlay opacity shade (text on the image).
+   Touch screens always show them. */
+.collection-tile__image--hover {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .collection-list--style-hover_reveal .collection-tile__info,
+  .collection-tile__image--hover,
+  .collection-list--style-hover_reveal.collection-list--info-overlay .collection-tile__media::after {
+    opacity: 0;
+    transition: opacity var(--hover-duration) var(--motion-ease);
+  }
+
+  .collection-list--style-hover_reveal .collection-tile:is(:hover, :focus-visible) :is(.collection-tile__info, .collection-tile__image--hover),
+  .collection-list--style-hover_reveal.collection-list--info-overlay .collection-tile:is(:hover, :focus-visible) .collection-tile__media::after {
+    opacity: 1;
+  }
+
+  .collection-list--style-hover_reveal.collection-list--info-below .collection-tile:not(.collection-tile--has-hover) .collection-tile__media::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: rgb(0 0 0 / 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--hover-duration) var(--motion-ease);
+  }
+
+  .collection-list--style-hover_reveal.collection-list--info-below .collection-tile:is(:hover, :focus-visible) .collection-tile__media::before {
+    opacity: 1;
+  }
+}
+
+/* ---------- Card style: Editorial ----------
+   The title on the left, the product count on the right, on one line. */
+.collection-list--style-editorial .collection-tile__info {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  justify-items: stretch;
+  column-gap: 1rem;
+  text-align: start;
+}
+
+.collection-list--style-editorial .collection-tile__title {
+  justify-self: start;
+}
+
+.collection-list--style-editorial .collection-tile__count {
+  justify-self: end;
+  text-align: end;
+}
+
+/* Theme settings > Motion: None, and reduced motion: the reveal is instant. */
+.collection-list--still :is(.collection-tile__info, .collection-tile__image--hover),
+.collection-list--still .collection-tile__media::before,
+.collection-list--still .collection-tile__media::after {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collection-list--style-hover_reveal :is(.collection-tile__info, .collection-tile__image--hover),
+  .collection-list--style-hover_reveal .collection-tile__media::before,
+  .collection-list--style-hover_reveal .collection-tile__media::after {
+    transition: none;
+  }
+}

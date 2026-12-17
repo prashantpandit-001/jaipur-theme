@@ -36,6 +36,13 @@
   if s.content_position == 'top' or s.content_position == 'bottom'
     assign content_position = s.content_position
   endif
+  # Card style: Simple (the saved default), Hover reveal (the title shows on hover, over the
+  # block's hover image or a darker image) or Editorial (title left, product count right).
+  assign card_style = 'simple'
+  if s.card_style == 'hover_reveal' or s.card_style == 'editorial'
+    assign card_style = s.card_style
+  endif
+
   # Column alignment keeps the "text_alignment" id, so saved values carry over.
   assign text_alignment = 'start'
   if s.text_alignment == 'center'
@@ -110,7 +117,7 @@
 {%- endcapture -%}
 
 <{{ root_tag }}
-  class="section collection-list carousel--desktop-{{ layout_desktop }} carousel--mobile-{{ layout_mobile }} collection-list--info-{{ info_position }}{% if info_position == 'overlay' %} collection-list--content-{{ content_position }}{% endif %} collection-list--text-{{ text_alignment }}{% if s.image_ratio == 'adapt' %} carousel--adapt{% endif %}{% if info_position == 'overlay' and s.overlay_opacity > 0 %} collection-list--has-overlay{% endif %} color-{{ s.color_scheme }}"
+  class="section collection-list collection-list--style-{{ card_style }}{% if card_style == 'hover_reveal' and settings.motion_style == 'none' %} collection-list--still{% endif %} carousel--desktop-{{ layout_desktop }} carousel--mobile-{{ layout_mobile }} collection-list--info-{{ info_position }}{% if info_position == 'overlay' %} collection-list--content-{{ content_position }}{% endif %} collection-list--text-{{ text_alignment }}{% if s.image_ratio == 'adapt' %} carousel--adapt{% endif %}{% if info_position == 'overlay' and s.overlay_opacity > 0 %} collection-list--has-overlay{% endif %} color-{{ s.color_scheme }}"
   {% if has_carousel %}
     data-desktop="{{ layout_desktop }}"
     data-mobile="{{ layout_mobile }}"
@@ -158,8 +165,14 @@
 
             assign show_name = s.show_name
             assign show_count = false
-            if s.show_count and collection.products_count > 0
-              assign show_count = true
+            if s.show_count or card_style == 'editorial'
+              if collection.products_count > 0
+                assign show_count = true
+              endif
+            endif
+            assign hover_image = nil
+            if card_style == 'hover_reveal' and video == blank and block.settings.hover_image != blank
+              assign hover_image = block.settings.hover_image
             endif
             assign has_info = false
             if show_name or show_count
@@ -171,13 +184,16 @@
             endif
           -%}
           <li class="collection-list__item" {{ block.shopify_attributes }}>
-            <a href="{{ url }}" class="collection-tile{% if has_info %} collection-tile--has-info{% endif %}">
+            <a href="{{ url }}" class="collection-tile{% if has_info %} collection-tile--has-info{% endif %}{% if hover_image %} collection-tile--has-hover{% endif %}">
               {%- unless show_name -%}
                 <span class="visually-hidden">{{ title | escape }}</span>
               {%- endunless -%}
               <{{ media_tag }} class="collection-tile__media media media--zoom ratio-{{ s.image_ratio }}"{% if s.image_ratio == 'adapt' %} style="{% render 'image-ratio', image: image %}"{% endif %}>
                 {%- if image != blank -%}
                   {% render 'responsive-image', image: image, sizes: sizes, alt: '', class: 'collection-tile__image' %}
+                  {%- if hover_image -%}
+                    {% render 'responsive-image', image: hover_image, sizes: sizes, alt: '', class: 'collection-tile__image collection-tile__image--hover' %}
+                  {%- endif -%}
                 {%- else -%}
                   {{ 'collection-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
                 {%- endif -%}
@@ -360,6 +376,27 @@
     },
     {
       "type": "select",
+      "id": "card_style",
+      "label": "t:sections.collection_list.settings.card_style.label",
+      "info": "t:sections.collection_list.settings.card_style.info",
+      "options": [
+        {
+          "value": "hover_reveal",
+          "label": "t:sections.collection_list.settings.card_style.options__hover_reveal"
+        },
+        {
+          "value": "editorial",
+          "label": "t:sections.collection_list.settings.card_style.options__editorial"
+        },
+        {
+          "value": "simple",
+          "label": "t:sections.collection_list.settings.card_style.options__simple"
+        }
+      ],
+      "default": "simple"
+    },
+    {
+      "type": "select",
       "id": "info_position",
       "label": "t:sections.collection_list.settings.info_position.label",
       "info": "t:sections.collection_list.settings.info_position.info",
@@ -412,7 +449,8 @@
           "label": "t:options.alignment.center"
         }
       ],
-      "default": "start"
+      "default": "start",
+      "visible_if": "{{ section.settings.card_style != 'editorial' }}"
     },
     {
       "type": "checkbox",
@@ -424,7 +462,8 @@
       "type": "checkbox",
       "id": "show_count",
       "label": "t:sections.collection_list.settings.show_count.label",
-      "default": false
+      "default": false,
+      "visible_if": "{{ section.settings.card_style != 'editorial' }}"
     },
     {
       "type": "range",
@@ -659,6 +698,13 @@
           "type": "text",
           "id": "title",
           "label": "t:sections.collection_list.blocks.collection.settings.title.label"
+        },
+        {
+          "type": "image_picker",
+          "id": "hover_image",
+          "label": "t:sections.collection_list.blocks.collection.settings.hover_image.label",
+          "info": "t:sections.collection_list.blocks.collection.settings.hover_image.info",
+          "visible_if": "{{ section.settings.card_style == 'hover_reveal' }}"
         }
       ]
     }
