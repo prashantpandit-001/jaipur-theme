@@ -2319,14 +2319,14 @@
           "options__horizontal": "Horizontal dropdowns",
           "options__sidebar": "Left sidebar",
           "options__panel": "Filter drawer",
-          "info": "Filter drawer shows one Filter button that opens every filter group in a side drawer. Under 750px, every layout opens filters and sorting in a drawer."
+          "info": "Filter drawer shows one Filter button that opens every filter group in a side drawer, with Apply and Clear all. Under 750px, every layout opens filters and sorting in a drawer."
         },
         "enable_sorting": {
           "label": "Show sort"
         },
         "show_view_toggle": {
-          "label": "Show column switcher",
-          "info": "Lets customers switch between 2, 3 and 4 columns on desktop."
+          "label": "Show view switcher",
+          "info": "View with column numbers in the toolbar lets customers change the columns at once: the allowed numbers on desktop, 1 or 2 on phones. Their choice stays while they browse."
         },
         "sidebar_groups": {
           "label": "Filter groups in the sidebar",
@@ -2344,6 +2344,21 @@
         "count_position": {
           "label": "Product count position",
           "options__end": "Right"
+        },
+        "columns_desktop": {
+          "label": "Default columns",
+          "info": "Columns on desktop when the page opens."
+        },
+        "view_columns_min": {
+          "label": "Smallest column choice"
+        },
+        "view_columns_max": {
+          "label": "Largest column choice",
+          "info": "Default columns stay between the smallest and largest choice."
+        },
+        "show_toolbar_title": {
+          "label": "Show collection title in toolbar",
+          "info": "The title sits at the left of the toolbar. Turn it off when the collection banner already shows it."
         }
       },
       "blocks": {

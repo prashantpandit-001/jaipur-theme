@@ -33,10 +33,10 @@
     assign has_controls = true
   endif
 
-  # "Horizontal dropdowns" is the default; any other saved value (such as the removed
-  # "drawer") falls back to it. 'panel' is the "Filter drawer" layout: a Filter button opens
-  # the side drawer on every screen size. Without filters the sidebar and the drawer have
-  # nothing to hold, so sort goes in the horizontal bar.
+  # 'panel' is the "Filter drawer" layout (the default for new sections): a Filter button
+  # opens the side drawer on every screen size. Any unknown saved value (such as the removed
+  # "drawer") falls back to "Horizontal dropdowns". Without filters the sidebar and the drawer
+  # have nothing to hold, so sort goes in the horizontal bar.
   assign layout = 'horizontal'
   if show_filters
     if s.filter_layout == 'sidebar' or s.filter_layout == 'panel'
@@ -57,6 +57,19 @@
   assign sort_by = collection.sort_by | default: collection.default_sort_by
 
   assign columns = s.columns_desktop | default: 4 | at_least: 2 | at_most: 5
+
+  # View: the column numbers customers can pick on desktop, from the smallest to the largest
+  # allowed; the default columns stay inside that range.
+  assign view_min = s.view_columns_min | default: 2 | at_least: 2 | at_most: 5
+  assign view_max = s.view_columns_max | default: 5 | at_least: 2 | at_most: 5
+  if view_min > view_max
+    assign view_swap = view_min
+    assign view_min = view_max
+    assign view_max = view_swap
+  endif
+  if s.show_view_toggle
+    assign columns = columns | at_least: view_min | at_most: view_max
+  endif
   assign columns_tablet = columns | at_most: 3
   if layout == 'sidebar'
     assign columns_tablet = columns | at_most: 2
@@ -179,29 +192,19 @@
         </p>
       {%- endcapture -%}
 
-      {%- if has_controls or s.show_count or s.show_view_toggle -%}
-        <div class="collection-bar collection-bar--{{ layout }}">
-          {%- if has_controls -%}
-            <button
-              type="button"
-              class="collection-bar__drawer-button"
-              data-dialog-open="{{ drawer_id }}"
-              data-facets-open
-              aria-haspopup="dialog"
-              aria-expanded="false"
-              aria-controls="{{ drawer_id }}"
-            >
-              {% render 'icon', icon: 'filter' %}
-              {%- if layout == 'panel' and drawer_title != filter_title -%}
-                <span class="label collection-bar__label--small">{{ drawer_title }}</span>
-                <span class="label collection-bar__label--large">{{ filter_title }}</span>
-              {%- else -%}
-                <span class="label">{{ drawer_title }}</span>
-              {%- endif -%}
-              <span class="caption" data-update-key="filter-count">
-                {%- if active_total > 0 -%}({{ active_total }}){%- endif -%}
-              </span>
-            </button>
+      {%- if has_controls or s.show_count or s.show_view_toggle or s.show_toolbar_title -%}
+        <div class="collection-bar collection-bar--{{ layout }}{% if s.show_toolbar_title %} collection-bar--titled{% endif %}">
+          {%- comment -%}
+            The title is the page heading only when the banner above is hidden.
+          {%- endcomment -%}
+          {%- if s.show_toolbar_title -%}
+            {%- liquid
+              assign bar_title_tag = 'p'
+              if s.show_header == false
+                assign bar_title_tag = 'h1'
+              endif
+            -%}
+            <{{ bar_title_tag }} class="collection-bar__title">{{ collection.title | escape }}</{{ bar_title_tag }}>
           {%- endif -%}
 
           {%- if s.show_count and s.count_position == 'start' -%}
@@ -223,31 +226,73 @@
             </div>
           {%- endif -%}
 
-          {%- if s.show_count and s.count_position != 'start' -%}
-            {{ count }}
-          {%- endif -%}
+          <div class="collection-bar__actions">
+            {%- if s.show_count and s.count_position != 'start' -%}
+              {{ count }}
+            {%- endif -%}
 
-          {%- if s.show_view_toggle -%}
-            <div class="view-toggle" role="group" aria-label="{{ 'products.facets.columns_label' | t }}">
-              {%- for n in (2..4) -%}
-                <button
-                  type="button"
-                  class="view-toggle__button"
-                  aria-pressed="{% if n == columns %}true{% else %}false{% endif %}"
-                  aria-label="{{ 'products.facets.columns' | t: count: n }}"
-                  data-columns="{{ n }}"
-                >
-                  {%- for i in (1..n) -%}<span></span>{%- endfor -%}
-                </button>
-              {%- endfor -%}
-            </div>
-          {%- endif -%}
+            {%- if s.show_view_toggle -%}
+              {%- comment -%}
+                View: the allowed desktop column numbers from 990px, 1 or 2 columns under 750px.
+                facets.js applies a click at once and keeps it for the visit.
+              {%- endcomment -%}
+              <div class="view-toggle" role="group" aria-labelledby="view-label-{{ section.id }}">
+                <span class="view-toggle__label" id="view-label-{{ section.id }}">{{ 'products.facets.view' | t }}</span>
+                {%- for n in (view_min..view_max) -%}
+                  <button
+                    type="button"
+                    class="view-toggle__button view-toggle__button--desktop"
+                    aria-pressed="{% if n == columns %}true{% else %}false{% endif %}"
+                    aria-label="{{ 'products.facets.columns' | t: count: n }}"
+                    data-columns="{{ n }}"
+                  >
+                    {{- n -}}
+                  </button>
+                {%- endfor -%}
+                {%- assign mobile_columns = columns_mobile | plus: 0 -%}
+                {%- for n in (1..2) -%}
+                  <button
+                    type="button"
+                    class="view-toggle__button view-toggle__button--mobile"
+                    aria-pressed="{% if n == mobile_columns %}true{% else %}false{% endif %}"
+                    aria-label="{{ 'products.facets.columns' | t: count: n }}"
+                    data-columns-mobile="{{ n }}"
+                  >
+                    {{- n -}}
+                  </button>
+                {%- endfor -%}
+              </div>
+            {%- endif -%}
 
-          {%- if layout != 'horizontal' and show_sort -%}
-            <div class="collection-bar__sort" data-sort-slot>
-              {% render 'facets-sort', results: collection, section_id: section.id, form_id: form_id, sort_by: sort_by %}
-            </div>
-          {%- endif -%}
+            {%- if layout != 'horizontal' and show_sort -%}
+              <div class="collection-bar__sort" data-sort-slot>
+                {% render 'facets-sort', results: collection, section_id: section.id, form_id: form_id, sort_by: sort_by %}
+              </div>
+            {%- endif -%}
+
+            {%- if has_controls -%}
+              <button
+                type="button"
+                class="collection-bar__drawer-button"
+                data-dialog-open="{{ drawer_id }}"
+                data-facets-open
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                aria-controls="{{ drawer_id }}"
+              >
+                {% render 'icon', icon: 'filter' %}
+                {%- if layout == 'panel' and drawer_title != filter_title -%}
+                  <span class="label collection-bar__label--small">{{ drawer_title }}</span>
+                  <span class="label collection-bar__label--large">{{ filter_title }}</span>
+                {%- else -%}
+                  <span class="label">{{ drawer_title }}</span>
+                {%- endif -%}
+                <span class="caption" data-update-key="filter-count">
+                  {%- if active_total > 0 -%}({{ active_total }}){%- endif -%}
+                </span>
+              </button>
+            {%- endif -%}
+          </div>
         </div>
       {%- endif -%}
 
@@ -388,12 +433,7 @@
           </a>
           <button type="button" class="button" data-dialog-close>
             <span data-update-key="drawer-count">
-              {%- if layout == 'panel' -%}
-                <span class="collection-bar__label--small">{{ 'products.facets.apply_count' | t: count: collection.products_count }}</span>
-                <span class="collection-bar__label--large">{{ 'products.facets.show_count' | t: count: collection.products_count }}</span>
-              {%- else -%}
-                {{ 'products.facets.apply_count' | t: count: collection.products_count }}
-              {%- endif -%}
+              {{- 'products.facets.apply_count' | t: count: collection.products_count -}}
             </span>
           </button>
         </div>
@@ -556,7 +596,8 @@
       "min": 2,
       "max": 5,
       "step": 1,
-      "label": "t:labels.columns_desktop",
+      "label": "t:sections.main_collection.settings.columns_desktop.label",
+      "info": "t:sections.main_collection.settings.columns_desktop.info",
       "default": 4
     },
     {
@@ -564,7 +605,28 @@
       "id": "show_view_toggle",
       "label": "t:sections.main_collection.settings.show_view_toggle.label",
       "info": "t:sections.main_collection.settings.show_view_toggle.info",
-      "default": false
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "view_columns_min",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "label": "t:sections.main_collection.settings.view_columns_min.label",
+      "default": 2,
+      "visible_if": "{{ section.settings.show_view_toggle }}"
+    },
+    {
+      "type": "range",
+      "id": "view_columns_max",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "label": "t:sections.main_collection.settings.view_columns_max.label",
+      "info": "t:sections.main_collection.settings.view_columns_max.info",
+      "default": 5,
+      "visible_if": "{{ section.settings.show_view_toggle }}"
     },
     {
       "type": "select",
@@ -669,7 +731,7 @@
           "label": "t:sections.main_collection.settings.filter_layout.options__panel"
         }
       ],
-      "default": "horizontal",
+      "default": "panel",
       "visible_if": "{{ section.settings.enable_filtering }}"
     },
     {
@@ -705,6 +767,13 @@
       "type": "checkbox",
       "id": "enable_sorting",
       "label": "t:sections.main_collection.settings.enable_sorting.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_toolbar_title",
+      "label": "t:sections.main_collection.settings.show_toolbar_title.label",
+      "info": "t:sections.main_collection.settings.show_toolbar_title.info",
       "default": true
     },
     {

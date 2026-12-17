@@ -14,13 +14,16 @@
  *   the new result count is announced
  * - Below the breakpoint the form (and the sort group) moves into the drawer while it is open;
  *   the "Filter drawer" layout keeps the form in the drawer on every screen size
- * - Optional column switcher (2, 3 or 4 columns) remembered for the visit
+ * - View: column numbers in the toolbar (the section's allowed desktop columns, and 1 or 2 on
+ *   phones) change the grid at once and are remembered for the visit, so filtering, sorting,
+ *   load more and other collections keep them
  * Product cards set themselves up when inserted, so swapped and appended results just work.
  * Without JavaScript, the form and links work as normal page loads.
  */
 import { announce, debounce, fetchSection, t } from '@theme/utils';
 
 const COLUMNS_KEY = 'theme:collection-columns';
+const MOBILE_COLUMNS_KEY = 'theme:collection-columns-mobile';
 
 class CollectionFacets extends HTMLElement {
   connectedCallback() {
@@ -283,14 +286,16 @@ class CollectionFacets extends HTMLElement {
       return;
     }
 
-    const columns = event.target.closest('[data-columns]');
+    const columns = event.target.closest('[data-columns], [data-columns-mobile]');
     if (columns instanceof HTMLElement) {
+      const mobile = columns.hasAttribute('data-columns-mobile');
+      const value = (mobile ? columns.dataset.columnsMobile : columns.dataset.columns) || '';
       try {
-        sessionStorage.setItem(COLUMNS_KEY, columns.dataset.columns || '');
+        sessionStorage.setItem(mobile ? MOBILE_COLUMNS_KEY : COLUMNS_KEY, value);
       } catch {
         // Storage can be blocked; the switch still applies to this page.
       }
-      this.applyColumns(columns.dataset.columns);
+      this.applyColumns();
       return;
     }
 
@@ -312,22 +317,40 @@ class CollectionFacets extends HTMLElement {
     }
   };
 
-  /** Applies the column switcher's choice (or the remembered one) to the grid. @param {string} [value] */
-  applyColumns(value) {
-    const buttons = [...this.querySelectorAll('[data-columns]')];
-    if (!buttons.length) return;
-    let columns = value;
-    if (!columns) {
-      try {
-        columns = sessionStorage.getItem(COLUMNS_KEY) || '';
-      } catch {
-        columns = '';
-      }
-    }
-    if (!columns || !buttons.some((button) => button.getAttribute('data-columns') === columns)) return;
+  /**
+   * Applies the remembered View choices to the grid: desktop columns and phone columns. A choice
+   * this section does not offer is ignored. Also runs after every re-render and page load.
+   */
+  applyColumns() {
     const grid = this.querySelector('[data-product-grid]');
-    if (grid instanceof HTMLElement) grid.style.setProperty('--columns', columns);
-    buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.getAttribute('data-columns') === columns)));
+    for (const [attribute, key] of [['data-columns', COLUMNS_KEY], ['data-columns-mobile', MOBILE_COLUMNS_KEY]]) {
+      const buttons = [...this.querySelectorAll(`[${attribute}]`)];
+      if (!buttons.length) continue;
+      let columns = '';
+      try {
+        columns = sessionStorage.getItem(key) || '';
+      } catch {
+        // Storage can be blocked; the section's own columns stay.
+      }
+      if (!columns || !buttons.some((button) => button.getAttribute(attribute) === columns)) continue;
+      buttons.forEach((button) => button.setAttribute('aria-pressed', String(button.getAttribute(attribute) === columns)));
+      if (!(grid instanceof HTMLElement)) continue;
+      if (attribute === 'data-columns') {
+        grid.style.setProperty('--columns', columns);
+      } else {
+        grid.style.setProperty('--columns-mobile', columns);
+        grid.classList.toggle('collection-products--mobile-1', columns === '1');
+        grid.classList.toggle('collection-products--mobile-2', columns === '2');
+      }
+      // The images' sizes follow, so fewer, wider cards load sharper images.
+      grid.querySelectorAll('img[sizes]').forEach((image) => {
+        const sizes = image.getAttribute('sizes') || '';
+        const next = attribute === 'data-columns'
+          ? sizes.replace(/\/ \d\)/, `/ ${columns})`)
+          : sizes.replace(/(?:50|100)vw$/, columns === '1' ? '100vw' : '50vw');
+        if (next !== sizes) image.setAttribute('sizes', next);
+      });
+    }
   }
 
   /**
@@ -433,11 +456,13 @@ class CollectionFacets extends HTMLElement {
 
       if (prepend) {
         grid.prepend(...items);
+        this.applyColumns();
         const previous = doc.querySelector('[data-previous]');
         if (previous) block.replaceWith(previous);
         else block.remove();
       } else {
         grid.append(...items);
+        this.applyColumns();
         const next = doc.querySelector('[data-pagination]');
         if (next) block.replaceWith(next);
         else block.remove();

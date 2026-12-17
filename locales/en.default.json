@@ -477,12 +477,9 @@
         "one": "Apply ({{ count }} product)",
         "other": "Apply ({{ count }} products)"
       },
-      "show_count": {
-        "one": "Show {{ count }} product",
-        "other": "Show {{ count }} products"
-      },
       "columns_label": "Columns",
-      "columns": "Show {{ count }} columns"
+      "columns": "Show {{ count }} columns",
+      "view": "View"
     }
   },
   "templates": {
