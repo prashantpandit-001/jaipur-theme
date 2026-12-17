@@ -3,14 +3,15 @@
 {%- liquid
   assign s = section.settings
   assign prefix = 'contact-form-' | append: section.id
-  assign id_name = prefix | append: '-name'
-  assign id_email = prefix | append: '-email'
-  assign id_phone = prefix | append: '-phone'
-  assign id_body = prefix | append: '-body'
-  assign l_name = 'contact.form.name' | t
-  assign l_email = 'contact.form.email' | t
-  assign l_phone = 'contact.form.phone' | t
+  assign has_email = false
+  for block in section.blocks
+    if block.settings.type == 'email'
+      assign has_email = true
+      break
+    endif
+  endfor
 -%}
+<script src="{{ 'form-guard.js' | asset_url }}" type="module"></script>
 <div
   class="section contact-form color-{{ s.color_scheme }}"
   style="--space-top: {{ s.padding_top }}px; --space-bottom: {{ s.padding_bottom }}px;"
@@ -27,46 +28,129 @@
       </div>
     {%- endif -%}
 
-    {%- form 'contact', id: prefix, class: 'contact-form__form' -%}
-      {%- if form.posted_successfully? -%}
-        <p class="form-message" role="status" tabindex="-1" autofocus>
-          {% render 'icon', icon: 'check' %}
-          <span>{{ 'contact.form.success' | t }}</span>
-        </p>
-      {%- endif -%}
-      {% render 'form-errors', form: form, id_prefix: prefix %}
+    <form-guard>
+      {%- form 'contact', id: prefix, class: 'contact-form__form' -%}
+        {%- if form.posted_successfully? -%}
+          <p class="form-message" role="status" tabindex="-1" autofocus>
+            {% render 'icon', icon: 'check' %}
+            <span>{{ 'contact.form.success' | t }}</span>
+          </p>
+        {%- endif -%}
+        {% render 'form-errors', form: form, id_prefix: prefix %}
 
-      <div class="form-row">
-        {% render 'form-field', id: id_name, name: 'contact[name]', label: l_name, value: form.name, autocomplete: 'name' %}
-        {% render 'form-field',
-          id: id_email,
-          name: 'contact[email]',
-          type: 'email',
-          label: l_email,
-          value: form.email,
-          autocomplete: 'email',
-          required: true,
-          invalid: form.errors.email
-        %}
-      </div>
-      {% render 'form-field', id: id_phone, name: 'contact[phone]', type: 'tel', label: l_phone, value: form.phone, autocomplete: 'tel' %}
-      <div class="field">
-        <label class="field__label" for="{{ id_body }}">{{ 'contact.form.message' | t }} <span aria-hidden="true">*</span></label>
-        <textarea
-          class="textarea"
-          id="{{ id_body }}"
-          name="contact[body]"
-          rows="6"
-          required
-          aria-required="true"
-          {% if form.errors.body %}aria-invalid="true"{% endif %}
-        >{{ form.body }}</textarea>
-      </div>
-      <p class="caption text-muted">{{ 'contact.form.required' | t }}</p>
-      <button type="submit" class="button">
-        <span>{{ 'contact.form.submit' | t }}</span>
-      </button>
-    {%- endform -%}
+        <div class="contact-form__fields">
+          {%- if section.blocks.size == 0 -%}
+            {%- comment -%} A form saved before field blocks existed keeps its four fields. {%- endcomment -%}
+            {%- liquid
+              assign id_name = prefix | append: '-name'
+              assign id_email = prefix | append: '-email'
+              assign id_phone = prefix | append: '-phone'
+              assign id_body = prefix | append: '-body'
+              assign l_name = 'contact.form.name' | t
+              assign l_email = 'contact.form.email' | t
+              assign l_phone = 'contact.form.phone' | t
+              assign l_message = 'contact.form.message' | t
+            -%}
+            {% render 'contact-field',
+              type: 'text',
+              id: id_name,
+              name: 'contact[name]',
+              label: l_name,
+              value: form.name,
+              autocomplete: 'name',
+              width: 'half'
+            %}
+            {% render 'contact-field',
+              type: 'email',
+              id: id_email,
+              name: 'contact[email]',
+              label: l_email,
+              value: form.email,
+              autocomplete: 'email',
+              required: true,
+              invalid: form.errors.email,
+              width: 'half'
+            %}
+            {% render 'contact-field',
+              type: 'phone',
+              id: id_phone,
+              name: 'contact[phone]',
+              label: l_phone,
+              value: form.phone,
+              autocomplete: 'tel'
+            %}
+            {% render 'contact-field',
+              type: 'textarea',
+              id: id_body,
+              name: 'contact[body]',
+              label: l_message,
+              value: form.body,
+              required: true,
+              invalid: form.errors.body
+            %}
+          {%- else -%}
+            {%- unless has_email -%}
+              {%- comment -%} Shopify needs the customer's email to send the message. {%- endcomment -%}
+              {%- liquid
+                assign id_email = prefix | append: '-email'
+                assign l_email = 'contact.form.email' | t
+              -%}
+              {% render 'contact-field',
+                type: 'email',
+                id: id_email,
+                name: 'contact[email]',
+                label: l_email,
+                value: form.email,
+                autocomplete: 'email',
+                required: true,
+                invalid: form.errors.email
+              %}
+            {%- endunless -%}
+            {%- liquid
+              # Every field gets its own name, contact[Label], so each value arrives in the store's
+              # contact email under its label. The first email field is the reply address.
+              assign used_names = '|email|'
+              assign email_done = false
+              for block in section.blocks
+                assign b = block.settings
+                assign label = b.title | strip_html | strip
+                if label == blank
+                  assign label = 'contact.form.field' | t: number: forloop.index
+                endif
+                assign field_id = prefix | append: '-' | append: block.id
+                assign field_label = label | escape
+
+                if b.type == 'email' and email_done == false
+                  assign email_done = true
+                  render 'contact-field', type: 'email', id: field_id, name: 'contact[email]', label: field_label, placeholder: b.placeholder, required: true, width: b.width, value: form.email, autocomplete: 'email', invalid: form.errors.email, attributes: block.shopify_attributes
+                  continue
+                endif
+
+                assign key = label | replace: '[', '(' | replace: ']', ')'
+                assign key_check = key | downcase | prepend: '|' | append: '|'
+                if used_names contains key_check
+                  assign key = key | append: ' ' | append: forloop.index
+                endif
+                assign used_names = used_names | append: key | downcase | append: '|'
+                assign field_name = 'contact[' | append: key | append: ']'
+
+                assign autocomplete = blank
+                if b.type == 'phone'
+                  assign autocomplete = 'tel'
+                endif
+
+                render 'contact-field', type: b.type, id: field_id, name: field_name, label: field_label, placeholder: b.placeholder, options: b.options, required: b.required, width: b.width, autocomplete: autocomplete, attributes: block.shopify_attributes
+              endfor
+            -%}
+          {%- endif -%}
+        </div>
+
+        <p class="caption text-muted">{{ 'contact.form.required' | t }}</p>
+        <button type="submit" class="button">
+          <span>{{ 'contact.form.submit' | t }}</span>
+        </button>
+      {%- endform -%}
+    </form-guard>
   </div>
 </div>
 
@@ -75,7 +159,12 @@
   "name": "t:sections.contact_form.name",
   "class": "section-contact-form",
   "tag": "section",
+  "max_blocks": 20,
   "settings": [
+    {
+      "type": "paragraph",
+      "content": "t:sections.contact_form.settings.fields_info.content"
+    },
     {
       "type": "inline_richtext",
       "id": "heading",
@@ -204,9 +293,78 @@
       "default": 64
     }
   ],
+  "blocks": [
+    {
+      "type": "field",
+      "name": "t:sections.contact_form.blocks.field.name",
+      "settings": [
+        {
+          "type": "select",
+          "id": "type",
+          "label": "t:sections.contact_form.blocks.field.settings.type.label",
+          "options": [
+            { "value": "text", "label": "t:sections.contact_form.blocks.field.settings.type.options__text" },
+            { "value": "email", "label": "t:sections.contact_form.blocks.field.settings.type.options__email" },
+            { "value": "phone", "label": "t:sections.contact_form.blocks.field.settings.type.options__phone" },
+            { "value": "textarea", "label": "t:sections.contact_form.blocks.field.settings.type.options__textarea" },
+            { "value": "dropdown", "label": "t:sections.contact_form.blocks.field.settings.type.options__dropdown" },
+            { "value": "radio", "label": "t:sections.contact_form.blocks.field.settings.type.options__radio" },
+            { "value": "checkbox", "label": "t:sections.contact_form.blocks.field.settings.type.options__checkbox" }
+          ],
+          "default": "text",
+          "info": "t:sections.contact_form.blocks.field.settings.type.info"
+        },
+        {
+          "type": "text",
+          "id": "title",
+          "label": "t:sections.contact_form.blocks.field.settings.title.label",
+          "info": "t:sections.contact_form.blocks.field.settings.title.info",
+          "default": "t:sections.contact_form.blocks.field.settings.title.default"
+        },
+        {
+          "type": "text",
+          "id": "placeholder",
+          "label": "t:sections.contact_form.blocks.field.settings.placeholder.label",
+          "info": "t:sections.contact_form.blocks.field.settings.placeholder.info",
+          "visible_if": "{{ block.settings.type == 'text' or block.settings.type == 'email' or block.settings.type == 'phone' or block.settings.type == 'textarea' or block.settings.type == 'dropdown' }}"
+        },
+        {
+          "type": "text",
+          "id": "options",
+          "label": "t:sections.contact_form.blocks.field.settings.options.label",
+          "info": "t:sections.contact_form.blocks.field.settings.options.info",
+          "visible_if": "{{ block.settings.type == 'dropdown' or block.settings.type == 'radio' or block.settings.type == 'checkbox' }}"
+        },
+        {
+          "type": "checkbox",
+          "id": "required",
+          "label": "t:sections.contact_form.blocks.field.settings.required.label",
+          "info": "t:sections.contact_form.blocks.field.settings.required.info",
+          "default": false
+        },
+        {
+          "type": "select",
+          "id": "width",
+          "label": "t:sections.contact_form.blocks.field.settings.width.label",
+          "info": "t:sections.contact_form.blocks.field.settings.width.info",
+          "options": [
+            { "value": "half", "label": "t:sections.contact_form.blocks.field.settings.width.options__half" },
+            { "value": "full", "label": "t:sections.contact_form.blocks.field.settings.width.options__full" }
+          ],
+          "default": "full"
+        }
+      ]
+    }
+  ],
   "presets": [
     {
-      "name": "t:sections.contact_form.name"
+      "name": "t:sections.contact_form.name",
+      "blocks": [
+        { "type": "field", "settings": { "type": "text", "title": "t:sections.contact_form.blocks.field.presets.name", "width": "half" } },
+        { "type": "field", "settings": { "type": "email", "title": "t:sections.contact_form.blocks.field.presets.email", "required": true, "width": "half" } },
+        { "type": "field", "settings": { "type": "phone", "title": "t:sections.contact_form.blocks.field.presets.phone" } },
+        { "type": "field", "settings": { "type": "textarea", "title": "t:sections.contact_form.blocks.field.presets.message", "required": true } }
+      ]
     }
   ]
 }

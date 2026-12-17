@@ -24,6 +24,121 @@
   justify-self: start;
 }
 
+/* Contact fields (snippets/contact-field.liquid): one column on phones; from 750px two half-width
+   fields share a row and a full-width field takes the whole row. */
+.contact-form__fields {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 750px) {
+  .contact-form__fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .contact-field--full {
+    grid-column: 1 / -1;
+  }
+}
+
+.contact-field--choices {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.contact-field--choices > legend {
+  margin-block-end: 0.5rem;
+  padding: 0;
+}
+
+.contact-field__choices {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1.75rem;
+}
+
+/* Radio buttons and checkboxes: a square box (a round one for radio buttons) with a 1px border in
+   the field color; the mark scales in. The whole row is the 44px tap target. */
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  font-size: var(--text-s);
+  cursor: pointer;
+}
+
+.choice__input {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin: 0;
+  border: 1px solid var(--color-input-border);
+  border-radius: 0;
+  background-color: var(--color-background);
+  appearance: none;
+  cursor: pointer;
+  transition:
+    border-color var(--field-duration) var(--motion-ease),
+    background-color var(--field-duration) var(--motion-ease);
+}
+
+.choice__input[type='radio'] {
+  border-radius: 50%;
+}
+
+.choice__input::before {
+  content: '';
+  width: 0.625rem;
+  height: 0.625rem;
+  transform: scale(0);
+  transition: transform var(--field-duration) var(--motion-ease);
+}
+
+.choice__input[type='checkbox']::before {
+  background-color: var(--color-button-text);
+  clip-path: polygon(14% 44%, 0 59%, 40% 100%, 100% 22%, 86% 8%, 39% 70%);
+}
+
+.choice__input[type='radio']::before {
+  border-radius: 50%;
+  background-color: var(--color-foreground);
+}
+
+.choice__input:checked::before {
+  transform: scale(1);
+}
+
+.choice__input[type='checkbox']:checked {
+  border-color: var(--color-button);
+  background-color: var(--color-button);
+}
+
+.choice:hover .choice__input:not(:checked),
+.choice__input[type='radio']:checked {
+  border-color: var(--field-border-focus);
+}
+
+.choice__input:focus-visible {
+  outline: 1px solid var(--field-border-focus);
+  outline-offset: 2px;
+}
+
+.choice__input[aria-invalid='true']:not(:checked) {
+  border-color: var(--color-accent);
+}
+
+/* A field's own message, written by form-guard.js. */
+.field__error {
+  margin: 0;
+  color: var(--color-accent);
+  font-size: var(--text-xs);
+}
+
 .main-404__inner {
   gap: 1.25rem;
   text-align: center;

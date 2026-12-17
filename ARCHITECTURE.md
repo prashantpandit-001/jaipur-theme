@@ -41,7 +41,7 @@ Art direction is driven by theme settings, not by duplicated code. Media has squ
 - `assets/utils.js`: `debounce`, `fetchSections` (Section Rendering API), `trapFocus` fallback, `announce`.
 - Each section loads only its own module via `<script src="…" type="module" defer>`:
   `header.js`, `cart.js`, `buy-form.js`, `option-picker.js`, `media-viewer.js`, `facets.js`, `search-suggestions.js`,
-  `quick-add.js`, `shop-card.js`, `carousel.js`, `viewed-products.js`, `recommendations.js`, `lookbook.js`, `slider.js`, `marquee.js`, `poster-media.js`, `video-stage.js` (video section: autoplay, play/pause and sound buttons for uploaded, YouTube and Vimeo videos), `faq-accordion.js` (FAQ section: smooth opening and closing of the native question rows), `read-more.js`.
+  `quick-add.js`, `shop-card.js`, `carousel.js`, `viewed-products.js`, `recommendations.js`, `lookbook.js`, `slider.js`, `marquee.js`, `poster-media.js`, `video-stage.js` (video section: autoplay, play/pause and sound buttons for uploaded, YouTube and Vimeo videos), `faq-accordion.js` (FAQ section: smooth opening and closing of the native question rows), `form-guard.js` (contact form: a clear message under each field before sending, including required dropdowns, radio buttons and checkboxes), `read-more.js`.
 - Below-the-fold features start on `IntersectionObserver` (recommendations, recently viewed) or user interaction (quick add, search).
 - Budget: < 50 KB JS on first load of any template (uncompressed source).
 

@@ -543,7 +543,15 @@
       "message": "Message",
       "required": "Fields marked * are required.",
       "submit": "Send message",
-      "success": "Thank you. We received your message and will reply soon."
+      "success": "Thank you. We received your message and will reply soon.",
+      "field": "Field {{ number }}",
+      "choose": "Choose an option",
+      "checked": "Yes",
+      "required_choice": "(required, choose at least one)",
+      "error_required": "Fill in this field.",
+      "error_email": "Enter an email address like name@example.com.",
+      "error_choose": "Choose an option.",
+      "error_checkbox": "Tick this box to continue."
     }
   },
   "blogs": {

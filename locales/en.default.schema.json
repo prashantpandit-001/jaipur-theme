@@ -2317,6 +2317,56 @@
       "settings": {
         "heading": {
           "default": "Get in touch"
+        },
+        "fields_info": {
+          "content": "Field blocks replace the default name, email, phone number and message fields. Each answer arrives in the store's contact email under its field label. The first email field is the customer's reply address; without one, a required email field is added at the top."
+        }
+      },
+      "blocks": {
+        "field": {
+          "name": "Field",
+          "settings": {
+            "type": {
+              "label": "Field type",
+              "info": "Dropdown, radio buttons and checkbox take their options below.",
+              "options__text": "Text",
+              "options__email": "Email",
+              "options__phone": "Phone",
+              "options__textarea": "Textarea",
+              "options__dropdown": "Dropdown",
+              "options__radio": "Radio buttons",
+              "options__checkbox": "Checkbox"
+            },
+            "title": {
+              "label": "Label",
+              "info": "Use a different label for each field. It names the answer in the contact email.",
+              "default": "Field label"
+            },
+            "placeholder": {
+              "label": "Placeholder",
+              "info": "Example text in the empty field. For a dropdown, the first choice, which selects nothing."
+            },
+            "options": {
+              "label": "Options",
+              "info": "Separate options with commas, for example: Order, Return, Other. For a checkbox, leave empty to show one checkbox with the label as its text, or list options for several checkboxes."
+            },
+            "required": {
+              "label": "Required",
+              "info": "For several checkboxes, at least one must be ticked. The first email field is always required."
+            },
+            "width": {
+              "label": "Width",
+              "info": "Two half-width fields share a row on larger screens. Every field is full width on mobile.",
+              "options__half": "Half",
+              "options__full": "Full"
+            }
+          },
+          "presets": {
+            "name": "Name",
+            "email": "Email",
+            "phone": "Phone number",
+            "message": "Message"
+          }
         }
       }
     },

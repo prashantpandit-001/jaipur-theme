@@ -1,0 +1,171 @@
+{%- doc -%}
+  One field of the contact form (sections/contact-form.liquid): its label, the control, and a place
+  for its error message, which form-guard.js fills in. Radio buttons and several checkboxes are a
+  fieldset with a legend. Checkboxes in a list each get their own name, "Label: Option", so every
+  ticked option arrives in the store's contact email under its label.
+
+  @param {string} type - text, email, phone, textarea, dropdown, radio or checkbox
+  @param {string} id - Field id
+  @param {string} name - Field name, such as contact[Company]
+  @param {string} label - Visible label
+  @param {string} [placeholder] - Placeholder; for a dropdown, its first, empty option
+  @param {string} [options] - Comma-separated options for dropdown, radio and checkbox
+  @param {boolean} [required] - The field must be filled in or chosen
+  @param {string} [width] - half or full, default full
+  @param {string} [value] - Current value
+  @param {string} [autocomplete] - Autocomplete token
+  @param {boolean} [invalid] - The server reported an error for this field
+  @param {string} [attributes] - Extra attributes, such as the theme editor's block attributes
+{%- enddoc -%}
+{%- liquid
+  assign option_list = options | split: ','
+  assign option_count = 0
+  for option in option_list
+    assign option_text = option | strip
+    if option_text != blank
+      assign option_count = option_count | plus: 1
+    endif
+  endfor
+
+  assign group = false
+  if type == 'radio' and option_count > 0
+    assign group = true
+  elsif type == 'checkbox' and option_count > 0
+    assign group = true
+  endif
+
+  assign error_id = id | append: '-error'
+  assign size = width | default: 'full'
+  assign checked_value = 'contact.form.checked' | t
+  assign name_base = name | remove_last: ']'
+-%}
+{%- if group -%}
+  <fieldset
+    class="contact-field contact-field--{{ size }} contact-field--choices"
+    data-field="{{ type }}"
+    {% if required %}data-required{% endif %}
+    {{ attributes }}
+  >
+    <legend class="field__label">
+      {{- label -}}
+      {%- if required %} <span aria-hidden="true">*</span>
+        {%- if type == 'checkbox' %}<span class="visually-hidden"> {{ 'contact.form.required_choice' | t }}</span>{% endif -%}
+      {%- endif -%}
+    </legend>
+    <div class="contact-field__choices">
+      {%- for option in option_list -%}
+        {%- assign option_text = option | strip -%}
+        {%- if option_text == blank -%}{%- continue -%}{%- endif -%}
+        {%- assign option_id = id | append: '-' | append: forloop.index -%}
+        <label class="choice" for="{{ option_id }}">
+          {%- if type == 'radio' -%}
+            <input
+              class="choice__input"
+              type="radio"
+              id="{{ option_id }}"
+              name="{{ name | escape }}"
+              value="{{ option_text | escape }}"
+              {% if required %}required{% endif %}
+              aria-describedby="{{ error_id }}"
+            >
+          {%- else -%}
+            {%- assign option_key = option_text | replace: '[', '(' | replace: ']', ')' -%}
+            <input
+              class="choice__input"
+              type="checkbox"
+              id="{{ option_id }}"
+              name="{{ name_base | append: ': ' | append: option_key | append: ']' | escape }}"
+              value="{{ checked_value | escape }}"
+              aria-describedby="{{ error_id }}"
+            >
+          {%- endif -%}
+          <span>{{ option_text | escape }}</span>
+        </label>
+      {%- endfor -%}
+    </div>
+    <p class="field__error" id="{{ error_id }}" hidden></p>
+  </fieldset>
+{%- else -%}
+  <div
+    class="contact-field contact-field--{{ size }} field"
+    data-field="{{ type }}"
+    {% if required %}data-required{% endif %}
+    {{ attributes }}
+  >
+    {%- if type == 'checkbox' -%}
+      <label class="choice" for="{{ id }}">
+        <input
+          class="choice__input"
+          type="checkbox"
+          id="{{ id }}"
+          name="{{ name | escape }}"
+          value="{{ checked_value | escape }}"
+          {% if required %}required{% endif %}
+          aria-describedby="{{ error_id }}"
+        >
+        <span>
+          {{- label -}}
+          {%- if required %} <span aria-hidden="true">*</span>{%- endif -%}
+        </span>
+      </label>
+    {%- else -%}
+      <label class="field__label" for="{{ id }}">
+        {{- label -}}
+        {%- if required %} <span aria-hidden="true">*</span>{%- endif -%}
+      </label>
+      {%- case type -%}
+        {%- when 'textarea' -%}
+          <textarea
+            class="textarea"
+            id="{{ id }}"
+            name="{{ name | escape }}"
+            rows="6"
+            {% if placeholder != blank %}placeholder="{{ placeholder | escape }}"{% endif %}
+            {% if required %}required aria-required="true"{% endif %}
+            {% if invalid %}aria-invalid="true"{% endif %}
+            aria-describedby="{{ error_id }}"
+          >{{ value }}</textarea>
+        {%- when 'dropdown' -%}
+          <select
+            class="select"
+            id="{{ id }}"
+            name="{{ name | escape }}"
+            {% if required %}required aria-required="true"{% endif %}
+            aria-describedby="{{ error_id }}"
+          >
+            {%- assign first_option = placeholder -%}
+            {%- if first_option == blank -%}{%- assign first_option = 'contact.form.choose' | t -%}{%- endif -%}
+            <option value="">{{ first_option | escape }}</option>
+            {%- for option in option_list -%}
+              {%- assign option_text = option | strip -%}
+              {%- if option_text == blank -%}{%- continue -%}{%- endif -%}
+              <option value="{{ option_text | escape }}">{{ option_text | escape }}</option>
+            {%- endfor -%}
+          </select>
+        {%- else -%}
+          {%- liquid
+            assign input_type = 'text'
+            if type == 'email'
+              assign input_type = 'email'
+            elsif type == 'phone'
+              assign input_type = 'tel'
+            endif
+          -%}
+          <input
+            class="input"
+            type="{{ input_type }}"
+            id="{{ id }}"
+            name="{{ name | escape }}"
+            {% if value != blank %}value="{{ value | escape }}"{% endif %}
+            {% if placeholder != blank %}placeholder="{{ placeholder | escape }}"{% endif %}
+            {% if autocomplete != blank %}autocomplete="{{ autocomplete }}"{% endif %}
+            {% if input_type == 'email' %}autocapitalize="off" spellcheck="false"{% endif %}
+            {% if required %}required aria-required="true"{% endif %}
+            {% if invalid %}aria-invalid="true"{% endif %}
+            aria-describedby="{{ error_id }}"
+          >
+      {%- endcase -%}
+    {%- endif -%}
+    <p class="field__error" id="{{ error_id }}" hidden></p>
+  </div>
+{%- endif -%}
