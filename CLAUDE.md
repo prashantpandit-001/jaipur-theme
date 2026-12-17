@@ -54,7 +54,7 @@ These rules apply to every change in this repository. Read them before editing.
 - Naming (set by the originality audits of 2026-12-08 and 2026-12-12; keep it): custom elements use our own names
   (`buy-form`, `option-picker`, `media-viewer`, `cart-panel`, `cart-lines`, `slide-rail`,
   `search-suggestions`, `quantity-stepper`, `collection-tabs`, `poster-media`, `recommended-products`, `viewed-products`,
-  `shop-card`, `ambient-video`);
+  `shop-card`, `ambient-video`, `video-stage`);
   storefront events use the `theme:` namespace (`theme:cart-add`, `theme:cart-updated`,
   `theme:cart-open`, `theme:cart-close`, `theme:cart-refresh`, `theme:variant-change`);
   asset and snippet files follow the element names (`buy-form.js`, `option-picker.js`, `media-viewer.js`,

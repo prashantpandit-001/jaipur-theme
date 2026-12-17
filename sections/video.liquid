@@ -1,49 +1,228 @@
+{% render 'stylesheet', file: 'section-hero.css', section: section %}
 {% render 'stylesheet', file: 'section-video.css', section: section %}
-<script src="{{ 'poster-media.js' | asset_url }}" type="module"></script>
+<script src="{{ 'video-stage.js' | asset_url }}" type="module"></script>
 
 {%- liquid
-  assign video = section.settings.video
-  assign video_url = section.settings.video_url
-  assign poster = section.settings.cover_image
-  if poster == blank and video != blank
-    assign poster = video.preview_image
+  assign s = section.settings
+  assign video = s.video
+  assign video_mobile = s.video_mobile
+  # A mobile video alone plays everywhere.
+  if video == blank and video_mobile != blank
+    assign video = video_mobile
+    assign video_mobile = blank
+  endif
+  assign source = 'none'
+  if video != blank
+    assign source = 'hosted'
+  elsif s.video_url.type == 'youtube' or s.video_url.type == 'vimeo'
+    assign source = s.video_url.type
   endif
   assign has_video = false
-  if video != blank or video_url != blank
+  if source != 'none'
     assign has_video = true
+  endif
+
+  assign poster = s.cover_image
+  assign poster_mobile = blank
+  if poster == blank and video != blank
+    assign poster = video.preview_image
+    if video_mobile != blank
+      assign poster_mobile = video_mobile.preview_image
+    endif
+  endif
+
+  # Our buttons, or the player's own controls when both are off.
+  assign show_toggle = false
+  assign show_sound = false
+  if has_video
+    assign show_toggle = s.show_play_button
+    assign show_sound = s.show_sound_button
+  endif
+  assign native_controls = true
+  if show_toggle or show_sound
+    assign native_controls = false
+  endif
+  assign controls_flag = 0
+  if native_controls
+    assign controls_flag = 1
+  endif
+
+  # Content position: the banner's six positions, with its mapping of older values.
+  assign positions = 'middle_left,middle_center,middle_right,bottom_left,bottom_center,bottom_right' | split: ','
+  assign position = s.content_position
+  case position
+    when 'bottom_start'
+      assign position = 'bottom_left'
+    when 'center'
+      assign position = 'middle_center'
+  endcase
+  unless positions contains position
+    assign position = 'bottom_center'
+  endunless
+  assign align = s.alignment
+  unless align == 'start' or align == 'end'
+    assign align = 'center'
+  endunless
+
+  assign has_button = false
+  if s.button_label != blank and s.button_link != blank
+    assign has_button = true
+  endif
+  assign has_content = false
+  if s.eyebrow != blank or s.heading != blank or s.text != blank or has_button
+    assign has_content = true
+  endif
+  # With a middle position the play button joins the text, above it, so they never overlap.
+  assign start_in_content = false
+  if has_content and position contains 'middle'
+    assign start_in_content = true
+  endif
+
+  assign tag = s.heading_tag | default: 'h2'
+  assign stage_class = 'video-stage media ratio-' | append: s.ratio
+  if has_content
+    if position contains 'middle'
+      assign stage_class = stage_class | append: ' video-stage--shade-even'
+    else
+      assign stage_class = stage_class | append: ' video-stage--shade-bottom'
+    endif
+  endif
+  if show_toggle or show_sound
+    assign stage_class = stage_class | append: ' video-stage--controls'
   endif
 -%}
 
+{%- capture start_button -%}
+  <button
+    type="button"
+    class="video-stage__start{% if start_in_content %} video-stage__start--inline{% endif %}"
+    aria-label="{{ 'sections.video.play' | t: title: s.description | escape }}"
+    data-video-start
+    {% if s.autoplay %}
+      hidden
+    {% endif %}
+  >
+    {% render 'icon', icon: 'play' %}
+  </button>
+{%- endcapture -%}
+
 <div
-  class="section video-section color-{{ section.settings.color_scheme }}"
-  style="--space-top: {{ section.settings.padding_top }}px; --space-bottom: {{ section.settings.padding_bottom }}px;"
+  class="section video-section color-{{ s.color_scheme }}"
+  style="--space-top: {{ s.padding_top }}px; --space-bottom: {{ s.padding_bottom }}px;"
 >
-  <div class="{% if section.settings.full_width %}video-section--full{% else %}site-width{% endif %}">
-    {% render 'section-intro', section: section %}
-    <poster-media class="video-section__media media ratio-{{ section.settings.ratio }}"{% if section.settings.ratio == 'adapt' %} style="{% render 'image-ratio', image: poster %}"{% endif %}>
-      <button type="button" class="video-section__poster" data-deferred-trigger {% unless has_video %}disabled{% endunless %}>
-        {%- if poster != blank -%}
-          {% render 'responsive-image', image: poster, sizes: '100vw', alt: '' %}
-        {%- else -%}
-          {{ 'hero-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
-        {%- endif -%}
-        <span class="video-section__play">
-          {% render 'icon', icon: 'play' %}
-          <span class="visually-hidden">{{ 'sections.video.play' | t: title: section.settings.description }}</span>
-        </span>
-      </button>
-      {%- if has_video -%}
-        <template>
-          {%- if video != blank -%}
-            {{ video | video_tag: controls: true, autoplay: true, playsinline: true, preload: 'none', class: 'video-section__player' }}
-          {%- elsif video_url.type == 'youtube' -%}
-            <iframe class="video-section__player" src="https://www.youtube-nocookie.com/embed/{{ video_url.id }}?autoplay=1&rel=0&playsinline=1" title="{{ section.settings.description | escape }}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+  <div class="{% if s.full_width %}video-section--full{% else %}site-width{% endif %}">
+    <video-stage
+      class="{{ stage_class }}"
+      style="--overlay: {{ s.overlay_opacity | divided_by: 100.0 }};{% if s.ratio == 'adapt' %} {% render 'image-ratio', image: poster, image_mobile: poster_mobile %}{% endif %}"
+      data-source="{{ source }}"
+      {% if native_controls %}
+        data-native-controls
+      {% endif %}
+      {% if s.autoplay %}
+        data-autoplay
+      {% endif %}
+      data-label-play="{{ 'accessibility.play_video' | t }}"
+      data-label-pause="{{ 'accessibility.pause_video' | t }}"
+      data-label-sound-on="{{ 'accessibility.sound_on' | t }}"
+      data-label-sound-off="{{ 'accessibility.sound_off' | t }}"
+    >
+      <div class="video-stage__media" data-video-media>
+        <div class="video-stage__cover" data-video-cover>
+          {%- if poster != blank -%}
+            {%- if poster_mobile != blank -%}
+              <picture>
+                <source
+                  media="(max-width: 749px)"
+                  srcset="{{ poster_mobile | image_url: width: 750 }} 750w, {{ poster_mobile | image_url: width: 1100 }} 1100w"
+                  sizes="100vw"
+                  width="{{ poster_mobile.width }}"
+                  height="{{ poster_mobile.height }}"
+                >
+                {% render 'responsive-image', image: poster, sizes: '100vw', alt: '' %}
+              </picture>
+            {%- else -%}
+              {% render 'responsive-image', image: poster, sizes: '100vw', alt: '' %}
+            {%- endif -%}
           {%- else -%}
-            <iframe class="video-section__player" src="https://player.vimeo.com/video/{{ video_url.id }}?autoplay=1&dnt=1" title="{{ section.settings.description | escape }}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+            {{ 'hero-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
           {%- endif -%}
-        </template>
+        </div>
+        {%- case source -%}
+          {%- when 'hosted' -%}
+            <template data-video="default">
+              {{ video | video_tag: playsinline: true, muted: true, loop: true, preload: 'metadata', class: 'video-stage__player', image_size: '1100x' }}
+            </template>
+            {%- if video_mobile != blank -%}
+              <template data-video="mobile">
+                {{ video_mobile | video_tag: playsinline: true, muted: true, loop: true, preload: 'metadata', class: 'video-stage__player', image_size: '750x' }}
+              </template>
+            {%- endif -%}
+          {%- when 'youtube' -%}
+            <template data-video="default">
+              <iframe
+                class="video-stage__player"
+                src="https://www.youtube-nocookie.com/embed/{{ s.video_url.id }}?enablejsapi=1&playsinline=1&rel=0&autoplay=1&controls={{ controls_flag }}&playlist={{ s.video_url.id }}"
+                title="{{ s.description | escape }}"
+                allow="autoplay; encrypted-media; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </template>
+          {%- when 'vimeo' -%}
+            <template data-video="default">
+              <iframe
+                class="video-stage__player"
+                src="https://player.vimeo.com/video/{{ s.video_url.id }}?dnt=1&playsinline=1&autopause=0&autoplay=1&controls={{ controls_flag }}"
+                title="{{ s.description | escape }}"
+                allow="autoplay; fullscreen; picture-in-picture"
+                allowfullscreen
+              ></iframe>
+            </template>
+        {%- endcase -%}
+      </div>
+
+      {%- if has_video and start_in_content == false -%}
+        {{ start_button }}
       {%- endif -%}
-    </poster-media>
+
+      {%- if has_content -%}
+        <div class="hero__overlay hero__overlay--{{ position | replace: '_', '-' }} video-stage__overlay">
+          <div class="hero__content content-stack content-align-{{ align }}">
+            {%- if has_video and start_in_content -%}
+              {{ start_button }}
+            {%- endif -%}
+            {%- if s.eyebrow != blank -%}
+              <p class="eyebrow">{{ s.eyebrow | escape }}</p>
+            {%- endif -%}
+            {%- if s.heading != blank -%}
+              <{{ tag }} class="{{ s.heading_size | default: 'heading-m' }}">{{ s.heading }}</{{ tag }}>
+            {%- endif -%}
+            {%- if s.text != blank -%}
+              <div class="rte text-{{ s.text_size | default: 'm' }}">{{ s.text }}</div>
+            {%- endif -%}
+            {%- if has_button -%}
+              <a href="{{ s.button_link }}" class="button button--primary">{{ s.button_label | escape }}</a>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endif -%}
+
+      {%- if show_toggle or show_sound -%}
+        <div class="video-stage__controls">
+          {%- if show_toggle -%}
+            <button type="button" class="video-stage__control" aria-label="{{ 'accessibility.play_video' | t }}" data-video-toggle>
+              <span class="video-stage__icon-play">{% render 'icon', icon: 'play' %}</span>
+              <span class="video-stage__icon-pause">{% render 'icon', icon: 'pause' %}</span>
+            </button>
+          {%- endif -%}
+          {%- if show_sound -%}
+            <button type="button" class="video-stage__control" aria-label="{{ 'accessibility.sound_on' | t }}" data-video-sound>
+              <span class="video-stage__icon-muted">{% render 'icon', icon: 'sound-off' %}</span>
+              <span class="video-stage__icon-sound">{% render 'icon', icon: 'sound-on' %}</span>
+            </button>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    </video-stage>
   </div>
 </div>
 
@@ -55,7 +234,14 @@
     {
       "type": "video",
       "id": "video",
-      "label": "t:sections.video.settings.video.label"
+      "label": "t:sections.video.settings.video.label",
+      "info": "t:sections.video.settings.video.info"
+    },
+    {
+      "type": "video",
+      "id": "video_mobile",
+      "label": "t:sections.video.settings.video_mobile.label",
+      "info": "t:sections.video.settings.video_mobile.info"
     },
     {
       "type": "video_url",
@@ -70,7 +256,8 @@
     {
       "type": "image_picker",
       "id": "cover_image",
-      "label": "t:sections.video.settings.cover_image.label"
+      "label": "t:sections.video.settings.cover_image.label",
+      "info": "t:sections.video.settings.cover_image.info"
     },
     {
       "type": "text",
@@ -104,11 +291,40 @@
       "type": "checkbox",
       "id": "full_width",
       "label": "t:sections.video.settings.full_width.label",
+      "default": false,
+      "info": "t:sections.video.settings.full_width.info"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.video.settings.header_playback.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "autoplay",
+      "label": "t:sections.video.settings.autoplay.label",
+      "info": "t:sections.video.settings.autoplay.info",
       "default": false
     },
     {
       "type": "header",
-      "content": "t:labels.header_intro"
+      "content": "t:sections.video.settings.header_controls.content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_play_button",
+      "label": "t:sections.video.settings.show_play_button.label",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sound_button",
+      "label": "t:sections.video.settings.show_sound_button.label",
+      "info": "t:sections.video.settings.show_sound_button.info",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:sections.video.settings.header_content.content"
     },
     {
       "type": "text",
@@ -190,9 +406,52 @@
       "default": "m"
     },
     {
+      "type": "text",
+      "id": "button_label",
+      "label": "t:sections.video.settings.button_label.label"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "t:sections.video.settings.button_link.label"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "t:sections.hero.settings.content_position.label",
+      "options": [
+        {
+          "value": "middle_left",
+          "label": "t:sections.hero.settings.content_position.options__middle_left"
+        },
+        {
+          "value": "middle_center",
+          "label": "t:sections.hero.settings.content_position.options__middle_center"
+        },
+        {
+          "value": "middle_right",
+          "label": "t:sections.hero.settings.content_position.options__middle_right"
+        },
+        {
+          "value": "bottom_left",
+          "label": "t:sections.hero.settings.content_position.options__bottom_left"
+        },
+        {
+          "value": "bottom_center",
+          "label": "t:sections.hero.settings.content_position.options__bottom_center"
+        },
+        {
+          "value": "bottom_right",
+          "label": "t:sections.hero.settings.content_position.options__bottom_right"
+        }
+      ],
+      "default": "bottom_center",
+      "info": "t:sections.video.settings.content_position.info"
+    },
+    {
       "type": "select",
       "id": "alignment",
-      "label": "t:labels.content_alignment",
+      "label": "t:sections.video.settings.alignment.label",
       "options": [
         {
           "value": "start",
@@ -201,9 +460,24 @@
         {
           "value": "center",
           "label": "t:options.alignment.center"
+        },
+        {
+          "value": "end",
+          "label": "t:options.alignment.right"
         }
       ],
       "default": "center"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "label": "t:sections.video.settings.overlay_opacity.label",
+      "info": "t:sections.video.settings.overlay_opacity.info",
+      "default": 30
     },
     {
       "type": "header",

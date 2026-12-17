@@ -1,67 +1,259 @@
+/* Video section (sections/video.liquid, assets/video-stage.js): a video with square corners at the
+   page width or full width, its label, heading, text and button laid over it at one of the
+   banner's six positions (section-hero.css), and two small round buttons at the bottom right.
+   States on <video-stage>: is-started (the player is added), is-ready (it shows, so the cover
+   goes), is-playing, is-muted. Layers: media, its shade, the text, the play button, the controls. */
 .video-section--full {
   width: 100%;
 }
 
-.video-section--full > .section-heading {
-  padding-inline: var(--page-margin);
+.video-stage {
+  --controls-inset: clamp(0.5rem, 1.5vw, 1.25rem);
+  --controls-size: 2.75rem;
+  --edge: clamp(1.25rem, 4vw, 3rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
-.video-section__media {
-  position: relative;
-  display: block;
+/* The video's shape comes from a spacer in the same grid cell as the text, so text taller than
+   that shape (long copy on a phone) makes the frame grow instead of spilling out. More specific
+   than the scroll zoom frame rule, which would clip the frame with hidden. */
+.video-section .video-stage.media {
+  aspect-ratio: auto;
+  overflow: clip;
 }
 
-.video-section__poster {
+/* Its width sets its height (not the other way round when the text makes the row taller). */
+.video-stage::before {
+  content: '';
+  grid-area: 1 / 1;
+  align-self: start;
+  width: 100%;
+  aspect-ratio: var(--ratio, 16 / 9);
+}
+
+.video-section--full .video-stage {
+  --edge: max(var(--page-margin), (100% - var(--site-width)) / 2);
+}
+
+/* Adapt to image without a cover image or first frame (a YouTube or Vimeo link): 16:9. */
+.video-stage.ratio-adapt {
+  --ratio: var(--image-ratio, 16 / 9);
+}
+
+@media (max-width: 749px) {
+  .video-stage.ratio-adapt {
+    --ratio: var(--image-ratio-mobile, var(--image-ratio, 16 / 9));
+  }
+}
+
+/* ---------- Media: cover image and player ---------- */
+.video-stage__media,
+.video-stage__cover,
+.video-stage__cover :is(img, svg),
+.video-stage__player {
   position: absolute;
   inset: 0;
-  display: block;
   width: 100%;
   height: 100%;
+}
+
+.video-stage__cover :is(img, svg),
+.video-stage__player {
+  object-fit: cover;
+}
+
+.video-stage__player {
+  border: 0;
+}
+
+/* With our buttons, an embedded player fills the frame like a cover image (no black bars when the
+   text makes the frame taller; video-stage.js sets --embed-width and --embed-height), and clicks on it would change it behind the buttons' back. When
+   it did not start and its own controls take over (is-player-controls), it shows whole again and
+   our buttons step aside. */
+.video-stage:not([data-native-controls], .is-player-controls) iframe.video-stage__player {
+  inset: 50% auto auto 50%;
+  width: var(--embed-width, 100%);
+  max-width: none;
+  height: var(--embed-height, 100%);
+  translate: -50% -50%;
+  pointer-events: none;
+}
+
+.video-stage.is-player-controls .video-stage__controls {
+  display: none;
+}
+
+.video-stage__cover {
+  z-index: 1;
+  transition: opacity var(--motion-duration) var(--motion-ease);
+}
+
+.video-stage.is-ready .video-stage__cover {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Shade behind the text, as in the banner: a gradient for bottom positions, never clear where the
+   copy sits, and an even overlay for middle positions. */
+.video-stage--shade-bottom .video-stage__media::after,
+.video-stage--shade-even .video-stage__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.video-stage--shade-bottom .video-stage__media::after {
+  background: linear-gradient(
+    to top,
+    rgb(0 0 0 / max(var(--overlay), 0.3)),
+    rgb(0 0 0 / calc(max(var(--overlay), 0.3) * 0.45)) 55%,
+    rgb(0 0 0 / calc(var(--overlay) * 0.3))
+  );
+}
+
+.video-stage--shade-even .video-stage__media::after {
+  background: rgb(0 0 0 / max(var(--overlay), 0.3));
+}
+
+/* ---------- Text ----------
+   The banner's overlay and content styles; it lets clicks through to the video except on the
+   text itself. With buttons, the text keeps clear of them at the bottom. */
+.video-stage > * {
+  grid-area: 1 / 1;
+}
+
+.video-stage__overlay {
+  z-index: 2;
+  padding-inline: var(--edge);
+  pointer-events: none;
+}
+
+.video-stage__overlay .hero__content > * {
+  pointer-events: auto;
+}
+
+.video-stage--controls .video-stage__overlay {
+  padding-block-end: max(clamp(2.5rem, 6vw, 5rem), calc(var(--controls-inset) * 2 + var(--controls-size)));
+}
+
+@media (max-width: 749px) {
+  .video-stage--controls .video-stage__overlay {
+    padding-block-end: max(2rem, calc(var(--controls-inset) * 2 + var(--controls-size)));
+  }
+}
+
+/* ---------- Buttons: round, semi-transparent, thin white icons ---------- */
+.video-stage__start,
+.video-stage__control {
+  position: relative;
+  display: grid;
+  place-items: center;
   padding: 0;
   border: 0;
+  border-radius: 50%;
   background: none;
+  color: #fff;
   cursor: pointer;
 }
 
-.video-section__poster[disabled] {
-  cursor: default;
-}
-
-.video-section__poster img,
-.video-section__poster svg {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.video-section__play {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  display: grid;
-  place-items: center;
-  width: clamp(4rem, 8vw, 6rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--color-background);
-  color: var(--color-foreground);
-  transform: translate(-50%, -50%);
-  transition: transform var(--hover-duration) var(--motion-ease);
-}
-
-.video-section__poster:hover .video-section__play {
-  transform: translate(-50%, -50%) scale(1.03);
-}
-
-.video-section__player {
+.video-stage__start::before,
+.video-stage__control::before {
+  content: '';
   position: absolute;
   inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-  object-fit: cover;
+  margin: auto;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  border-radius: 50%;
+  background-color: rgb(0 0 0 / 0.32);
+  transition:
+    background-color 0.3s var(--motion-ease),
+    border-color 0.3s var(--motion-ease);
 }
 
-/* Adapt to image without a cover image or poster frame (a YouTube or Vimeo link): a video shape. */
-.video-section__media.ratio-adapt {
-  --ratio: var(--image-ratio, 16 / 9);
+.video-stage__start:hover::before,
+.video-stage__control:hover::before {
+  border-color: rgb(255 255 255 / 0.9);
+  background-color: rgb(0 0 0 / 0.5);
+}
+
+.video-stage__start:focus-visible,
+.video-stage__control:focus-visible {
+  outline: 1px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgb(0 0 0 / 0.35);
+}
+
+.video-stage :is(.video-stage__start, .video-stage__control) svg {
+  position: relative;
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Thin icons: the play triangle as an outline, the pause bars and speaker at 1.5px. */
+.video-stage :is(.video-stage__start, .video-stage__control) path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+/* The play button over the cover: centered, or above the text with a middle position. */
+.video-stage__start {
+  z-index: 3;
+  place-self: center;
+  width: clamp(4rem, 7vw, 5rem);
+  height: clamp(4rem, 7vw, 5rem);
+}
+
+.video-stage__start svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  translate: 8% 0;
+}
+
+.hero__content > .video-stage__start--inline {
+  flex: 0 0 auto;
+  margin-block-end: 0.5rem;
+}
+
+.video-stage__start[hidden] {
+  display: none;
+}
+
+.video-stage__controls {
+  position: absolute;
+  inset-block-end: var(--controls-inset);
+  inset-inline-end: var(--controls-inset);
+  z-index: 3;
+  display: flex;
+  gap: 0.25rem;
+}
+
+.video-stage:not(.is-started) .video-stage__controls {
+  display: none;
+}
+
+.video-stage__control {
+  width: var(--controls-size);
+  height: var(--controls-size);
+}
+
+.video-stage__control::before {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+/* Icons follow the state. */
+.video-stage__icon-pause,
+.video-stage__icon-sound,
+.video-stage.is-playing .video-stage__icon-play,
+.video-stage:not(.is-muted) .video-stage__icon-muted {
+  display: none;
+}
+
+.video-stage.is-playing .video-stage__icon-pause,
+.video-stage:not(.is-muted) .video-stage__icon-sound {
+  display: contents;
 }

@@ -1660,25 +1660,68 @@
     "video": {
       "name": "Video",
       "settings": {
-        "ratio": {
-          "info": "Adapt to image uses the cover image, or the video's own first frame. A YouTube or Vimeo link without a cover image shows at 16:9."
-        },
         "video": {
-          "label": "Video"
+          "label": "Video",
+          "info": "Uploaded videos play inline on iPhone."
+        },
+        "video_mobile": {
+          "label": "Mobile video",
+          "info": "Shown on phones instead of the video. Leave empty to use the video. Uploaded videos only."
         },
         "video_url": {
           "label": "Video URL",
           "info": "Used when no video is uploaded. Accepts YouTube or Vimeo links."
         },
         "cover_image": {
-          "label": "Cover image"
+          "label": "Cover image",
+          "info": "Shows until the video plays. Leave empty to use the video's first frame."
         },
         "description": {
           "label": "Video description",
           "info": "Describes the video for screen readers"
         },
+        "ratio": {
+          "info": "Adapt to image uses the cover image, or the video's own first frame. A YouTube or Vimeo link without a cover image shows at 16:9. Longer text makes the video taller on phones."
+        },
         "full_width": {
-          "label": "Full width"
+          "label": "Full width",
+          "info": "On, the video fills the screen from edge to edge. Off, it follows the page width and margin."
+        },
+        "header_playback": {
+          "content": "Playback"
+        },
+        "autoplay": {
+          "label": "Autoplay",
+          "info": "Starts muted and loops, and pauses while off screen. Off, or for visitors who prefer reduced motion, the cover image shows with a centered play button."
+        },
+        "header_controls": {
+          "content": "Controls"
+        },
+        "show_play_button": {
+          "label": "Show play/pause button"
+        },
+        "show_sound_button": {
+          "label": "Show sound button",
+          "info": "The buttons sit at the bottom right. With both off, the player's own controls show."
+        },
+        "header_content": {
+          "content": "Content"
+        },
+        "button_label": {
+          "label": "Button label"
+        },
+        "button_link": {
+          "label": "Button link"
+        },
+        "content_position": {
+          "info": "Moves the label, heading, text and button together. With a middle position, the play button sits above the text until the video plays."
+        },
+        "alignment": {
+          "label": "Text alignment"
+        },
+        "overlay_opacity": {
+          "label": "Overlay opacity",
+          "info": "Darkens the video behind the text so it stays readable."
         }
       },
       "presets": {

@@ -198,6 +198,8 @@
     "play": "Play",
     "pause_video": "Pause video",
     "play_video": "Play video",
+    "sound_on": "Turn sound on",
+    "sound_off": "Turn sound off",
     "new_window": "(opens in a new window)",
     "unit_price_separator": "per",
     "quick_view": "Quick view",
