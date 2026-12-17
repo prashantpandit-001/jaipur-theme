@@ -984,23 +984,14 @@ collection-facets[aria-busy='true'] .collection-results__progress::before {
 }
 
 .editorial-tile {
-  --tile-cols: 1;
-  --tile-rows: 1;
+  --tile-cols: 2;
+  --tile-rows: 2;
   position: relative;
   grid-column: span var(--tile-cols);
   grid-row: span var(--tile-rows);
   align-self: stretch;
   min-width: 0;
   overflow: hidden;
-}
-
-.editorial-tile--wide {
-  --tile-cols: 2;
-}
-
-.editorial-tile--large {
-  --tile-cols: 2;
-  --tile-rows: 2;
 }
 
 /* The tile adds no height of its own: it fills the grid area of the card rows it spans, gaps
@@ -1048,8 +1039,14 @@ collection-facets[aria-busy='true'] .collection-results__progress::before {
   color: #fff;
 }
 
-.editorial-tile__heading {
+.editorial-tile__heading,
+.editorial-tile__text {
   margin: 0;
+}
+
+.editorial-tile__text {
+  max-width: 36rem;
+  font-size: var(--text-s);
 }
 
 .editorial-tile__button {

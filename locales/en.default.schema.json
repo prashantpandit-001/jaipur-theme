@@ -2377,14 +2377,7 @@
             },
             "position": {
               "label": "Show after product",
-              "info": "Counts products on the page. The tile is hidden when fewer products show."
-            },
-            "size": {
-              "label": "Tile size",
-              "info": "Tiles match the product card rows. A wide tile that does not fit in its row moves to the start of the next row.",
-              "options__small": "1 column wide, 1 row tall",
-              "options__wide": "2 columns wide, 1 row tall",
-              "options__large": "2 columns wide, 2 rows tall"
+              "info": "Counts every product in the collection, across pages. The tile is 2 columns wide and 2 rows tall, and is hidden when fewer products match the filters."
             },
             "placement": {
               "label": "Position in row",
@@ -2398,7 +2391,7 @@
             },
             "repeat": {
               "label": "Repeat on every page",
-              "info": "Otherwise the tile only shows on the first page, including with load more and infinite scroll."
+              "info": "Counts from the start of each page and shows the tile on every page. Otherwise it shows once, after that product."
             }
           }
         }

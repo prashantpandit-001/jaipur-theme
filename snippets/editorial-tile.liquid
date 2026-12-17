@@ -1,8 +1,8 @@
 {%- doc -%}
   Editorial tile inside the collection grid: an image or a muted looping video, with an optional
-  heading and link. It is 1x1, 2x1 or 2x2 card cells and fills exactly the grid area of
-  those product card rows (the media is cropped with object-fit: cover). It is a list item of the
-  grid but not a product. A video waits in a template until the tile is in view
+  heading, text and button. It is 2 columns wide and 2 rows tall and fills exactly the grid area
+  of those product card rows (the media is cropped with object-fit: cover); a one-column phone
+  grid shows it at card size. It is a list item of the grid but not a product. A video waits in a template until the tile is in view
   (collection-list.js); visitors who prefer reduced motion see the poster.
 
   @param {object} block - The editorial tile block
@@ -16,7 +16,7 @@
     assign image = b.video.preview_image
   endif
   assign has_text = false
-  if b.heading != blank or b.button_label != blank
+  if b.heading != blank or b.text != blank or b.button_label != blank
     assign has_text = true
   endif
   assign tag = 'div'
@@ -27,13 +27,6 @@
   if b.video != blank
     assign media_tag = 'collection-video'
   endif
-
-  # Sizes: small (1x1), wide (2x1), large (2x2). Any other saved value, such as the removed
-  # "1 column wide, 2 rows tall", shows as 2 columns wide and 2 rows tall.
-  assign size = b.size
-  unless size == 'small' or size == 'wide'
-    assign size = 'large'
-  endunless
 
   # Height of one product image per unit of width, for the fallback height of tile-only rows.
   # The section's product image ratio when it overrides the theme's; Adapt to image uses 4:5 here.
@@ -48,7 +41,7 @@
   endcase
 -%}
 <li
-  class="editorial-tile editorial-tile--{{ size }} editorial-tile--{{ b.placement }}{% if b.desktop_only %} editorial-tile--desktop-only{% endif %}"
+  class="editorial-tile editorial-tile--{{ b.placement }}{% if b.desktop_only %} editorial-tile--desktop-only{% endif %}"
   style="--tile-ratio: {{ tile_ratio }};"
   data-editorial-tile
   {{ block.shopify_attributes }}
@@ -73,6 +66,9 @@
       <div class="editorial-tile__content">
         {%- if b.heading != blank -%}
           <p class="editorial-tile__heading heading-s">{{ b.heading | escape }}</p>
+        {%- endif -%}
+        {%- if b.text != blank -%}
+          <p class="editorial-tile__text">{{ b.text }}</p>
         {%- endif -%}
         {%- if b.button_label != blank and tag == 'a' -%}
           <span class="editorial-tile__button button-link"><span>{{ b.button_label | escape }}</span></span>
