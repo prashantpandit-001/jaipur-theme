@@ -1,0 +1,37 @@
+{%- doc -%}
+  Color swatches for the Hover reveal and Editorial product cards (snippets/shop-card.liquid).
+  Each swatch is a button: hover previews the color's image, a click selects it (shop-card.js).
+  Colors past the maximum show as a count, such as +2.
+
+  @param {product} product - The product
+  @param {product_option_value[]} option - The color option, from product.options_with_values
+  @param {string} kind - color or image
+  @param {string} shape - circle or square
+  @param {number} max - Most swatches to show
+  @param {string} class - Placement classes for the group
+{%- enddoc -%}
+<div
+  class="card__swatches card__swatches--{{ kind }} {{ class }}"
+  role="group"
+  aria-label="{{ 'products.card.colors' | t: count: option.values.size }}"
+  data-card-swatches
+>
+  {%- for value in option.values limit: max -%}
+    <button
+      type="button"
+      class="card__swatch"
+      aria-pressed="false"
+      aria-label="{{ value.name | escape }}"
+      data-color="{{ value.name | escape }}"
+    >
+      {%- render 'swatch', product: product, value: value, position: option.position, style: kind, shape: shape, width: 64, text_fallback: false -%}
+    </button>
+  {%- endfor -%}
+  {%- if option.values.size > max -%}
+    {%- assign more = option.values.size | minus: max -%}
+    <span class="card__swatch-more caption">
+      <span aria-hidden="true">+{{ more }}</span>
+      <span class="visually-hidden">{{ 'products.card.more_colors' | t: count: more }}</span>
+    </span>
+  {%- endif -%}
+</div>

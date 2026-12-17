@@ -442,7 +442,11 @@
       "add_size": "Add size {{ size }} to the cart",
       "size_sold_out": "Size {{ size }}, sold out",
       "previous_image": "Previous image",
-      "next_image": "Next image"
+      "next_image": "Next image",
+      "quick_view": "Quick view: {{ title }}",
+      "show_sizes": "Sizes",
+      "sizes_label": "Sizes:",
+      "more_colors": "{{ count }} more colors"
     },
     "facets": {
       "filter": "Filter",

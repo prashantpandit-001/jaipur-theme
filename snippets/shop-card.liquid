@@ -1,8 +1,17 @@
 {%- doc -%}
   Product card used in grids, sliders, recommendations and search results.
-  Every option comes from theme settings > Product card. The <shop-card> element
-  (assets/shop-card.js) adds the image gallery, color swatches and size quick add;
-  sections that render cards load that module.
+  Every option comes from theme settings > Product card, so the card looks the same in every
+  section. Card style picks one of three layouts:
+  - Simple: image, name and price, with the gallery, swatch and quick add options below it.
+  - Hover reveal: only the image (and badges) until a mouse is over the card; then the second
+    image fades in, a thin border shows, and the name, price, swatches, a size bar and a quick
+    view button appear.
+  - Editorial: name and price side by side with a subtitle; on hover swatches and image arrows
+    show on the image and the size list takes the name's place.
+  Hover only exists on devices with a mouse. On touch screens the name and price always show,
+  swatches sit on the image, images swipe and a Sizes button opens the size list.
+  The <shop-card> element (assets/shop-card.js) adds the image gallery, color swatches, the
+  size toggle and size quick add; sections that render cards load that module.
 
   @param {product} product - The product
   @param {string} [sizes] - The sizes attribute for card images
@@ -36,22 +45,77 @@
   endif
 
   assign slides = product.media | where: 'preview_image'
+
+  # Card style: any unknown saved value is the simple card.
+  assign layout = settings.card_layout
+  unless layout == 'hover_reveal' or layout == 'editorial'
+    assign layout = 'simple'
+  endunless
+
   assign gallery = false
-  if settings.card_gallery and slides.size > 1
+  if layout == 'simple'
+    if settings.card_gallery and slides.size > 1
+      assign gallery = true
+    endif
+  elsif slides.size > 1
+    # Hover reveal and Editorial: touch screens always swipe through the images.
     assign gallery = true
   endif
 
   assign show_swatches = false
-  if settings.card_swatches != 'hide' and color_option and color_option.values.size > 1
-    assign show_swatches = true
-  endif
-  # Theme settings > Swatches. Unknown values fall back to circles.
   assign swatch_kind = 'color'
   assign swatch_shape = 'circle'
-  if settings.swatch_style == 'square'
-    assign swatch_shape = 'square'
-  elsif settings.swatch_style == 'variant_image'
-    assign swatch_kind = 'image'
+  assign swatch_max = 6
+  assign show_sizes = false
+  assign show_arrows = gallery
+  assign show_quick_view = false
+  assign subtitle = blank
+  if layout == 'simple'
+    if settings.card_swatches != 'hide' and color_option and color_option.values.size > 1
+      assign show_swatches = true
+    endif
+    # Theme settings > Swatches. Unknown values fall back to circles.
+    if settings.swatch_style == 'square'
+      assign swatch_shape = 'square'
+    elsif settings.swatch_style == 'variant_image'
+      assign swatch_kind = 'image'
+    endif
+  else
+    if layout == 'hover_reveal'
+      assign want_swatches = settings.card_reveal_swatches
+      assign want_sizes = settings.card_reveal_sizes
+      assign show_arrows = false
+      assign show_quick_view = settings.card_reveal_quick_view
+    else
+      assign want_swatches = settings.card_editorial_swatches
+      assign want_sizes = settings.card_editorial_sizes
+      if gallery == false or settings.card_editorial_arrows == false
+        assign show_arrows = false
+      endif
+      if settings.card_subtitle
+        # "namespace.key" from the theme setting; the product type when the metafield is empty.
+        assign subtitle_key = settings.card_subtitle_metafield | strip | split: '.'
+        if subtitle_key.size == 2
+          assign subtitle = product.metafields[subtitle_key[0]][subtitle_key[1]].value
+        endif
+        if subtitle == blank
+          assign subtitle = product.type
+        endif
+      endif
+    endif
+    if want_swatches and color_option and color_option.values.size > 1
+      assign show_swatches = true
+    endif
+    if want_sizes and size_option
+      assign show_sizes = true
+    endif
+    if settings.card_swatch_type == 'variant_image'
+      assign swatch_kind = 'image'
+    endif
+    if settings.card_swatch_shape == 'square'
+      assign swatch_shape = 'square'
+    endif
+    assign swatch_max = settings.card_swatch_max | default: 4 | at_least: 2
   endif
 
   comment
@@ -66,7 +130,11 @@
   endif
 
   assign secondary = nil
-  if gallery == false and settings.card_show_secondary_image and slides.size > 1
+  if layout == 'simple'
+    if gallery == false and settings.card_show_secondary_image and slides.size > 1
+      assign secondary = slides[1]
+    endif
+  elsif layout == 'hover_reveal' and slides.size > 1
     assign secondary = slides[1]
   endif
 
@@ -83,17 +151,33 @@
   unless product.available
     assign quick_add = 'none'
   endunless
+  if layout != 'simple'
+    assign quick_add = 'none'
+  endif
 
   assign info_alignment = info_alignment | default: settings.card_info_alignment
+  if layout == 'hover_reveal'
+    assign info_alignment = 'center'
+  elsif layout == 'editorial'
+    assign info_alignment = 'start'
+  endif
   assign image_ratio = image_ratio | default: settings.card_image_ratio
-  assign class = 'card card--align-' | append: info_alignment
+  assign class = 'card card--' | append: layout | append: ' card--align-' | append: info_alignment
+  if layout == 'hover_reveal'
+    if settings.card_reveal_name == false
+      assign class = class | append: ' card--hide-name'
+    endif
+  endif
+  if layout != 'simple' and settings.motion_style == 'none'
+    assign class = class | append: ' card--still'
+  endif
   if secondary
     assign class = class | append: ' card--has-secondary'
   endif
   if gallery
     assign class = class | append: ' card--gallery'
   endif
-  if show_swatches
+  if show_swatches and layout == 'simple'
     assign class = class | append: ' card--swatches-' | append: settings.card_swatches
   endif
 -%}
@@ -148,7 +232,7 @@
         {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
       {%- endif -%}
 
-      {%- if gallery -%}
+      {%- if show_arrows -%}
         {%- liquid
           if settings.card_arrow_style == 'chevron'
             capture arrow_icon
@@ -179,6 +263,8 @@
             {{- arrow_icon -}}
           </button>
         </div>
+      {%- endif -%}
+      {%- if gallery -%}
         <div class="card__dots" aria-hidden="true" data-card-dots>
           {%- for media in slides limit: 20 -%}
             <span class="card__dot{% if forloop.first %} is-active{% endif %}"></span>
@@ -186,7 +272,38 @@
         </div>
       {%- endif -%}
 
-      {% render 'product-badges', product: product, class: 'card__badges' %}
+      {%- if layout == 'simple' -%}
+        {% render 'product-badges', product: product, class: 'card__badges' %}
+      {%- else -%}
+        <div class="card__corner">
+          {% render 'product-badges', product: product, class: 'card__badges' %}
+          {%- if show_swatches -%}
+            {%- assign swatch_class = 'card__swatches--corner card__swatches--' | append: settings.card_swatch_direction -%}
+            {% render 'card-swatches', product: product, option: color_option, kind: swatch_kind, shape: swatch_shape, max: swatch_max, class: swatch_class %}
+          {%- endif -%}
+        </div>
+
+        {%- if show_quick_view or show_sizes and layout == 'hover_reveal' -%}
+          <div class="card__bottom">
+            {%- if show_quick_view -%}
+              <quick-add-button class="card__eye">
+                <button
+                  type="button"
+                  class="card__eye-button"
+                  data-product-url="{{ product.url }}"
+                  aria-haspopup="dialog"
+                  aria-label="{{ 'products.card.quick_view' | t: title: product.title | escape }}"
+                >
+                  {%- render 'icon', icon: 'eye' -%}
+                </button>
+              </quick-add-button>
+            {%- endif -%}
+            {%- if show_sizes and layout == 'hover_reveal' -%}
+              {% render 'card-sizes', product: product, option: size_option, class: 'card__size-strip' %}
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+      {%- endif -%}
 
       {%- if quick_add == 'size_bar' -%}
         {%- assign size_index = size_option.position | minus: 1 -%}
@@ -247,6 +364,50 @@
       {%- endif -%}
     </div>
 
+    {%- if layout == 'hover_reveal' -%}
+      <div class="card__info">
+        {%- if settings.card_show_vendor and product.vendor != blank -%}
+          <p class="card__vendor caption card__reveal">{{ product.vendor | escape }}</p>
+        {%- endif -%}
+        <{{ heading_tag }} class="card__title card__reveal">
+          <a href="{{ product.url }}" class="card__link" data-card-link><span class="card__title-text">{{ product.title | escape }}</span></a>
+        </{{ heading_tag }}>
+        <div class="card__price{% unless settings.card_reveal_price == 'always' %} card__reveal{% endunless %}">
+          {% render 'price', product: product %}
+        </div>
+        {%- if show_swatches -%}
+          {% render 'card-swatches', product: product, option: color_option, kind: swatch_kind, shape: swatch_shape, max: swatch_max, class: 'card__swatches--below card__reveal' %}
+        {%- endif -%}
+        {%- if show_sizes -%}
+          <button type="button" class="card__sizes-toggle caption" aria-expanded="false" data-card-sizes-toggle hidden>
+            {{- 'products.card.show_sizes' | t -}}
+          </button>
+        {%- endif -%}
+      </div>
+    {%- elsif layout == 'editorial' -%}
+      <div class="card__info card__info--split">
+        <div class="card__name">
+          <{{ heading_tag }} class="card__title">
+            <a href="{{ product.url }}" class="card__link" data-card-link>{{ product.title | escape }}</a>
+          </{{ heading_tag }}>
+          {%- if show_sizes -%}
+            {% render 'card-sizes', product: product, option: size_option, class: 'card__size-row' %}
+          {%- endif -%}
+        </div>
+        {% render 'price', product: product %}
+        {%- if subtitle != blank -%}
+          <p class="card__subtitle caption">{{ subtitle | escape }}</p>
+        {%- endif -%}
+        {%- if settings.card_show_vendor and product.vendor != blank -%}
+          <p class="card__vendor caption">{{ product.vendor | escape }}</p>
+        {%- endif -%}
+        {%- if show_sizes -%}
+          <button type="button" class="card__sizes-toggle caption" aria-expanded="false" data-card-sizes-toggle hidden>
+            {{- 'products.card.show_sizes' | t -}}
+          </button>
+        {%- endif -%}
+      </div>
+    {%- else -%}
     <div class="card__info">
       {%- if settings.card_show_vendor and product.vendor != blank -%}
         <p class="card__vendor caption">{{ product.vendor | escape }}</p>
@@ -295,8 +456,9 @@
         </p>
       {%- endif -%}
     </div>
+    {%- endif -%}
 
-    {%- if show_swatches or quick_add == 'size_bar' -%}
+    {%- if show_swatches or show_sizes or quick_add == 'size_bar' -%}
       <script type="application/json" data-card-data>
         {
           "color": {% if color_option %}{{ color_index }}{% else %}null{% endif %},

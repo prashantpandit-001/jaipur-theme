@@ -1,4 +1,5 @@
-/* Product card — image first, quiet name and price. Two art directions: editorial and minimal. */
+/* Product card — image first, quiet name and price. Three card styles (Theme settings > Product
+   card > Card style): Simple (with its Overlay and Minimal layouts), Hover reveal and Editorial. */
 shop-card {
   display: block;
   height: 100%;
@@ -171,6 +172,8 @@ viewed-products {
   gap: 0.375rem;
   width: max-content;
   margin-inline: auto;
+  max-width: calc(100% - 1.5rem);
+  overflow: hidden;
   padding: 0.3125rem 0.5rem;
   border-radius: 1rem;
   background: rgb(255 255 255 / 0.8);
@@ -557,35 +560,35 @@ viewed-products {
   }
 }
 
-/* Minimal art direction: nothing over the image, sizes revealed on hover. */
-.card-minimal .card__badges {
+/* Simple card, Minimal layout: nothing over the image, sizes revealed on hover. */
+.card-minimal .card--simple .card__badges {
   position: static;
   flex-direction: row;
   order: 3;
 }
 
-.card-minimal .card__badges .badge {
+.card-minimal .card--simple .card__badges .badge {
   padding: 0;
   background: none;
   color: var(--color-accent);
 }
 
-.card-minimal .card__info {
+.card-minimal .card--simple .card__info {
   gap: 0.25rem;
 }
 
-.card-minimal .card__title {
+.card-minimal .card--simple .card__title {
   font-size: var(--text-m);
 }
 
 @media (hover: hover) {
-  .card-minimal .card__sizes {
+  .card-minimal .card--simple .card__sizes {
     opacity: 0;
     transition: opacity var(--hover-duration) var(--motion-ease);
   }
 
-  .card-minimal .card:hover .card__sizes,
-  .card-minimal .card:focus-within .card__sizes {
+  .card-minimal .card--simple:hover .card__sizes,
+  .card-minimal .card--simple:focus-within .card__sizes {
     opacity: 1;
   }
 }
@@ -597,4 +600,358 @@ viewed-products {
 
 .card__swatch:has(.swatch--square) {
   border-radius: 0;
+}
+
+/* ---------- Hover reveal and Editorial ----------
+   Badges and (on the image) swatches share the top left corner, badges first. The size bar and
+   the quick view button share the bottom of the image. Hover effects only exist with a mouse
+   (hover: hover and pointer: fine, the same test as shop-card.js); touch screens always show the
+   name and price, show swatches on the image, swipe through images and open sizes with a tap. */
+.card__corner {
+  position: absolute;
+  inset-block-start: 0.75rem;
+  inset-inline-start: 0.75rem;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  max-width: calc(100% - 1.5rem);
+  pointer-events: none;
+}
+
+.card__corner .card__badges {
+  position: static;
+}
+
+.card__swatches--corner {
+  gap: 0;
+  margin: 0;
+  padding: 0.125rem;
+  background: rgb(var(--color-background-rgb) / 0.9);
+  pointer-events: auto;
+}
+
+.card__swatches--vertical {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.card__swatches--corner .card__swatch-more {
+  padding-inline: 0.25rem;
+  font-size: var(--text-xs);
+}
+
+.card__swatches--vertical .card__swatch-more {
+  padding: 0.25rem 0;
+}
+
+.card__swatches--below {
+  justify-content: center;
+  margin: 0;
+}
+
+.card__bottom {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.card__eye {
+  display: block;
+  margin-block-end: 0.75rem;
+  pointer-events: auto;
+}
+
+.card__eye-button {
+  display: inline-grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: rgb(var(--color-background-rgb));
+  color: var(--color-foreground);
+  cursor: pointer;
+  transition:
+    background-color var(--hover-duration) var(--motion-ease),
+    color var(--hover-duration) var(--motion-ease);
+}
+
+.card__eye-button:hover {
+  background: var(--color-foreground);
+  color: rgb(var(--color-background-rgb));
+}
+
+.card__eye-button .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.card__eye-button[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* The size bar: a light gray strip along the bottom of the image. Text only; the image link
+   under it stays clickable. */
+.card__size-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.875rem;
+  width: 100%;
+  margin: 0;
+  padding: 0.625rem 0.75rem;
+  background: rgb(var(--color-background-rgb));
+  background: color-mix(in srgb, rgb(var(--color-background-rgb)) 93%, rgb(var(--color-foreground-rgb)));
+  color: var(--color-foreground);
+  letter-spacing: 0.04em;
+}
+
+.card__size-name.is-sold-out {
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* Tap to see sizes: touch screens only. It sits above the card link, like the swatches. */
+.card__sizes-toggle {
+  position: relative;
+  z-index: 2;
+  display: none;
+  align-items: center;
+  justify-self: start;
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  cursor: pointer;
+}
+
+.card--hover_reveal .card__sizes-toggle {
+  justify-self: center;
+}
+
+/* Hover reveal */
+.card--hover_reveal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  border: 1px solid transparent;
+  pointer-events: none;
+  transition: border-color var(--hover-duration) var(--motion-ease);
+}
+
+.card--hover_reveal .card__info {
+  padding-inline: 0.75rem;
+  padding-block-end: 0.75rem;
+}
+
+/* Editorial: a light gray image ground; name left, price right, subtitle under them. Sizes take
+   the name's place on hover (or after a tap on touch screens); the price stays. */
+.card--editorial {
+  container-type: inline-size;
+}
+
+.card--editorial .card__media {
+  background-color: rgb(var(--color-foreground-rgb) / 0.05);
+}
+
+.card__info--split {
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  align-items: start;
+  column-gap: 1rem;
+}
+
+.card__info--split > * {
+  grid-column: 1 / -1;
+}
+
+.card__info--split > .card__name {
+  grid-column: 1;
+  display: grid;
+  min-width: 0;
+}
+
+.card__info--split > .price {
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: flex-end;
+  text-align: end;
+}
+
+.card__name > * {
+  grid-area: 1 / 1;
+}
+
+/* A narrow card (two columns on a phone) puts the price under the name. */
+@container (width < 16rem) {
+  .card__info--split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .card__info--split > .card__name,
+  .card__info--split > .price {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .card__info--split > .price {
+    justify-content: flex-start;
+    text-align: start;
+  }
+}
+
+.card--editorial :is(.card__title, .card__size-row) {
+  transition: opacity var(--hover-duration) var(--motion-ease);
+}
+
+.card__size-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-self: center;
+  gap: 0.125rem 0.625rem;
+  margin: 0;
+  letter-spacing: 0.04em;
+  opacity: 0;
+}
+
+.card__subtitle {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+
+.card--editorial.is-sizes-open .card__title {
+  opacity: 0;
+}
+
+.card--editorial.is-sizes-open .card__size-row {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .card--hover_reveal :is(.card__reveal, .card__bottom > *),
+  .card--editorial .card__swatches--corner {
+    opacity: 0;
+    transition:
+      opacity var(--hover-duration) var(--motion-ease),
+      transform var(--hover-duration) var(--motion-ease);
+  }
+
+  .card--hover_reveal .card__bottom > * {
+    transform: translateY(0.5rem);
+  }
+
+  .card--hover_reveal:is(:hover, :focus-within) :is(.card__reveal, .card__bottom > *),
+  .card--editorial:is(:hover, :focus-within) .card__swatches--corner {
+    opacity: 1;
+    transform: none;
+  }
+
+  .card--hover_reveal:hover::after {
+    border-color: var(--color-border);
+  }
+
+  /* With a mouse the second image shows on hover, so the images do not scroll sideways. */
+  .card--hover_reveal .card__track {
+    overflow: hidden;
+  }
+
+  .card--hover_reveal .card__swatches--corner {
+    display: none;
+  }
+
+  /* Without the name on hover the title stays for screen readers and keeps the card link. */
+  .card--hide-name .card__title-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .card--editorial:is(:hover, :focus-within) .card__name:has(.card__size-row) .card__title {
+    opacity: 0;
+  }
+
+  .card--editorial:is(:hover, :focus-within) .card__size-row {
+    opacity: 1;
+  }
+}
+
+@media not all and (hover: hover) and (pointer: fine) {
+  .card__sizes-toggle {
+    display: inline-flex;
+  }
+
+  .card--hover_reveal .card__swatches--below,
+  .card--hover_reveal .card__image--secondary {
+    display: none;
+  }
+
+  /* The quick view button moves to the corner so it never covers the image dots. */
+  .card--hover_reveal .card__bottom {
+    align-items: flex-end;
+  }
+
+  .card--hover_reveal .card__eye {
+    margin-inline-end: 0.75rem;
+  }
+
+  /* Above the image dots while the size bar is closed. */
+  .card--hover_reveal.card--gallery:not(.is-sizes-open) .card__eye {
+    margin-block-end: 2.5rem;
+  }
+
+  .card--hover_reveal .card__size-strip {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(0.5rem);
+    transition:
+      opacity var(--hover-duration) var(--motion-ease),
+      transform var(--hover-duration) var(--motion-ease),
+      visibility 0s linear var(--hover-duration);
+  }
+
+  .card--hover_reveal.is-sizes-open .card__size-strip {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .card--hover_reveal.is-sizes-open .card__dots {
+    opacity: 0;
+  }
+
+  /* Closed, the size bar leaves the flow so the quick view button rests at the bottom. */
+  .card--hover_reveal:not(.is-sizes-open) .card__size-strip {
+    position: absolute;
+    inset-block-end: 0;
+  }
+}
+
+/* Theme settings > Motion: None, and reduced motion: no fades or moves on these cards. */
+.card--still :is(.card__image, .card__reveal, .card__bottom > *, .card__swatches, .card__title, .card__size-row),
+.card--still::after {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card :is(.card__reveal, .card__bottom > *, .card__title, .card__size-row, .card__eye-button),
+  .card--hover_reveal::after {
+    transition: none;
+  }
 }

@@ -3,8 +3,12 @@
  * - Image gallery: arrows on devices with a mouse, swipe and dots on touch screens.
  *   Images after the first wait in a <template> and are inserted when the card is
  *   hovered, focused or touched, and on touch screens when it nears the viewport.
+ *   Hover reveal cards show their second image on hover instead, so with a mouse their
+ *   other images wait until a color is chosen.
  * - Color swatches: hovering previews a color, a click selects it. The image shows the
  *   color's images and the card links gain ?variant=. Colors without images change nothing.
+ * - Size list (Hover reveal and Editorial cards): plain text with sold-out sizes crossed out,
+ *   updated for the color shown. Touch screens have no hover, so a Sizes button opens it.
  * - Size bar: each size is a submit button for the matching variant (for the shown color).
  *   A click adds it through the Ajax Cart API and fires the shared cart events, so the
  *   cart drawer opens (or only the cart count updates, per the theme setting). Only the
@@ -30,11 +34,15 @@ class ShopCard extends HTMLElement {
     this.prevButton = /** @type {HTMLButtonElement|null} */ (this.querySelector('[data-card-prev]'));
     this.nextButton = /** @type {HTMLButtonElement|null} */ (this.querySelector('[data-card-next]'));
     this.dots = this.querySelector('[data-card-dots]');
-    this.swatches = this.querySelector('[data-card-swatches]');
+    this.card = this.querySelector('.card');
+    this.swatchGroups = [...this.querySelectorAll('[data-card-swatches]')];
+    this.sizeNames = [...this.querySelectorAll('[data-size-name]')];
+    this.sizesToggle = /** @type {HTMLButtonElement|null} */ (this.querySelector('[data-card-sizes-toggle]'));
     this.sizeBar = /** @type {HTMLFormElement|null} */ (this.querySelector('[data-card-size-bar]'));
     this.link = /** @type {HTMLAnchorElement|null} */ (this.querySelector('[data-card-link]'));
     this.productUrl = this.link ? this.link.pathname : '';
-    this.gallery = Boolean(this.prevButton && this.track);
+    this.gallery = Boolean(this.track && this.card?.classList.contains('card--gallery'));
+    this.reveal = Boolean(this.card?.classList.contains('card--hover_reveal'));
     /** @type {string|null} Selected color. */
     this.color = null;
     /** @type {string|null} Color whose images are shown (differs from `color` during a hover preview). */
@@ -44,7 +52,8 @@ class ShopCard extends HTMLElement {
 
     if (this.template) {
       const load = () => this.loadSlides();
-      for (const type of ['pointerenter', 'focusin', 'touchstart']) {
+      const triggers = this.reveal ? ['touchstart'] : ['pointerenter', 'focusin', 'touchstart'];
+      for (const type of triggers) {
         this.addEventListener(type, load, { signal, once: true, passive: true });
       }
       // Touch screens have no hover, so the gallery loads its images near the viewport, ready to swipe.
@@ -68,10 +77,18 @@ class ShopCard extends HTMLElement {
       this.updateGallery();
     }
 
-    if (this.swatches) {
-      this.swatches.addEventListener('click', (event) => this.onSwatchClick(event), { signal });
-      this.swatches.addEventListener('pointerover', (event) => this.onSwatchHover(event), { signal, passive: true });
-      this.swatches.addEventListener('pointerleave', () => this.showColor(this.color), { signal, passive: true });
+    for (const group of this.swatchGroups) {
+      group.addEventListener('click', (event) => this.onSwatchClick(event), { signal });
+      group.addEventListener('pointerover', (event) => this.onSwatchHover(event), { signal, passive: true });
+      group.addEventListener('pointerleave', () => this.showColor(this.color), { signal, passive: true });
+    }
+
+    const sizeList = this.querySelector('[data-card-sizes]');
+    if (this.sizesToggle && sizeList) {
+      sizeList.id ||= `CardSizes-${++uid}`;
+      this.sizesToggle.setAttribute('aria-controls', sizeList.id);
+      this.sizesToggle.hidden = false;
+      this.sizesToggle.addEventListener('click', () => this.toggleSizes(), { signal });
     }
 
     this.sizeBar?.addEventListener('submit', (event) => this.onSizeSubmit(event), { signal });
@@ -174,10 +191,12 @@ class ShopCard extends HTMLElement {
     const color = button.dataset.color || '';
     const same = this.color === color;
     this.color = same ? null : color;
-    this.swatches?.querySelectorAll('[data-color]').forEach((swatch) => {
-      swatch.setAttribute('aria-pressed', String(!same && swatch === button));
+    // A card can hold two copies of its swatches (one per screen type): both show the choice.
+    this.querySelectorAll('[data-card-swatches] [data-color]').forEach((swatch) => {
+      swatch.setAttribute('aria-pressed', String(!same && /** @type {HTMLElement} */ (swatch).dataset.color === color));
     });
     this.showColor(this.color);
+    this.updateSizeNames(this.color);
     const variant = this.color ? this.variantFor(this.color) : null;
     this.setLinks(variant ? `${this.productUrl}?variant=${variant[0]}` : this.productUrl);
     this.updateSizes();
@@ -241,6 +260,34 @@ class ShopCard extends HTMLElement {
     this.track.scrollTo({ left: 0, behavior: 'auto' });
     this.index = 0;
     this.updateGallery();
+  }
+
+  /* ---------- Size list ---------- */
+
+  /** Touch screens: the Sizes button shows or hides the size list. */
+  toggleSizes() {
+    if (!this.sizesToggle || !this.card) return;
+    const open = this.sizesToggle.getAttribute('aria-expanded') !== 'true';
+    this.sizesToggle.setAttribute('aria-expanded', String(open));
+    this.card.classList.toggle('is-sizes-open', open);
+  }
+
+  /**
+   * Crosses out the sizes with no available variant in this color (any color when null).
+   * @param {string|null} color
+   */
+  updateSizeNames(color) {
+    if (!this.sizeNames.length || !this.data || this.data.size === null) return;
+    const { variants, size: sizeIndex, color: colorIndex } = this.data;
+    for (const element of this.sizeNames) {
+      const name = /** @type {HTMLElement} */ (element).dataset.sizeName;
+      const inStock = variants.some(
+        (row) => row[1] && row[2][sizeIndex] === name && (color === null || colorIndex === null || row[2][colorIndex] === color)
+      );
+      element.classList.toggle('is-sold-out', !inStock);
+      const label = /** @type {HTMLElement|null} */ (element.querySelector('[data-sold-out-label]'));
+      if (label) label.hidden = inStock;
+    }
   }
 
   /** @param {string} url */

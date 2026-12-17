@@ -451,10 +451,10 @@
       "name": "Product card",
       "settings": {
         "card_style": {
-          "label": "Card style",
-          "info": "Editorial overlays badges and quick add on the image. Minimal places details below the image.",
+          "label": "Simple card layout",
+          "info": "Overlay places badges and quick add on the image. Minimal places them below the image.",
           "options__1": {
-            "label": "Editorial"
+            "label": "Overlay"
           },
           "options__2": {
             "label": "Minimal"
@@ -538,6 +538,75 @@
           "label": "Swatch size",
           "options__small": "Small",
           "options__medium": "Medium"
+        },
+        "card_layout": {
+          "label": "Card style",
+          "info": "Hover reveal and Editorial show more on hover on devices with a mouse. On touch screens the name and price always show, customers swipe through images and tap to see sizes.",
+          "options__hover_reveal": "Hover reveal",
+          "options__editorial": "Editorial",
+          "options__simple": "Simple"
+        },
+        "header_reveal": "Hover reveal",
+        "card_reveal_name": {
+          "label": "Show product name on hover"
+        },
+        "card_reveal_price": {
+          "label": "Price",
+          "info": "The price is never hidden. On touch screens it always shows.",
+          "options__hover": "Show on hover",
+          "options__always": "Always show"
+        },
+        "card_reveal_sizes": {
+          "label": "Show sizes on hover",
+          "info": "Sizes show in a bar at the bottom of the image. Sold-out sizes are crossed out."
+        },
+        "card_reveal_swatches": {
+          "label": "Show color swatches on hover"
+        },
+        "card_reveal_quick_view": {
+          "label": "Show quick view button",
+          "info": "A round button at the bottom of the image opens the product options."
+        },
+        "header_editorial": "Editorial",
+        "card_subtitle": {
+          "label": "Show subtitle",
+          "info": "Uses the subtitle metafield, or the product type when the metafield is empty."
+        },
+        "card_subtitle_metafield": {
+          "label": "Subtitle metafield",
+          "info": "Namespace and key of a single line text product metafield, such as custom.subtitle."
+        },
+        "card_editorial_swatches": {
+          "label": "Show color swatches on hover"
+        },
+        "card_editorial_arrows": {
+          "label": "Show image arrows on hover"
+        },
+        "card_editorial_sizes": {
+          "label": "Show sizes on hover",
+          "info": "Sizes replace the product name while the card is hovered. Sold-out sizes are crossed out."
+        },
+        "header_swatches": "Card swatches",
+        "card_swatch_direction": {
+          "label": "Swatch direction",
+          "info": "Swatches sit at the top left of the image. With Hover reveal on desktop they sit under the price.",
+          "options__horizontal": "Horizontal",
+          "options__vertical": "Vertical"
+        },
+        "card_swatch_type": {
+          "label": "Swatch type",
+          "info": "Variant image shows each color's first image. Colors without one use their swatch color.",
+          "options__color": "Color",
+          "options__variant_image": "Variant image"
+        },
+        "card_swatch_shape": {
+          "label": "Swatch shape",
+          "options__circle": "Circle",
+          "options__square": "Square"
+        },
+        "card_swatch_max": {
+          "label": "Maximum swatches shown",
+          "info": "More colors show as a count, such as +2."
         }
       }
     },

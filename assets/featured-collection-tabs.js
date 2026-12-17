@@ -254,7 +254,8 @@ class CollectionTabs extends HTMLElement {
     if (sizes) for (const image of item.querySelectorAll('img[srcset]')) image.setAttribute('sizes', sizes);
     const align = this.dataset.align;
     const card = item.querySelector('.card');
-    if (card && align) {
+    // Only the Simple card style has an info alignment choice.
+    if (card?.classList.contains('card--simple') && align) {
       card.classList.forEach((name) => name.startsWith('card--align-') && card.classList.remove(name));
       card.classList.add(`card--align-${align}`);
     }
