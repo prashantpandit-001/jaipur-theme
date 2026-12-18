@@ -801,9 +801,9 @@ viewed-products {
 /* ---------- Hover reveal ----------
    At rest only the image and a small sale badge. On hover or keyboard focus: a 1px frame around
    the image and its size bar, the size bar rising at the bottom of the image, and the details
-   fading in below the image (or over it). The details keep a fixed space under every image while
-   hidden (opacity only), so rows never move; the card adds no gap of its own, only 8px between
-   the image and its details. */
+   fading in over the image, directly above the bar (opacity only). With a mouse the card is only
+   the image, so the grid's row and column gaps alone space the cards. Touch screens show the
+   name and price below the image, 8px under it. */
 .card--hover_reveal {
   --name-lines: 1;
   --reveal-speed: 0.3s;
@@ -819,13 +819,11 @@ viewed-products {
 
 .card--hover_reveal .card__info {
   gap: 0.25rem;
-  padding-block-start: 0.5rem;
 }
 
-/* The name keeps 1 or 2 lines of space (Product name lines); longer names end with an ellipsis. */
+/* The name shows 1 or 2 lines (Product name lines); longer names end with an ellipsis. */
 .card--hover_reveal .card__title {
   display: -webkit-box;
-  height: calc(var(--name-lines) * 1lh);
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: var(--name-lines);
@@ -1050,13 +1048,6 @@ viewed-products {
     opacity: 1;
   }
 
-  /* Cards without colors keep the swatch row's space, so every card has the same height. (Touch
-     screens show swatches only after a tap, so they keep no space for them.) */
-  .card--hover_reveal:not(.card--reveal-over) .card__info--reserve:not(:has(.card__swatches))::after {
-    content: '';
-    height: var(--reveal-swatch-row);
-  }
-
   /* The size bar rises from the bottom edge of the image (hidden below it at rest). */
   .card__reveal-bar {
     visibility: hidden;
@@ -1077,9 +1068,9 @@ viewed-products {
     transform: translateY(calc(-1 * var(--card-lift, 0px)));
   }
 
-  /* Info position on hover: Over image. The details sit over the bottom of the image, above the
-     size bar (--card-bar, measured by shop-card.js), on a band from the scheme background. */
-  .card--reveal-over .card__info {
+  /* The details sit over the bottom of the image, directly above the size bar (--card-bar,
+     measured by shop-card.js), so the card is only the image. */
+  .card--hover_reveal .card__info {
     position: absolute;
     inset-inline: 0;
     inset-block-end: var(--card-bar, 0px);
@@ -1087,18 +1078,47 @@ viewed-products {
     padding: 0.5rem 0.75rem;
   }
 
-  .card--reveal-over .card__info::before {
+  /* Info background. Soft gradient (default): the scheme background at 90% behind the text,
+     fading out above it, so text keeps its contrast on light and dark photos. Solid panel: the
+     scheme background. None: no background. */
+  .card--hover_reveal .card__info::before {
     content: '';
     position: absolute;
-    inset: 0;
+    inset: -1.5rem 0 0;
     z-index: -1;
-    background: rgb(var(--color-background-rgb) / 0.92);
+    background: linear-gradient(rgb(var(--color-background-rgb) / 0), rgb(var(--color-background-rgb) / 0.9) 1.5rem);
     opacity: 0;
+    pointer-events: none;
     transition: opacity var(--reveal-speed) var(--reveal-ease);
   }
 
-  .card--reveal-over:is(:hover, :focus-within) .card__info::before {
+  .card--info-panel .card__info::before {
+    inset: 0;
+    background: rgb(var(--color-background-rgb));
+  }
+
+  .card--info-plain .card__info::before {
+    content: none;
+  }
+
+  .card--hover_reveal:is(:hover, :focus-within) .card__info::before,
+  .card--hover_reveal:has(.card__price:not(.card__reveal)) .card__info::before {
     opacity: 1;
+  }
+
+  /* Details that do not fit in 45% of the image (shop-card.js) leave out the swatches, then
+     the compare-at price, which screen readers still read. */
+  .card--fit-swatches .card__info .card__swatches {
+    display: none;
+  }
+
+  .card--fit-price .card__info .price__compare {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   /* With a mouse the second image shows on hover, so the images do not scroll sideways. */
@@ -1106,12 +1126,7 @@ viewed-products {
     overflow: hidden;
   }
 
-  /* Without the name on hover the title stays for screen readers and keeps the card link; it
-     keeps no space of its own. */
-  .card--hide-name .card__title {
-    height: auto;
-  }
-
+  /* Without the name on hover the title stays for screen readers and keeps the card link. */
   .card--hide-name .card__title-text {
     position: absolute;
     width: 1px;
@@ -1164,6 +1179,15 @@ viewed-products {
   /* No frame on touch screens. */
   .card--hover_reveal .card__frame {
     display: none;
+  }
+
+  /* The name and price sit below the image; the name keeps its lines of space so rows line up. */
+  .card--hover_reveal .card__info {
+    padding-block-start: 0.5rem;
+  }
+
+  .card--hover_reveal .card__title {
+    height: calc(var(--name-lines) * 1lh);
   }
 }
 

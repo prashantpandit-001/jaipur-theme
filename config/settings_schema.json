@@ -795,25 +795,30 @@
         "type": "checkbox",
         "id": "card_reveal_swatches",
         "label": "t:settings_schema.product_cards.settings.card_reveal_swatches.label",
+        "info": "t:settings_schema.product_cards.settings.card_reveal_swatches.info",
         "default": true,
         "visible_if": "{{ settings.card_layout == 'hover_reveal' }}"
       },
       {
         "type": "select",
-        "id": "card_reveal_info_position",
-        "label": "t:settings_schema.product_cards.settings.card_reveal_info_position.label",
-        "info": "t:settings_schema.product_cards.settings.card_reveal_info_position.info",
+        "id": "card_reveal_info_background",
+        "label": "t:settings_schema.product_cards.settings.card_reveal_info_background.label",
+        "info": "t:settings_schema.product_cards.settings.card_reveal_info_background.info",
         "options": [
           {
-            "value": "below",
-            "label": "t:settings_schema.product_cards.settings.card_reveal_info_position.options__below"
+            "value": "gradient",
+            "label": "t:settings_schema.product_cards.settings.card_reveal_info_background.options__gradient"
           },
           {
-            "value": "over",
-            "label": "t:settings_schema.product_cards.settings.card_reveal_info_position.options__over"
+            "value": "panel",
+            "label": "t:settings_schema.product_cards.settings.card_reveal_info_background.options__panel"
+          },
+          {
+            "value": "none",
+            "label": "t:settings_schema.product_cards.settings.card_reveal_info_background.options__none"
           }
         ],
-        "default": "below",
+        "default": "gradient",
         "visible_if": "{{ settings.card_layout == 'hover_reveal' }}"
       },
       {

@@ -553,7 +553,7 @@
         },
         "card_reveal_name_lines": {
           "label": "Product name lines",
-          "info": "Longer names end with an ellipsis. Every card keeps the same space under the image, so rows never move.",
+          "info": "Longer names end with an ellipsis.",
           "options__1": "1 line",
           "options__2": "2 lines"
         },
@@ -568,13 +568,15 @@
           "info": "Sizes show in a bar at the bottom of the image; a click adds that size to the cart. Sold-out sizes are crossed out."
         },
         "card_reveal_swatches": {
-          "label": "Show color swatches on hover"
+          "label": "Show color swatches on hover",
+          "info": "Swatches show over the image under the price. Cards too small to fit them leave them out."
         },
-        "card_reveal_info_position": {
-          "label": "Info position on hover",
-          "info": "Over image shows the name, price and swatches over the bottom of the image, above the sizes. Touch screens always show them below the image.",
-          "options__below": "Below image",
-          "options__over": "Over image"
+        "card_reveal_info_background": {
+          "label": "Info background",
+          "info": "Keeps the name, price and swatches readable over the image on hover. None can be hard to read on busy photos.",
+          "options__gradient": "Soft gradient",
+          "options__panel": "Solid panel",
+          "options__none": "None"
         },
         "header_editorial": "Editorial",
         "card_subtitle": {

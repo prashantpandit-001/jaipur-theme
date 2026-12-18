@@ -13,8 +13,10 @@
  *   API and fires the shared cart events, so the cart drawer opens (or only the cart count
  *   updates, per the theme setting). The clicked button shows a short loading state; a
  *   failure shows as plain text under the sizes. Touch screens have no hover, so a Sizes
- *   button opens the list first. Hover reveal cards measure their size bar (and details
- *   placed over the image) into --card-bar and --card-lift so bottom badges move above them. Without JavaScript the form posts to /cart/add.
+ *   button opens the list first. Hover reveal cards measure their size bar and the details
+ *   over the image into --card-bar and --card-lift (details sit above the bar, bottom badges
+ *   above both), and keep both within 45% of the image height: swatches go first, then the
+ *   compare-at price. Without JavaScript the form posts to /cart/add.
  * The element sets itself up whenever it connects, so section re-renders, filtering,
  * recommendations and the theme editor need no extra code.
  */
@@ -105,10 +107,12 @@ class ShopCard extends HTMLElement {
     // the image: their heights stack the details above the bar (--card-bar) and lift a sale badge
     // at the bottom of the image above both while they show (--card-lift).
     const bar = this.sizeForm?.matches('.card__size-bar, .card__reveal-bar') ? this.sizeForm : null;
-    const over = this.card?.classList.contains('card--reveal-over') ? this.card.querySelector('.card__info') : null;
+    const over = this.reveal ? this.card?.querySelector('.card__info') ?? null : null;
     if ((bar || over) && 'ResizeObserver' in window) {
-      this.liftObserver = new ResizeObserver(() => this.measureLift(bar, over));
+      const measure = () => this.measureLift(bar, over);
+      this.liftObserver = new ResizeObserver(measure);
       for (const element of [bar, over]) if (element) this.liftObserver.observe(element);
+      MOUSE.addEventListener('change', measure, { signal });
     }
   }
 
@@ -128,9 +132,32 @@ class ShopCard extends HTMLElement {
     if (!this.card) return;
     const barHeight = bar ? bar.offsetHeight : 0;
     if (bar && barHeight === 0) return;
-    const overHeight = over instanceof HTMLElement && MOUSE.matches ? over.offsetHeight : 0;
+    const overHeight = over instanceof HTMLElement && MOUSE.matches ? this.fitDetails(over, barHeight) : 0;
     this.card.style.setProperty('--card-bar', `${barHeight}px`);
     this.card.style.setProperty('--card-lift', `${barHeight + overHeight}px`);
+  }
+
+  /**
+   * Keeps the details over the image and the size bar within 45% of the image height. When they
+   * do not fit, the swatches are left out first, then the compare-at price (also when the price
+   * line is too wide). Starts from the full details each time, so a wider card gets them back.
+   * @param {HTMLElement} info
+   * @param {number} barHeight
+   * @returns {number} The height of the details as shown
+   */
+  fitDetails(info, barHeight) {
+    const card = /** @type {HTMLElement} */ (this.card);
+    const media = card.querySelector('.card__media');
+    card.classList.remove('card--fit-swatches', 'card--fit-price');
+    if (!(media instanceof HTMLElement)) return info.offsetHeight;
+    const room = media.offsetHeight * 0.45 - barHeight;
+    if (info.offsetHeight > room && info.querySelector('.card__swatches')) card.classList.add('card--fit-swatches');
+    const price = info.querySelector('.card__price .price');
+    const priceTooWide = price instanceof HTMLElement && price.scrollWidth > price.clientWidth;
+    if ((info.offsetHeight > room || priceTooWide) && info.querySelector('.price__compare')) {
+      card.classList.add('card--fit-price');
+    }
+    return info.offsetHeight;
   }
 
   /** @returns {{ color: number|null, size: number|null, variants: VariantRow[] }|null} */
