@@ -1,0 +1,31 @@
+{%- doc -%}
+  The sale badge text, from real prices only: "Sale", the percentage off or the amount saved
+  (Theme settings > Badges > Sale badge text). Uses the given variant's prices when that
+  variant is on sale, so the badge matches the price shown. The caller checks the product has a
+  compare-at price above its price.
+
+  @param {product} product - The product
+  @param {variant} [variant] - The shown variant; defaults to the selected or first available variant
+{%- enddoc -%}
+{%- liquid
+  assign target = variant | default: product.selected_or_first_available_variant
+  assign sale_price = product.price
+  assign sale_compare = product.compare_at_price
+  if target.compare_at_price > target.price
+    assign sale_price = target.price
+    assign sale_compare = target.compare_at_price
+  endif
+  assign saving = sale_compare | minus: sale_price
+-%}
+<span class="badge badge--sale">
+  {%- case settings.badge_sale_style -%}
+    {%- when 'percent' -%}
+      {%- assign percent = saving | times: 100.0 | divided_by: sale_compare | round -%}
+      {{- 'products.badges.percent_off' | t: percent: percent -}}
+    {%- when 'amount' -%}
+      {%- assign saving_money = saving | money_without_trailing_zeros -%}
+      {{- 'products.badges.amount_off' | t: amount: saving_money -}}
+    {%- else -%}
+      {{- 'products.badges.sale' | t -}}
+  {%- endcase -%}
+</span>

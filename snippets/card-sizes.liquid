@@ -1,28 +1,65 @@
 {%- doc -%}
-  The size list of the Hover reveal and Editorial product cards (snippets/shop-card.liquid):
-  plain text, sold-out sizes crossed out with "Sold out" for screen readers. A size is in stock
-  when any variant with it can be bought; shop-card.js narrows that to a chosen color.
+  Sizes on a product card, in every card style: each size is a submit button that adds its
+  variant to the cart (shop-card.js, Ajax Cart API; without JavaScript the form posts to
+  /cart/add). The variant is the first available one with this size in the given color (the
+  first available color when the card has no color chosen); shop-card.js re-points the buttons
+  when a swatch is hovered or selected. Sold-out sizes are disabled and crossed out.
+  The caller renders it only for products with two or more sizes.
 
   @param {product} product - The product
   @param {product_option_value[]} option - The size option, from product.options_with_values
-  @param {string} class - Placement class
+  @param {string} [color] - The color value the buttons add, or nil without a color option
+  @param {number} [color_index] - Index of the color option in variant.options
+  @param {string} class - Placement classes for the form
 {%- enddoc -%}
 {%- assign size_index = option.position | minus: 1 -%}
-<p class="{{ class }} caption" data-card-sizes>
-  <span class="visually-hidden">{{ 'products.card.sizes_label' | t }} </span>
-  {%- for value in option.values -%}
-    {%- liquid
-      assign in_stock = false
-      for variant in product.variants
-        if variant.available and variant.options[size_index] == value.name
-          assign in_stock = true
-          break
+{%- form 'product', product, class: class, data-card-size-form: '', data-after-add: settings.card_after_add -%}
+  <div class="card__size-list" role="group" aria-label="{{ 'products.card.quick_add_sizes' | t }}">
+    {%- for value in option.values -%}
+      {%- liquid
+        comment
+          The first available variant with this size (and color); other options take their
+          first available value. A size with none in stock keeps its first variant, disabled.
+        endcomment
+        assign size_variant = nil
+        assign size_fallback = nil
+        for variant in product.variants
+          if variant.options[size_index] != value.name
+            continue
+          endif
+          if color and variant.options[color_index] != color
+            continue
+          endif
+          if size_fallback == nil
+            assign size_fallback = variant
+          endif
+          if variant.available
+            assign size_variant = variant
+            break
+          endif
+        endfor
+        assign size_label = 'products.card.add_size' | t: size: value.name
+        assign size_disabled = false
+        if size_variant == nil
+          assign size_variant = size_fallback
+          assign size_label = 'products.card.size_sold_out' | t: size: value.name
+          assign size_disabled = true
         endif
-      endfor
-    -%}
-    <span class="card__size-name{% unless in_stock %} is-sold-out{% endunless %}" data-size-name="{{ value.name | escape }}">
-      {{- value.name | escape -}}
-      <span class="visually-hidden" data-sold-out-label{% if in_stock %} hidden{% endif %}>, {{ 'products.product.sold_out' | t }}</span>
-    </span>
-  {%- endfor -%}
-</p>
+      -%}
+      <button
+        type="submit"
+        name="id"
+        value="{{ size_variant.id }}"
+        class="card__size-button"
+        aria-label="{{ size_label | escape }}"
+        data-size="{{ value.name | escape }}"
+        {% if size_disabled %}
+          disabled
+        {% endif %}
+      >
+        {{- value.name | escape -}}
+      </button>
+    {%- endfor -%}
+  </div>
+  <p class="card__size-error caption" hidden data-card-size-error></p>
+{%- endform -%}

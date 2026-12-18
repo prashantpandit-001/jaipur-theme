@@ -7,13 +7,13 @@
  *   other images wait until a color is chosen.
  * - Color swatches: hovering previews a color, a click selects it. The image shows the
  *   color's images and the card links gain ?variant=. Colors without images change nothing.
- * - Size list (Hover reveal and Editorial cards): plain text with sold-out sizes crossed out,
- *   updated for the color shown. Touch screens have no hover, so a Sizes button opens it.
- * - Size bar: each size is a submit button for the matching variant (for the shown color).
- *   A click adds it through the Ajax Cart API and fires the shared cart events, so the
- *   cart drawer opens (or only the cart count updates, per the theme setting). Only the
- *   clicked button is disabled while it runs; a failure shows as plain text under the bar.
- *   Without JavaScript the form posts to /cart/add.
+ * - Sizes (every card style, snippets/card-sizes.liquid): each size is a submit button for
+ *   the matching variant in the color being hovered, else the selected color, else the first
+ *   available color. Sold-out sizes are disabled. A click adds the size through the Ajax Cart
+ *   API and fires the shared cart events, so the cart drawer opens (or only the cart count
+ *   updates, per the theme setting). The clicked button shows a short loading state; a
+ *   failure shows as plain text under the sizes. Touch screens have no hover, so a Sizes
+ *   button opens the list first. Without JavaScript the form posts to /cart/add.
  * The element sets itself up whenever it connects, so section re-renders, filtering,
  * recommendations and the theme editor need no extra code.
  */
@@ -36,9 +36,8 @@ class ShopCard extends HTMLElement {
     this.dots = this.querySelector('[data-card-dots]');
     this.card = this.querySelector('.card');
     this.swatchGroups = [...this.querySelectorAll('[data-card-swatches]')];
-    this.sizeNames = [...this.querySelectorAll('[data-size-name]')];
     this.sizesToggle = /** @type {HTMLButtonElement|null} */ (this.querySelector('[data-card-sizes-toggle]'));
-    this.sizeBar = /** @type {HTMLFormElement|null} */ (this.querySelector('[data-card-size-bar]'));
+    this.sizeForm = /** @type {HTMLFormElement|null} */ (this.querySelector('[data-card-size-form]'));
     this.link = /** @type {HTMLAnchorElement|null} */ (this.querySelector('[data-card-link]'));
     this.productUrl = this.link ? this.link.pathname : '';
     this.gallery = Boolean(this.track && this.card?.classList.contains('card--gallery'));
@@ -47,6 +46,8 @@ class ShopCard extends HTMLElement {
     this.color = null;
     /** @type {string|null} Color whose images are shown (differs from `color` during a hover preview). */
     this.shownColor = null;
+    /** @type {string|null} Color under the mouse; the sizes add it while the card is hovered. */
+    this.hoverColor = null;
     this.index = 0;
     this.data = this.readData();
 
@@ -80,23 +81,38 @@ class ShopCard extends HTMLElement {
     for (const group of this.swatchGroups) {
       group.addEventListener('click', (event) => this.onSwatchClick(event), { signal });
       group.addEventListener('pointerover', (event) => this.onSwatchHover(event), { signal, passive: true });
-      group.addEventListener('pointerleave', () => this.showColor(this.color), { signal, passive: true });
+      group.addEventListener('pointerleave', () => this.showColor(this.hoverColor ?? this.color), { signal, passive: true });
     }
 
-    const sizeList = this.querySelector('[data-card-sizes]');
-    if (this.sizesToggle && sizeList) {
-      sizeList.id ||= `CardSizes-${++uid}`;
-      this.sizesToggle.setAttribute('aria-controls', sizeList.id);
+    // Leaving the card ends a hover preview: the image and the sizes return to the selected color.
+    if (this.swatchGroups.length) {
+      this.addEventListener('pointerleave', () => this.endPreview(), { signal, passive: true });
+    }
+
+    if (this.sizesToggle && this.sizeForm) {
+      this.sizeForm.id ||= `CardSizes-${++uid}`;
+      this.sizesToggle.setAttribute('aria-controls', this.sizeForm.id);
       this.sizesToggle.hidden = false;
       this.sizesToggle.addEventListener('click', () => this.toggleSizes(), { signal });
     }
 
-    this.sizeBar?.addEventListener('submit', (event) => this.onSizeSubmit(event), { signal });
+    this.sizeForm?.addEventListener('submit', (event) => this.onSizeSubmit(event), { signal });
+
+    // A sale badge at the bottom of the image rises by the size list's height while it shows.
+    const onImage = this.sizeForm?.matches('.card__size-strip, .card__size-bar');
+    if (onImage && this.card?.querySelector('.card__sale--bottom') && 'ResizeObserver' in window) {
+      this.liftObserver = new ResizeObserver(([entry]) => {
+        const height = entry.borderBoxSize?.[0]?.blockSize ?? /** @type {HTMLElement} */ (entry.target).offsetHeight;
+        if (height > 0) this.card?.style.setProperty('--card-lift', `${Math.ceil(height)}px`);
+      });
+      this.liftObserver.observe(/** @type {HTMLElement} */ (this.sizeForm));
+    }
   }
 
   disconnectedCallback() {
     this.abort?.abort();
     this.observer?.disconnect();
+    this.liftObserver?.disconnect();
   }
 
   /** @returns {{ color: number|null, size: number|null, variants: VariantRow[] }|null} */
@@ -195,8 +211,8 @@ class ShopCard extends HTMLElement {
     this.querySelectorAll('[data-card-swatches] [data-color]').forEach((swatch) => {
       swatch.setAttribute('aria-pressed', String(!same && /** @type {HTMLElement} */ (swatch).dataset.color === color));
     });
+    this.hoverColor = null;
     this.showColor(this.color);
-    this.updateSizeNames(this.color);
     const variant = this.color ? this.variantFor(this.color) : null;
     this.setLinks(variant ? `${this.productUrl}?variant=${variant[0]}` : this.productUrl);
     this.updateSizes();
@@ -206,7 +222,21 @@ class ShopCard extends HTMLElement {
   onSwatchHover(event) {
     if (event.pointerType !== 'mouse') return;
     const button = /** @type {HTMLElement} */ (event.target).closest('[data-color]');
-    if (button instanceof HTMLElement) this.showColor(button.dataset.color || null);
+    if (!(button instanceof HTMLElement)) return;
+    const color = button.dataset.color || null;
+    this.showColor(color);
+    if (color !== this.hoverColor) {
+      this.hoverColor = color;
+      this.updateSizes();
+    }
+  }
+
+  /** The mouse left the card: back to the selected color. */
+  endPreview() {
+    if (this.hoverColor === null) return;
+    this.hoverColor = null;
+    this.showColor(this.color);
+    this.updateSizes();
   }
 
   /**
@@ -262,7 +292,7 @@ class ShopCard extends HTMLElement {
     this.updateGallery();
   }
 
-  /* ---------- Size list ---------- */
+  /* ---------- Sizes ---------- */
 
   /** Touch screens: the Sizes button shows or hides the size list. */
   toggleSizes() {
@@ -270,24 +300,6 @@ class ShopCard extends HTMLElement {
     const open = this.sizesToggle.getAttribute('aria-expanded') !== 'true';
     this.sizesToggle.setAttribute('aria-expanded', String(open));
     this.card.classList.toggle('is-sizes-open', open);
-  }
-
-  /**
-   * Crosses out the sizes with no available variant in this color (any color when null).
-   * @param {string|null} color
-   */
-  updateSizeNames(color) {
-    if (!this.sizeNames.length || !this.data || this.data.size === null) return;
-    const { variants, size: sizeIndex, color: colorIndex } = this.data;
-    for (const element of this.sizeNames) {
-      const name = /** @type {HTMLElement} */ (element).dataset.sizeName;
-      const inStock = variants.some(
-        (row) => row[1] && row[2][sizeIndex] === name && (color === null || colorIndex === null || row[2][colorIndex] === color)
-      );
-      element.classList.toggle('is-sold-out', !inStock);
-      const label = /** @type {HTMLElement|null} */ (element.querySelector('[data-sold-out-label]'));
-      if (label) label.hidden = inStock;
-    }
   }
 
   /** @param {string} url */
@@ -300,14 +312,12 @@ class ShopCard extends HTMLElement {
     });
   }
 
-  /* ---------- Size bar ---------- */
-
-  /** Points each size button at the variant for the selected color. */
+  /** Points each size button at the variant for the hovered, else the selected, else the first available color. */
   updateSizes() {
-    if (!this.sizeBar || !this.data || this.data.size === null) return;
+    if (!this.sizeForm || !this.data || this.data.size === null) return;
     const { variants, size: sizeIndex, color: colorIndex } = this.data;
-    const color = this.color ?? (colorIndex !== null ? this.initialColor() : null);
-    this.sizeBar.querySelectorAll('button[data-size]').forEach((element) => {
+    const color = this.hoverColor ?? this.color ?? (colorIndex !== null ? this.initialColor() : null);
+    this.sizeForm.querySelectorAll('button[data-size]').forEach((element) => {
       const button = /** @type {HTMLButtonElement} */ (element);
       const size = button.dataset.size;
       const matches = variants.filter(
@@ -320,7 +330,7 @@ class ShopCard extends HTMLElement {
     });
   }
 
-  /** The color the server rendered the size bar for (first available variant). */
+  /** The color the server rendered the sizes for (first available variant). */
   initialColor() {
     const { variants = [], color } = this.data || {};
     if (color === null || color === undefined) return null;
@@ -329,8 +339,8 @@ class ShopCard extends HTMLElement {
   }
 
   /**
-   * Adds the clicked size. While the request runs only that button is blocked; nothing else
-   * on the card changes. "Open cart drawer" fires `theme:cart-add` (the drawer opens itself);
+   * Adds the clicked size. While the request runs that button shows a loading state and the
+   * other sizes wait; nothing else on the card changes. "Open cart drawer" fires `theme:cart-add` (the drawer opens itself);
    * "Update cart count only" fires just `theme:cart-updated`, which updates the header count.
    * @param {SubmitEvent} event
    */
@@ -339,12 +349,14 @@ class ShopCard extends HTMLElement {
     event.preventDefault();
     event.stopPropagation();
     const button = event.submitter;
-    const form = this.sizeBar;
+    const form = this.sizeForm;
     if (!(button instanceof HTMLButtonElement) || !form || button.disabled || !button.value || this.adding) return;
 
     // Blocks the button without the sold-out look (sold-out sizes are the :disabled ones).
     this.adding = true;
     button.setAttribute('aria-disabled', 'true');
+    button.setAttribute('aria-busy', 'true');
+    form.classList.add('is-adding');
     const error = /** @type {HTMLElement|null} */ (form.querySelector('[data-card-size-error]'));
     if (error) error.hidden = true;
 
@@ -382,6 +394,8 @@ class ShopCard extends HTMLElement {
     } finally {
       this.adding = false;
       button.removeAttribute('aria-disabled');
+      button.removeAttribute('aria-busy');
+      form.classList.remove('is-adding');
     }
   }
 }

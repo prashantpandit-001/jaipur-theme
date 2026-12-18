@@ -749,6 +749,23 @@
         "visible_if": "{{ settings.card_layout == 'hover_reveal' }}"
       },
       {
+        "type": "select",
+        "id": "card_reveal_name_price",
+        "label": "t:settings_schema.product_cards.settings.name_price.label",
+        "options": [
+          {
+            "value": "split",
+            "label": "t:settings_schema.product_cards.settings.name_price.options__split"
+          },
+          {
+            "value": "stacked",
+            "label": "t:settings_schema.product_cards.settings.name_price.options__stacked"
+          }
+        ],
+        "default": "stacked",
+        "visible_if": "{{ settings.card_layout == 'hover_reveal' }}"
+      },
+      {
         "type": "checkbox",
         "id": "card_reveal_sizes",
         "label": "t:settings_schema.product_cards.settings.card_reveal_sizes.label",
@@ -764,16 +781,25 @@
         "visible_if": "{{ settings.card_layout == 'hover_reveal' }}"
       },
       {
-        "type": "checkbox",
-        "id": "card_reveal_quick_view",
-        "label": "t:settings_schema.product_cards.settings.card_reveal_quick_view.label",
-        "default": true,
-        "visible_if": "{{ settings.card_layout == 'hover_reveal' }}",
-        "info": "t:settings_schema.product_cards.settings.card_reveal_quick_view.info"
-      },
-      {
         "type": "header",
         "content": "t:settings_schema.product_cards.settings.header_editorial",
+        "visible_if": "{{ settings.card_layout == 'editorial' }}"
+      },
+      {
+        "type": "select",
+        "id": "card_editorial_name_price",
+        "label": "t:settings_schema.product_cards.settings.name_price.label",
+        "options": [
+          {
+            "value": "split",
+            "label": "t:settings_schema.product_cards.settings.name_price.options__split"
+          },
+          {
+            "value": "stacked",
+            "label": "t:settings_schema.product_cards.settings.name_price.options__stacked"
+          }
+        ],
+        "default": "split",
         "visible_if": "{{ settings.card_layout == 'editorial' }}"
       },
       {
@@ -975,8 +1001,7 @@
             "label": "t:settings_schema.product_cards.settings.card_after_add.options__count"
           }
         ],
-        "default": "drawer",
-        "visible_if": "{{ settings.card_layout == 'simple' and settings.card_quick_add == 'size_bar' }}"
+        "default": "drawer"
       },
       {
         "type": "header",
@@ -1103,23 +1128,34 @@
             "label": "t:settings_schema.badges.settings.badge_sale_style.options__3.label"
           }
         ],
-        "default": "percent"
+        "default": "percent",
+        "visible_if": "{{ settings.badge_show_sale }}"
       },
       {
-        "type": "checkbox",
-        "id": "badge_show_new",
-        "label": "t:settings_schema.badges.settings.badge_show_new.label",
-        "default": true
-      },
-      {
-        "type": "range",
-        "id": "badge_new_days",
-        "min": 7,
-        "max": 90,
-        "step": 1,
-        "unit": "d",
-        "label": "t:settings_schema.badges.settings.badge_new_days.label",
-        "default": 30
+        "type": "select",
+        "id": "badge_sale_position",
+        "label": "t:settings_schema.badges.settings.badge_sale_position.label",
+        "info": "t:settings_schema.badges.settings.badge_sale_position.info",
+        "options": [
+          {
+            "value": "top_left",
+            "label": "t:settings_schema.badges.settings.badge_sale_position.options__top_left"
+          },
+          {
+            "value": "top_right",
+            "label": "t:settings_schema.badges.settings.badge_sale_position.options__top_right"
+          },
+          {
+            "value": "bottom_left",
+            "label": "t:settings_schema.badges.settings.badge_sale_position.options__bottom_left"
+          },
+          {
+            "value": "bottom_right",
+            "label": "t:settings_schema.badges.settings.badge_sale_position.options__bottom_right"
+          }
+        ],
+        "default": "top_left",
+        "visible_if": "{{ settings.badge_show_sale }}"
       },
       {
         "type": "checkbox",

@@ -2,7 +2,7 @@
 {% render 'stylesheet', file: 'section-main-collection.css', section: section %}
 <script src="{{ 'facets.js' | asset_url }}" type="module"></script>
 <script src="{{ 'shop-card.js' | asset_url }}" type="module"></script>
-{%- if settings.card_quick_add != 'none' or settings.card_reveal_quick_view and settings.card_layout == 'hover_reveal' -%}
+{%- if settings.card_quick_add != 'none' -%}
   <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
   <script src="{{ 'buy-form.js' | asset_url }}" type="module"></script>
 {%- endif -%}
@@ -33,14 +33,15 @@
     assign has_controls = true
   endif
 
-  # 'panel' is the "Filter drawer" layout (the default for new sections): a Filter button
-  # opens the side drawer on every screen size. Any unknown saved value (such as the removed
-  # "drawer") falls back to "Horizontal dropdowns". Without filters the sidebar and the drawer
-  # have nothing to hold, so sort goes in the horizontal bar.
+  # 'panel' is the "Filter drawer" layout (the default for new sections): a Filter button on
+  # the left of the toolbar opens the side drawer on every screen size. Sections saved with
+  # the removed "Left sidebar" layout use the drawer; any other unknown saved value (such as
+  # the removed "drawer") falls back to "Horizontal dropdowns". Without filters the drawer has
+  # nothing to hold, so sort goes in the horizontal bar.
   assign layout = 'horizontal'
   if show_filters
-    if s.filter_layout == 'sidebar' or s.filter_layout == 'panel'
-      assign layout = s.filter_layout
+    if s.filter_layout == 'panel' or s.filter_layout == 'sidebar'
+      assign layout = 'panel'
     endif
   endif
 
@@ -71,9 +72,6 @@
     assign columns = columns | at_least: view_min | at_most: view_max
   endif
   assign columns_tablet = columns | at_most: 3
-  if layout == 'sidebar'
-    assign columns_tablet = columns | at_most: 2
-  endif
   assign columns_mobile = s.columns_mobile | default: '2'
 
   # Product image ratio: the section's own choice, or the theme setting ("Use theme setting").
@@ -89,11 +87,7 @@
     assign pagination = 'next_previous'
   endunless
 
-  if layout == 'sidebar'
-    assign card_sizes = '(min-width: 990px) calc((100vw - 22rem) / ' | append: columns | append: '), (min-width: 750px) 33vw, '
-  else
-    assign card_sizes = '(min-width: 990px) calc((100vw - 5rem) / ' | append: columns | append: '), (min-width: 750px) 33vw, '
-  endif
+  assign card_sizes = '(min-width: 990px) calc((100vw - 5rem) / ' | append: columns | append: '), (min-width: 750px) 33vw, '
   if columns_mobile == '1'
     assign card_sizes = card_sizes | append: '100vw'
   else
@@ -101,11 +95,7 @@
   endif
 
   # A tile is two cards wide, except on a one-column phone grid.
-  if layout == 'sidebar'
-    assign tile_sizes = '(min-width: 990px) calc((100vw - 22rem) * 2 / ' | append: columns | append: '), (min-width: 750px) 66vw, 100vw'
-  else
-    assign tile_sizes = '(min-width: 990px) calc((100vw - 5rem) * 2 / ' | append: columns | append: '), (min-width: 750px) 66vw, 100vw'
-  endif
+  assign tile_sizes = '(min-width: 990px) calc((100vw - 5rem) * 2 / ' | append: columns | append: '), (min-width: 750px) 66vw, 100vw'
 
   assign has_tile_video = false
   for block in section.blocks
@@ -199,19 +189,47 @@
         </p>
       {%- endcapture -%}
 
-      {%- if has_controls or s.show_count or s.show_view_toggle or s.show_toolbar_title -%}
-        <div class="collection-bar collection-bar--{{ layout }}{% if s.show_toolbar_title %} collection-bar--titled{% endif %}">
-          {%- comment -%}
-            The title is the page heading only when the banner above is hidden.
-          {%- endcomment -%}
-          {%- if s.show_toolbar_title -%}
-            {%- liquid
-              assign bar_title_tag = 'p'
-              if s.show_header == false
-                assign bar_title_tag = 'h1'
-              endif
-            -%}
-            <{{ bar_title_tag }} class="collection-bar__title">{{ collection.title | escape }}</{{ bar_title_tag }}>
+      {%- capture drawer_button -%}
+        <button
+          type="button"
+          class="collection-bar__drawer-button"
+          data-dialog-open="{{ drawer_id }}"
+          data-facets-open
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="{{ drawer_id }}"
+        >
+          {% render 'icon', icon: 'filter' %}
+          {%- if layout == 'panel' and drawer_title != filter_title -%}
+            <span class="label collection-bar__label--small">{{ drawer_title }}</span>
+            <span class="label collection-bar__label--large">{{ filter_title }}</span>
+          {%- else -%}
+            <span class="label">{{ drawer_title }}</span>
+          {%- endif -%}
+          <span class="caption" data-update-key="filter-count">
+            {%- if active_total > 0 -%}({{ active_total }}){%- endif -%}
+          </span>
+        </button>
+      {%- endcapture -%}
+
+      {%- comment -%}
+        One title per page: the banner above shows it; with the banner hidden the toolbar shows
+        it as the page heading.
+      {%- endcomment -%}
+      {%- assign bar_title = false -%}
+      {%- if s.show_header == false -%}
+        {%- assign bar_title = true -%}
+      {%- endif -%}
+
+      {%- if has_controls or s.show_count or s.show_view_toggle or bar_title -%}
+        <div class="collection-bar collection-bar--{{ layout }}{% if bar_title %} collection-bar--titled{% endif %}">
+          {%- if bar_title -%}
+            <h1 class="collection-bar__title">{{ collection.title | escape }}</h1>
+          {%- endif -%}
+
+          {%- comment -%} Filter drawer layout: the Filter button leads the toolbar. {%- endcomment -%}
+          {%- if layout == 'panel' and has_controls -%}
+            {{ drawer_button }}
           {%- endif -%}
 
           {%- if s.show_count and s.count_position == 'start' -%}
@@ -277,27 +295,9 @@
               </div>
             {%- endif -%}
 
-            {%- if has_controls -%}
-              <button
-                type="button"
-                class="collection-bar__drawer-button"
-                data-dialog-open="{{ drawer_id }}"
-                data-facets-open
-                aria-haspopup="dialog"
-                aria-expanded="false"
-                aria-controls="{{ drawer_id }}"
-              >
-                {% render 'icon', icon: 'filter' %}
-                {%- if layout == 'panel' and drawer_title != filter_title -%}
-                  <span class="label collection-bar__label--small">{{ drawer_title }}</span>
-                  <span class="label collection-bar__label--large">{{ filter_title }}</span>
-                {%- else -%}
-                  <span class="label">{{ drawer_title }}</span>
-                {%- endif -%}
-                <span class="caption" data-update-key="filter-count">
-                  {%- if active_total > 0 -%}({{ active_total }}){%- endif -%}
-                </span>
-              </button>
+            {%- comment -%} Horizontal dropdowns: the button opens the drawer on phones. {%- endcomment -%}
+            {%- if layout == 'horizontal' and has_controls -%}
+              {{ drawer_button }}
             {%- endif -%}
           </div>
         </div>
@@ -340,18 +340,7 @@
         {%- endif -%}
       </div>
 
-      <div class="collection-body{% if layout == 'sidebar' %} collection-body--sidebar{% endif %}">
-        {%- if layout == 'sidebar' -%}
-          <aside class="collection-sidebar" aria-label="{{ 'products.facets.filter' | t }}" data-facets-slot="sidebar">
-            {% render 'facets',
-              results: collection,
-              section_id: section.id,
-              form_id: form_id,
-              groups: s.sidebar_groups,
-              show_price: show_price
-            %}
-          </aside>
-        {%- endif -%}
+      <div class="collection-body">
 
         <div class="collection-results" data-update-key="results">
           <div class="collection-results__progress" aria-hidden="true"></div>
@@ -744,38 +733,12 @@
           "label": "t:sections.main_collection.settings.filter_layout.options__horizontal"
         },
         {
-          "value": "sidebar",
-          "label": "t:sections.main_collection.settings.filter_layout.options__sidebar"
-        },
-        {
           "value": "panel",
           "label": "t:sections.main_collection.settings.filter_layout.options__panel"
         }
       ],
       "default": "panel",
       "visible_if": "{{ section.settings.enable_filtering }}"
-    },
-    {
-      "type": "select",
-      "id": "sidebar_groups",
-      "label": "t:sections.main_collection.settings.sidebar_groups.label",
-      "info": "t:sections.main_collection.settings.sidebar_groups.info",
-      "options": [
-        {
-          "value": "open",
-          "label": "t:sections.main_collection.settings.sidebar_groups.options__open"
-        },
-        {
-          "value": "first",
-          "label": "t:sections.main_collection.settings.sidebar_groups.options__first"
-        },
-        {
-          "value": "collapsed",
-          "label": "t:sections.main_collection.settings.sidebar_groups.options__collapsed"
-        }
-      ],
-      "default": "first",
-      "visible_if": "{{ section.settings.enable_filtering and section.settings.filter_layout == 'sidebar' }}"
     },
     {
       "type": "checkbox",
@@ -788,13 +751,6 @@
       "type": "checkbox",
       "id": "enable_sorting",
       "label": "t:sections.main_collection.settings.enable_sorting.label",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_toolbar_title",
-      "label": "t:sections.main_collection.settings.show_toolbar_title.label",
-      "info": "t:sections.main_collection.settings.show_toolbar_title.info",
       "default": true
     },
     {

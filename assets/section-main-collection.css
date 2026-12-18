@@ -570,7 +570,7 @@ collection-facets[aria-busy='true'] .collection-results {
   margin-block-end: clamp(2rem, 5vw, 4rem);
 }
 
-/* ---------- Collection page: bar, dropdowns, sidebar from 750px ---------- */
+/* ---------- Collection page: bar and dropdowns from 750px ---------- */
 .collection-bar {
   position: relative;
   display: flex;
@@ -609,7 +609,8 @@ collection-facets[aria-busy='true'] .collection-results {
   outline-offset: 4px;
 }
 
-/* Toolbar: the collection title on the left; count, View, sort and the Filter button on the right. */
+/* Toolbar: the collection title (only when the banner is hidden) and, in the Filter drawer
+   layout, the Filter button on the left; count, View and sort on the right. */
 .collection-bar__title {
   flex: 0 1 auto;
   min-width: 0;
@@ -628,35 +629,38 @@ collection-facets[aria-busy='true'] .collection-results {
   margin-inline-start: auto;
 }
 
-/* Phones: the title and the Filter button share the first row; the count and View the second. */
+/* Phones: the title takes its own row; then the Filter button on the left, the count and View
+   on the right. */
 @media (max-width: 749px) {
   .collection-bar__actions {
     display: contents;
   }
 
   .collection-bar--titled .collection-bar__title {
-    flex: 1 1 auto;
+    flex: 1 0 100%;
   }
 
   .collection-bar__drawer-button {
     order: 1;
+  }
+
+  .collection-bar__count {
+    order: 2;
     margin-inline-start: auto;
   }
 
-  .collection-bar__count,
   .view-toggle {
-    order: 2;
+    order: 3;
   }
 
-  .view-toggle {
+  .collection-bar:not(:has(.collection-bar__count)) .view-toggle {
     margin-inline-start: auto;
   }
 }
 
 .collection-bar__facets,
 .collection-bar__sort,
-.view-toggle,
-.collection-sidebar {
+.view-toggle {
   display: none;
 }
 
@@ -913,25 +917,6 @@ collection-facets[aria-busy='true'] .collection-results {
 
 .view-toggle__button[aria-pressed='true'] {
   text-decoration-color: currentColor;
-}
-
-/* Sidebar from 750px on the collection page (search keeps its own breakpoint above). */
-@media (min-width: 750px) {
-  .collection-page .collection-body--sidebar {
-    display: grid;
-    grid-template-columns: minmax(12rem, 15rem) minmax(0, 1fr);
-    gap: clamp(1.5rem, 4vw, 4rem);
-    align-items: start;
-  }
-
-  .collection-page .collection-sidebar {
-    display: block;
-    position: sticky;
-    top: calc(var(--header-height, 0px) + var(--header-island-space, 0px) + 1.5rem);
-    max-height: calc(100vh - var(--header-height, 0px) - 3rem);
-    overflow-y: auto;
-    scrollbar-width: thin;
-  }
 }
 
 /* Loading: results fade and a thin line runs along their top edge. */

@@ -1,7 +1,7 @@
 {%- doc -%}
   Storefront filtering form for collections and search: list, swatch, boolean and price range
   filters, plus an optional sort group. Each group is a button and a panel. facets.js turns the
-  groups into dropdowns in the horizontal bar and accordions in the sidebar and the drawer,
+  groups into dropdowns in the horizontal bar and accordions in the search sidebar and the drawer,
   and updates results through the Section Rendering API. Without JavaScript every panel shows
   and the form submits normally.
 
@@ -9,7 +9,7 @@
   @param {string} section_id - The section id
   @param {string} form_id - Id for the facets form
   @param {string} [mode] - 'bar' (every group starts closed) or 'accordion' (default)
-  @param {string} [groups] - Accordion groups open by default: 'open', 'collapsed', 'first' (first three, default) or 'single' (first one)
+  @param {string} [groups] - Accordion groups open by default: 'first' (first three, default) or 'single' (first one)
   @param {boolean} [show_filters] - Show filter groups (default true)
   @param {boolean} [show_price] - Show the price range filter (default true)
   @param {boolean} [sort] - Add a sort by group to the form
@@ -45,8 +45,6 @@
         assign open = false
         if mode != 'bar'
           case groups
-            when 'open'
-              assign open = true
             when 'first'
               if forloop.index <= 3
                 assign open = true

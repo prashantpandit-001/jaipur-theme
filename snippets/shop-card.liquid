@@ -4,12 +4,12 @@
   section. Card style picks one of three layouts:
   - Simple: image, name and price, with the gallery, swatch and quick add options below it.
   - Hover reveal: only the image (and badges) until a mouse is over the card; then the second
-    image fades in, a thin border shows, and the name, price, swatches, a size bar and a quick
-    view button appear.
+    image fades in, a thin border shows, and the name, price, swatches and the sizes appear.
   - Editorial: name and price side by side with a subtitle; on hover swatches and image arrows
     show on the image and the size list takes the name's place.
   Hover only exists on devices with a mouse. On touch screens the name and price always show,
   swatches sit on the image, images swipe and a Sizes button opens the size list.
+  In every style a size is a button that adds that size to the cart (snippets/card-sizes.liquid).
   The <shop-card> element (assets/shop-card.js) adds the image gallery, color swatches, the
   size toggle and size quick add; sections that render cards load that module.
 
@@ -68,8 +68,12 @@
   assign swatch_max = 6
   assign show_sizes = false
   assign show_arrows = gallery
-  assign show_quick_view = false
   assign subtitle = blank
+  # Sizes are listed only for products with two or more of them.
+  assign many_sizes = false
+  if size_option and size_option.values.size > 1
+    assign many_sizes = true
+  endif
   if layout == 'simple'
     if settings.card_swatches != 'hide' and color_option and color_option.values.size > 1
       assign show_swatches = true
@@ -85,8 +89,9 @@
       assign want_swatches = settings.card_reveal_swatches
       assign want_sizes = settings.card_reveal_sizes
       assign show_arrows = false
-      assign show_quick_view = settings.card_reveal_quick_view
+      assign name_price = settings.card_reveal_name_price
     else
+      assign name_price = settings.card_editorial_name_price
       assign want_swatches = settings.card_editorial_swatches
       assign want_sizes = settings.card_editorial_sizes
       if gallery == false or settings.card_editorial_arrows == false
@@ -106,7 +111,7 @@
     if want_swatches and color_option and color_option.values.size > 1
       assign show_swatches = true
     endif
-    if want_sizes and size_option
+    if want_sizes and many_sizes
       assign show_sizes = true
     endif
     if settings.card_swatch_type == 'variant_image'
@@ -143,7 +148,7 @@
     option fall back to the quick view button so the card still offers quick add.
   endcomment
   assign quick_add = settings.card_quick_add
-  if quick_add == 'size_bar' and size_option == nil
+  if quick_add == 'size_bar' and many_sizes == false
     assign quick_add = 'quick_view'
   elsif quick_add == 'quick_view' and settings.card_quick_view == false
     assign quick_add = 'none'
@@ -153,6 +158,10 @@
   endunless
   if layout != 'simple'
     assign quick_add = 'none'
+  elsif quick_add == 'size_bar'
+    assign show_sizes = true
+  elsif settings.card_show_sizes and many_sizes
+    assign show_sizes = true
   endif
 
   assign info_alignment = info_alignment | default: settings.card_info_alignment
@@ -168,6 +177,11 @@
       assign class = class | append: ' card--hide-name'
     endif
   endif
+  # Name and price layout (Hover reveal and Editorial): side by side, or the price below.
+  assign info_class = 'card__info'
+  if layout != 'simple' and name_price != 'stacked'
+    assign info_class = 'card__info card__info--split'
+  endif
   if layout != 'simple' and settings.motion_style == 'none'
     assign class = class | append: ' card--still'
   endif
@@ -180,6 +194,34 @@
   if show_swatches and layout == 'simple'
     assign class = class | append: ' card--swatches-' | append: settings.card_swatches
   endif
+
+  # Sale badge (Theme settings > Badges): only with a compare-at price, at the chosen corner of
+  # the image. Top positions share the top row with the sold-out label and the swatches; bottom
+  # positions rise above the size list while it shows (shop-card.js measures it).
+  assign sale_position = settings.badge_sale_position
+  unless sale_position == 'top_right' or sale_position == 'bottom_left' or sale_position == 'bottom_right'
+    assign sale_position = 'top_left'
+  endunless
+  assign sale_badge = ''
+  if settings.badge_show_sale and product.available and product.compare_at_price > product.price
+    assign sale_class = 'card__sale card__sale--' | append: sale_position
+    if sale_position contains 'bottom'
+      assign sale_class = sale_class | append: ' card__sale--bottom'
+    endif
+    capture sale_badge
+      echo '<div class="' | append: sale_class | append: '">'
+      render 'sale-badge', product: product
+      echo '</div>'
+    endcapture
+  endif
+
+  capture sizes_toggle
+    if show_sizes
+      echo '<button type="button" class="card__sizes-toggle caption" aria-expanded="false" data-card-sizes-toggle hidden>'
+      echo 'products.card.show_sizes' | t
+      echo '</button>'
+    endif
+  endcapture
 -%}
 <shop-card class="product-card">
   <article class="{{ class }}">
@@ -273,99 +315,47 @@
       {%- endif -%}
 
       {%- if layout == 'simple' -%}
-        {% render 'product-badges', product: product, class: 'card__badges' %}
+        {% render 'product-badges', product: product, card: true, class: 'card__badges' %}
+        {%- if sale_badge != blank and sale_position contains 'top' -%}
+          <div class="card__top">{{ sale_badge }}</div>
+        {%- endif -%}
       {%- else -%}
-        <div class="card__corner">
-          {% render 'product-badges', product: product, class: 'card__badges' %}
-          {%- if show_swatches -%}
-            {%- assign swatch_class = 'card__swatches--corner card__swatches--' | append: settings.card_swatch_direction -%}
-            {% render 'card-swatches', product: product, option: color_option, kind: swatch_kind, shape: swatch_shape, max: swatch_max, class: swatch_class %}
+        <div class="card__top">
+          <div class="card__corner">
+            {% render 'product-badges', product: product, card: true, class: 'card__badges' %}
+            {%- if sale_position == 'top_left' -%}
+              {{- sale_badge -}}
+            {%- endif -%}
+            {%- if show_swatches -%}
+              {%- assign swatch_class = 'card__swatches--corner card__swatches--' | append: settings.card_swatch_direction -%}
+              {% render 'card-swatches', product: product, option: color_option, kind: swatch_kind, shape: swatch_shape, max: swatch_max, class: swatch_class %}
+            {%- endif -%}
+          </div>
+          {%- if sale_position == 'top_right' -%}
+            {{- sale_badge -}}
           {%- endif -%}
         </div>
 
-        {%- if show_quick_view or show_sizes and layout == 'hover_reveal' -%}
-          <div class="card__bottom">
-            {%- if show_quick_view -%}
-              <quick-add-button class="card__eye">
-                <button
-                  type="button"
-                  class="card__eye-button"
-                  data-product-url="{{ product.url }}"
-                  aria-haspopup="dialog"
-                  aria-label="{{ 'products.card.quick_view' | t: title: product.title | escape }}"
-                >
-                  {%- render 'icon', icon: 'eye' -%}
-                </button>
-              </quick-add-button>
-            {%- endif -%}
-            {%- if show_sizes and layout == 'hover_reveal' -%}
-              {% render 'card-sizes', product: product, option: size_option, class: 'card__size-strip' %}
-            {%- endif -%}
-          </div>
+        {%- if show_sizes and layout == 'hover_reveal' -%}
+          {% render 'card-sizes', product: product, option: size_option, color: current_color, color_index: color_index, class: 'card__size-strip' %}
         {%- endif -%}
       {%- endif -%}
 
       {%- if quick_add == 'size_bar' -%}
-        {%- assign size_index = size_option.position | minus: 1 -%}
-        {%- form 'product', product, class: 'card__size-bar', data-card-size-bar: '', data-after-add: settings.card_after_add -%}
-          <div class="card__size-list" role="group" aria-label="{{ 'products.card.quick_add_sizes' | t }}">
-            {%- for value in size_option.values -%}
-              {%- liquid
-                comment
-                  The first available variant with this size (and the shown color);
-                  other options take their first available value.
-                endcomment
-                assign size_variant = nil
-                assign size_fallback = nil
-                for variant in product.variants
-                  if variant.options[size_index] != value.name
-                    continue
-                  endif
-                  if current_color and variant.options[color_index] != current_color
-                    continue
-                  endif
-                  if size_fallback == nil
-                    assign size_fallback = variant
-                  endif
-                  if variant.available
-                    assign size_variant = variant
-                    break
-                  endif
-                endfor
-                assign size_label = 'products.card.add_size' | t: size: value.name
-                assign size_disabled = false
-                if size_variant == nil
-                  assign size_variant = size_fallback
-                  assign size_label = 'products.card.size_sold_out' | t: size: value.name
-                  assign size_disabled = true
-                endif
-              -%}
-              <button
-                type="submit"
-                name="id"
-                value="{{ size_variant.id }}"
-                class="card__size-button"
-                aria-label="{{ size_label | escape }}"
-                data-size="{{ value.name | escape }}"
-                {% if size_disabled %}
-                  disabled
-                {% endif %}
-              >
-                {{- value.name | escape -}}
-              </button>
-            {%- endfor -%}
-          </div>
-          <p class="card__size-error caption" hidden data-card-size-error></p>
-        {%- endform -%}
+        {% render 'card-sizes', product: product, option: size_option, color: current_color, color_index: color_index, class: 'card__size-bar' %}
       {%- elsif quick_add == 'quick_view' -%}
         <div class="card__actions">
           {% render 'quick-add', product: product %}
         </div>
       {%- endif -%}
+
+      {%- if sale_position contains 'bottom' -%}
+        {{- sale_badge -}}
+      {%- endif -%}
     </div>
 
     {%- if layout == 'hover_reveal' -%}
-      <div class="card__info">
+      <div class="{{ info_class }}">
         {%- if settings.card_show_vendor and product.vendor != blank -%}
           <p class="card__vendor caption card__reveal">{{ product.vendor | escape }}</p>
         {%- endif -%}
@@ -378,20 +368,16 @@
         {%- if show_swatches -%}
           {% render 'card-swatches', product: product, option: color_option, kind: swatch_kind, shape: swatch_shape, max: swatch_max, class: 'card__swatches--below card__reveal' %}
         {%- endif -%}
-        {%- if show_sizes -%}
-          <button type="button" class="card__sizes-toggle caption" aria-expanded="false" data-card-sizes-toggle hidden>
-            {{- 'products.card.show_sizes' | t -}}
-          </button>
-        {%- endif -%}
+        {{- sizes_toggle -}}
       </div>
     {%- elsif layout == 'editorial' -%}
-      <div class="card__info card__info--split">
+      <div class="{{ info_class }}">
         <div class="card__name">
           <{{ heading_tag }} class="card__title">
             <a href="{{ product.url }}" class="card__link" data-card-link>{{ product.title | escape }}</a>
           </{{ heading_tag }}>
           {%- if show_sizes -%}
-            {% render 'card-sizes', product: product, option: size_option, class: 'card__size-row' %}
+            {% render 'card-sizes', product: product, option: size_option, color: current_color, color_index: color_index, class: 'card__size-row' %}
           {%- endif -%}
         </div>
         {% render 'price', product: product %}
@@ -401,11 +387,7 @@
         {%- if settings.card_show_vendor and product.vendor != blank -%}
           <p class="card__vendor caption">{{ product.vendor | escape }}</p>
         {%- endif -%}
-        {%- if show_sizes -%}
-          <button type="button" class="card__sizes-toggle caption" aria-expanded="false" data-card-sizes-toggle hidden>
-            {{- 'products.card.show_sizes' | t -}}
-          </button>
-        {%- endif -%}
+        {{- sizes_toggle -}}
       </div>
     {%- else -%}
     <div class="card__info">
@@ -441,24 +423,14 @@
         </div>
       {%- endif -%}
 
-      {%- if settings.card_show_sizes and size_option and quick_add != 'size_bar' -%}
-        <p class="card__sizes caption">
-          <span class="visually-hidden">{{ 'products.card.sizes' | t }}</span>
-          {%- for value in size_option.values -%}
-            <span class="card__size{% unless value.available %} is-unavailable{% endunless %}">
-              {%- if value.available -%}
-                {{ value.name | escape }}
-              {%- else -%}
-                <s>{{ value.name | escape }}</s><span class="visually-hidden"> {{ 'products.product.sold_out' | t }}</span>
-              {%- endif -%}
-            </span>
-          {%- endfor -%}
-        </p>
+      {%- if show_sizes and quick_add != 'size_bar' -%}
+        {% render 'card-sizes', product: product, option: size_option, color: current_color, color_index: color_index, class: 'card__sizes' %}
       {%- endif -%}
+      {{- sizes_toggle -}}
     </div>
     {%- endif -%}
 
-    {%- if show_swatches or show_sizes or quick_add == 'size_bar' -%}
+    {%- if show_swatches or show_sizes -%}
       <script type="application/json" data-card-data>
         {
           "color": {% if color_option %}{{ color_index }}{% else %}null{% endif %},

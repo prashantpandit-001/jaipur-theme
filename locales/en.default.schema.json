@@ -480,8 +480,8 @@
           "label": "Show vendor"
         },
         "card_show_sizes": {
-          "label": "Show available sizes on hover",
-          "info": "Lists in-stock sizes when the card is hovered or focused."
+          "label": "Show sizes",
+          "info": "Lists the sizes under the price; a click adds that size to the cart. Products with one size show none."
         },
         "size_option_name": {
           "label": "Size option name",
@@ -522,7 +522,7 @@
         },
         "card_after_add": {
           "label": "After adding to cart",
-          "info": "What happens when a customer clicks a size on the card.",
+          "info": "What happens when a customer clicks a size on a card, in every card style. With the cart set to a page, only the cart count updates.",
           "options__drawer": "Open cart drawer",
           "options__count": "Update cart count only"
         },
@@ -558,14 +558,10 @@
         },
         "card_reveal_sizes": {
           "label": "Show sizes on hover",
-          "info": "Sizes show in a bar at the bottom of the image. Sold-out sizes are crossed out."
+          "info": "Sizes show at the bottom of the image; a click adds that size to the cart. Sold-out sizes are crossed out."
         },
         "card_reveal_swatches": {
           "label": "Show color swatches on hover"
-        },
-        "card_reveal_quick_view": {
-          "label": "Show quick view button",
-          "info": "A round button at the bottom of the image opens the product options."
         },
         "header_editorial": "Editorial",
         "card_subtitle": {
@@ -584,7 +580,7 @@
         },
         "card_editorial_sizes": {
           "label": "Show sizes on hover",
-          "info": "Sizes replace the product name while the card is hovered. Sold-out sizes are crossed out."
+          "info": "Sizes replace the product name while the card is hovered; a click adds that size to the cart. Sold-out sizes are crossed out."
         },
         "header_swatches": "Card swatches",
         "card_swatch_direction": {
@@ -607,6 +603,11 @@
         "card_swatch_max": {
           "label": "Maximum swatches shown",
           "info": "More colors show as a count, such as +2."
+        },
+        "name_price": {
+          "label": "Name and price layout",
+          "options__split": "Name left, price right",
+          "options__stacked": "Name, then price below"
         }
       }
     },
@@ -628,15 +629,17 @@
             "label": "Amount saved"
           }
         },
-        "badge_show_new": {
-          "label": "Show new badge"
-        },
-        "badge_new_days": {
-          "label": "Products count as new for"
+        "badge_sale_position": {
+          "label": "Sale badge position",
+          "info": "Where the sale badge sits on product card images. It shows only on products with a compare-at price.",
+          "options__top_left": "Top left",
+          "options__top_right": "Top right",
+          "options__bottom_left": "Bottom left",
+          "options__bottom_right": "Bottom right"
         },
         "badge_show_low_stock": {
           "label": "Show low stock badge",
-          "info": "Uses real inventory. Requires inventory tracking."
+          "info": "Uses real inventory. Requires inventory tracking. Shows on the product page; product cards show only the sale badge and the sold-out label."
         },
         "badge_low_stock_threshold": {
           "label": "Low stock threshold"
@@ -2328,9 +2331,8 @@
             "label": "Drawer"
           },
           "options__horizontal": "Horizontal dropdowns",
-          "options__sidebar": "Left sidebar",
           "options__panel": "Filter drawer",
-          "info": "Filter drawer shows one Filter button that opens every filter group in a side drawer, with Apply and Clear all. Under 750px, every layout opens filters and sorting in a drawer."
+          "info": "Filter drawer puts a Filter button on the left of the toolbar that opens every filter group in a side drawer, with Apply and Clear all. Under 750px, every layout opens filters and sorting in a drawer."
         },
         "enable_sorting": {
           "label": "Show sort"
@@ -2338,13 +2340,6 @@
         "show_view_toggle": {
           "label": "Show view switcher",
           "info": "View with column numbers in the toolbar lets customers change the columns at once: the allowed numbers on desktop, 1 or 2 on phones. Their choice stays while they browse."
-        },
-        "sidebar_groups": {
-          "label": "Filter groups in the sidebar",
-          "info": "Groups with an active filter always start open.",
-          "options__open": "All open",
-          "options__first": "First three open",
-          "options__collapsed": "All collapsed"
         },
         "show_price_filter": {
           "label": "Show price filter"
@@ -2366,10 +2361,6 @@
         "view_columns_max": {
           "label": "Largest column choice",
           "info": "Default columns stay between the smallest and largest choice."
-        },
-        "show_toolbar_title": {
-          "label": "Show collection title in toolbar",
-          "info": "The title sits at the left of the toolbar. Turn it off when the collection banner already shows it."
         }
       },
       "blocks": {

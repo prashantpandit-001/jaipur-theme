@@ -1,7 +1,7 @@
 {% render 'stylesheet', file: 'component-card.css', section: section %}
 <script src="{{ 'viewed-products.js' | asset_url }}" type="module"></script>
 <script src="{{ 'shop-card.js' | asset_url }}" type="module"></script>
-{%- if settings.card_quick_add != 'none' or settings.card_reveal_quick_view and settings.card_layout == 'hover_reveal' -%}
+{%- if settings.card_quick_add != 'none' -%}
   <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
   <script src="{{ 'buy-form.js' | asset_url }}" type="module"></script>
 {%- endif -%}

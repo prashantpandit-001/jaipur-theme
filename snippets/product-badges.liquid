@@ -1,10 +1,13 @@
 {%- doc -%}
   Product badges computed from real product data only (never simulated urgency).
   Merchants can add their own badge with a product tag "badge:Text" or the single line text
-  metafield custom.badge. The tag "new" shows the new badge regardless of publish date.
+  metafield custom.badge. Product cards pass `card`: they show only the sold-out label here and
+  render the sale badge themselves (snippets/shop-card.liquid), so no other badge can stack
+  under it.
 
   @param {product} product - The product
   @param {variant} [variant] - Variant to evaluate stock badges for; defaults to the selected or first available variant
+  @param {boolean} [card] - Product card: only the sold-out label
   @param {string} [class] - Extra class for the wrapper
 {%- enddoc -%}
 {%- liquid
@@ -13,7 +16,7 @@
 
   if product.available == false
     assign badges = badges | append: 'sold_out,'
-  else
+  elsif card != true
     if settings.badge_show_sale and product.compare_at_price > product.price
       assign badges = badges | append: 'sale,'
     endif
@@ -23,35 +26,24 @@
     elsif settings.badge_show_low_stock and target.inventory_management == 'shopify' and target.inventory_quantity > 0 and target.inventory_quantity <= settings.badge_low_stock_threshold
       assign badges = badges | append: 'low_stock,'
     endif
+  endif
 
-    if settings.badge_show_new
-      assign tags_lower = product.tags | join: '|' | downcase | split: '|'
-      if tags_lower contains 'new'
-        assign badges = badges | append: 'new,'
-      elsif product.published_at
-        assign now_seconds = 'now' | date: '%s' | plus: 0
-        assign published_seconds = product.published_at | date: '%s' | plus: 0
-        assign age_days = now_seconds | minus: published_seconds | divided_by: 86400
-        if age_days <= settings.badge_new_days
-          assign badges = badges | append: 'new,'
+  # Merchant badges (metafield and "badge:" tags) show on the product page, never on cards.
+  assign custom_badges = ''
+  unless card == true
+    if product.metafields.custom.badge.value != blank
+      assign custom_badges = product.metafields.custom.badge.value | append: '|'
+    endif
+    for tag in product.tags
+      assign tag_start = tag | slice: 0, 6 | downcase
+      if tag_start == 'badge:'
+        assign tag_text = tag | slice: 6, 60 | strip
+        if tag_text != blank
+          assign custom_badges = custom_badges | append: tag_text | append: '|'
         endif
       endif
-    endif
-  endif
-
-  assign custom_badges = ''
-  if product.metafields.custom.badge.value != blank
-    assign custom_badges = product.metafields.custom.badge.value | append: '|'
-  endif
-  for tag in product.tags
-    assign tag_start = tag | slice: 0, 6 | downcase
-    if tag_start == 'badge:'
-      assign tag_text = tag | slice: 6, 60 | strip
-      if tag_text != blank
-        assign custom_badges = custom_badges | append: tag_text | append: '|'
-      endif
-    endif
-  endfor
+    endfor
+  endunless
   assign custom_list = custom_badges | split: '|'
 
   assign badge_list = badges | split: ','
@@ -64,34 +56,11 @@
           {%- when 'sold_out' -%}
             <span class="badge badge--soft">{{ 'products.product.sold_out' | t }}</span>
           {%- when 'sale' -%}
-            <span class="badge badge--sale">
-              {%- liquid
-                # Use the shown variant's prices when it is on sale, so the badge matches the price.
-                assign sale_price = product.price
-                assign sale_compare = product.compare_at_price
-                if target.compare_at_price > target.price
-                  assign sale_price = target.price
-                  assign sale_compare = target.compare_at_price
-                endif
-                assign saving = sale_compare | minus: sale_price
-              -%}
-              {%- case settings.badge_sale_style -%}
-                {%- when 'percent' -%}
-                  {%- assign percent = saving | times: 100.0 | divided_by: sale_compare | round -%}
-                  {{- 'products.badges.percent_off' | t: percent: percent -}}
-                {%- when 'amount' -%}
-                  {%- assign saving_money = saving | money_without_trailing_zeros -%}
-                  {{- 'products.badges.amount_off' | t: amount: saving_money -}}
-                {%- else -%}
-                  {{- 'products.badges.sale' | t -}}
-              {%- endcase -%}
-            </span>
+            {% render 'sale-badge', product: product, variant: target %}
           {%- when 'preorder' -%}
             <span class="badge">{{ 'products.badges.preorder' | t }}</span>
           {%- when 'low_stock' -%}
             <span class="badge badge--soft">{{ 'products.badges.low_stock' | t: count: target.inventory_quantity }}</span>
-          {%- when 'new' -%}
-            <span class="badge badge--soft">{{ 'products.badges.new' | t }}</span>
         {%- endcase -%}
       </li>
     {%- endfor -%}
