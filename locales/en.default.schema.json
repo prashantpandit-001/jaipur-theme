@@ -610,6 +610,7 @@
         },
         "card_swatch_shape": {
           "label": "Swatch shape",
+          "info": "Shape of the color swatches on Hover reveal and Editorial cards. Simple cards follow Theme settings > Swatches.",
           "options__circle": "Circle",
           "options__square": "Square"
         },

@@ -11,7 +11,7 @@
   @param {string} class - Placement classes for the group
 {%- enddoc -%}
 <div
-  class="card__swatches card__swatches--{{ kind }} {{ class }}"
+  class="card__swatches card__swatches--{{ kind }} card__swatches--{{ shape | default: 'circle' }} {{ class }}"
   role="group"
   aria-label="{{ 'products.card.colors' | t: count: option.values.size }}"
   data-card-swatches

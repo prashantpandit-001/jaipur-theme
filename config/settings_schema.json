@@ -921,6 +921,7 @@
         "type": "select",
         "id": "card_swatch_shape",
         "label": "t:settings_schema.product_cards.settings.card_swatch_shape.label",
+        "info": "t:settings_schema.product_cards.settings.card_swatch_shape.info",
         "options": [
           {
             "value": "circle",

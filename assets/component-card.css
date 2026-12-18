@@ -278,8 +278,11 @@ viewed-products {
   outline-offset: 6px;
 }
 
-/* Swatches are buttons above the stretched link: hover previews a color, a click selects it. */
+/* Swatches are buttons above the stretched link: hover previews a color, a click selects it.
+   --card-swatch-radius sets the shape for every card style (the swatch, its button and the ring
+   on the selected one): circles by default, square corners with card__swatches--square. */
 .card__swatches {
+  --card-swatch-radius: 50%;
   --swatch-size: 0.875rem;
   --swatch-target: 1.5rem;
   position: relative;
@@ -291,6 +294,10 @@ viewed-products {
   /* The swatch targets reach 5px past the card so the dots line up with its text; never past the
      screen when the page margin is smaller. */
   margin: 0.125rem calc(-1 * min(0.3125rem, var(--page-margin))) 0;
+}
+
+.card__swatches--square {
+  --card-swatch-radius: 0;
 }
 
 .card__swatches--medium {
@@ -317,7 +324,7 @@ viewed-products {
   height: var(--swatch-target);
   padding: 0;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--card-swatch-radius);
   background: none;
   cursor: pointer;
 }
@@ -325,6 +332,7 @@ viewed-products {
 .card__swatch .swatch {
   width: var(--swatch-size);
   height: var(--swatch-size);
+  border-radius: var(--card-swatch-radius);
   box-shadow: inset 0 0 0 1px rgb(var(--color-foreground-rgb) / 0.25);
   transition: box-shadow var(--hover-duration) var(--motion-ease);
 }
@@ -646,10 +654,6 @@ viewed-products {
   --columns-mobile: 2;
 }
 
-.card__swatch:has(.swatch--square) {
-  border-radius: 0;
-}
-
 /* ---------- Hover reveal and Editorial ----------
    Badges and (Editorial, on the image) swatches share the top left corner, badges first.
    Hover effects only exist with a mouse (hover: hover and pointer: fine, the same test as
@@ -835,7 +839,8 @@ viewed-products {
   overflow: hidden;
 }
 
-/* Small square swatches in one row, a thin edge so light colors show, a ring on the selected one. */
+/* Small swatches in one row (shape from Swatch shape), a thin edge so light colors show, a ring
+   on the selected one. */
 .card--hover_reveal .card__swatches {
   --swatch-size: var(--reveal-swatch);
   --swatch-target: var(--reveal-swatch-row);
@@ -843,10 +848,6 @@ viewed-products {
   gap: 0.125rem;
   min-width: 0;
   overflow: hidden;
-}
-
-.card--hover_reveal .card__swatch {
-  border-radius: 0;
 }
 
 /* The size bar: a soft band from the color scheme across the bottom of the image; the sizes are

@@ -5,7 +5,7 @@
   - Simple: image, name and price, with the gallery, swatch and quick add options below it.
   - Hover reveal: only the image (and a small sale badge) at rest. With a mouse or keyboard focus
     a thin frame outlines the image, the second image fades in, a size bar rises at the bottom of
-    the image, and the name, price and square swatches fade in below it (or over the image) in
+    the image, and the name, price and swatches fade in below it (or over the image) in
     space reserved under every image, so rows never move.
   - Editorial: name and price side by side with a subtitle; on hover swatches and image arrows
     show on the image and the size list takes the name's place.
@@ -120,8 +120,7 @@
     if settings.card_swatch_type == 'variant_image'
       assign swatch_kind = 'image'
     endif
-    # Hover reveal swatches are always small squares.
-    if settings.card_swatch_shape == 'square' or layout == 'hover_reveal'
+    if settings.card_swatch_shape == 'square'
       assign swatch_shape = 'square'
     endif
     assign swatch_max = settings.card_swatch_max | default: 4 | at_least: 2
@@ -420,7 +419,7 @@
 
       {%- if show_swatches -%}
         <div
-          class="card__swatches card__swatches--{{ settings.card_swatch_size }} card__swatches--{{ swatch_kind }}"
+          class="card__swatches card__swatches--{{ settings.card_swatch_size }} card__swatches--{{ swatch_kind }} card__swatches--{{ swatch_shape }}"
           role="group"
           aria-label="{{ 'products.card.colors' | t: count: color_option.values.size }}"
           data-card-swatches
