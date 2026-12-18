@@ -37,7 +37,6 @@ const SKIP = [
   '.mini-card',
   'slide-show',
   'slide-rail',
-  'hover-banner',
   '.marquee',
   '.carousel-track',
   'media-viewer',
