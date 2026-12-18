@@ -462,7 +462,7 @@
         },
         "card_image_ratio": {
           "label": "Image ratio",
-          "info": "Adapt to image shows each product's first image in its own shape, without cropping. Product card sections can override this.",
+          "info": "Adapt to image shows each product's first image in its own shape, without cropping. Hover reveal uses Portrait instead so its rows line up. Product card sections can override this.",
           "options__1": {
             "label": "Portrait"
           },
@@ -493,7 +493,8 @@
         "card_info_alignment": {
           "label": "Info alignment",
           "options__start": "Left",
-          "options__center": "Center"
+          "options__center": "Center",
+          "info": "Hover reveal with Name left, price right always starts at the left."
         },
         "header_image": "Image",
         "card_gallery": {
@@ -518,7 +519,7 @@
         },
         "card_quick_view": {
           "label": "Show quick view button",
-          "info": "Products with one variant are added to the cart. Products with options open quick view."
+          "info": "Products with one variant are added to the cart. Products with options open quick view. Not used with Hover reveal."
         },
         "card_after_add": {
           "label": "After adding to cart",
@@ -550,6 +551,12 @@
         "card_reveal_name": {
           "label": "Show product name on hover"
         },
+        "card_reveal_name_lines": {
+          "label": "Product name lines",
+          "info": "Longer names end with an ellipsis. Every card keeps the same space under the image, so rows never move.",
+          "options__1": "1 line",
+          "options__2": "2 lines"
+        },
         "card_reveal_price": {
           "label": "Price",
           "info": "The price is never hidden. On touch screens it always shows.",
@@ -558,10 +565,16 @@
         },
         "card_reveal_sizes": {
           "label": "Show sizes on hover",
-          "info": "Sizes show at the bottom of the image; a click adds that size to the cart. Sold-out sizes are crossed out."
+          "info": "Sizes show in a bar at the bottom of the image; a click adds that size to the cart. Sold-out sizes are crossed out."
         },
         "card_reveal_swatches": {
           "label": "Show color swatches on hover"
+        },
+        "card_reveal_info_position": {
+          "label": "Info position on hover",
+          "info": "Over image shows the name, price and swatches over the bottom of the image, above the sizes. Touch screens always show them below the image.",
+          "options__below": "Below image",
+          "options__over": "Over image"
         },
         "header_editorial": "Editorial",
         "card_subtitle": {

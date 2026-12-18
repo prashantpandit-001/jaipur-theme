@@ -13,7 +13,8 @@
  *   API and fires the shared cart events, so the cart drawer opens (or only the cart count
  *   updates, per the theme setting). The clicked button shows a short loading state; a
  *   failure shows as plain text under the sizes. Touch screens have no hover, so a Sizes
- *   button opens the list first. Without JavaScript the form posts to /cart/add.
+ *   button opens the list first. Hover reveal cards measure their size bar (and details
+ *   placed over the image) into --card-bar and --card-lift so bottom badges move above them. Without JavaScript the form posts to /cart/add.
  * The element sets itself up whenever it connects, so section re-renders, filtering,
  * recommendations and the theme editor need no extra code.
  */
@@ -100,14 +101,14 @@ class ShopCard extends HTMLElement {
 
     this.sizeForm?.addEventListener('submit', (event) => this.onSizeSubmit(event), { signal });
 
-    // A sale badge at the bottom of the image rises by the size list's height while it shows.
-    const onImage = this.sizeForm?.matches('.card__size-bar');
-    if (onImage && this.card?.querySelector('.card__sale--bottom') && 'ResizeObserver' in window) {
-      this.liftObserver = new ResizeObserver(([entry]) => {
-        const height = entry.borderBoxSize?.[0]?.blockSize ?? /** @type {HTMLElement} */ (entry.target).offsetHeight;
-        if (height > 0) this.card?.style.setProperty('--card-lift', `${Math.ceil(height)}px`);
-      });
-      this.liftObserver.observe(/** @type {HTMLElement} */ (this.sizeForm));
+    // Sizes on the image (Simple size bar, Hover reveal bar) and Hover reveal details shown over
+    // the image: their heights stack the details above the bar (--card-bar) and lift a sale badge
+    // at the bottom of the image above both while they show (--card-lift).
+    const bar = this.sizeForm?.matches('.card__size-bar, .card__reveal-bar') ? this.sizeForm : null;
+    const over = this.card?.classList.contains('card--reveal-over') ? this.card.querySelector('.card__info') : null;
+    if ((bar || over) && 'ResizeObserver' in window) {
+      this.liftObserver = new ResizeObserver(() => this.measureLift(bar, over));
+      for (const element of [bar, over]) if (element) this.liftObserver.observe(element);
     }
   }
 
@@ -115,6 +116,21 @@ class ShopCard extends HTMLElement {
     this.abort?.abort();
     this.observer?.disconnect();
     this.liftObserver?.disconnect();
+  }
+
+  /**
+   * Writes the bar and lift heights. A bar that is hidden (touch screens, closed) keeps its last
+   * height; details over the image count only where they are over it (with a mouse).
+   * @param {HTMLElement|null} bar
+   * @param {Element|null} over
+   */
+  measureLift(bar, over) {
+    if (!this.card) return;
+    const barHeight = bar ? bar.offsetHeight : 0;
+    if (bar && barHeight === 0) return;
+    const overHeight = over instanceof HTMLElement && MOUSE.matches ? over.offsetHeight : 0;
+    this.card.style.setProperty('--card-bar', `${barHeight}px`);
+    this.card.style.setProperty('--card-lift', `${barHeight + overHeight}px`);
   }
 
   /** @returns {{ color: number|null, size: number|null, variants: VariantRow[] }|null} */

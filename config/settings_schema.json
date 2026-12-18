@@ -716,7 +716,7 @@
           }
         ],
         "default": "start",
-        "visible_if": "{{ settings.card_layout == 'simple' }}"
+        "visible_if": "{{ settings.card_layout != 'editorial' }}"
       },
       {
         "type": "header",
@@ -729,6 +729,24 @@
         "label": "t:settings_schema.product_cards.settings.card_reveal_name.label",
         "default": true,
         "visible_if": "{{ settings.card_layout == 'hover_reveal' }}"
+      },
+      {
+        "type": "select",
+        "id": "card_reveal_name_lines",
+        "label": "t:settings_schema.product_cards.settings.card_reveal_name_lines.label",
+        "info": "t:settings_schema.product_cards.settings.card_reveal_name_lines.info",
+        "options": [
+          {
+            "value": "1",
+            "label": "t:settings_schema.product_cards.settings.card_reveal_name_lines.options__1"
+          },
+          {
+            "value": "2",
+            "label": "t:settings_schema.product_cards.settings.card_reveal_name_lines.options__2"
+          }
+        ],
+        "default": "1",
+        "visible_if": "{{ settings.card_layout == 'hover_reveal' and settings.card_reveal_name }}"
       },
       {
         "type": "select",
@@ -778,6 +796,24 @@
         "id": "card_reveal_swatches",
         "label": "t:settings_schema.product_cards.settings.card_reveal_swatches.label",
         "default": true,
+        "visible_if": "{{ settings.card_layout == 'hover_reveal' }}"
+      },
+      {
+        "type": "select",
+        "id": "card_reveal_info_position",
+        "label": "t:settings_schema.product_cards.settings.card_reveal_info_position.label",
+        "info": "t:settings_schema.product_cards.settings.card_reveal_info_position.info",
+        "options": [
+          {
+            "value": "below",
+            "label": "t:settings_schema.product_cards.settings.card_reveal_info_position.options__below"
+          },
+          {
+            "value": "over",
+            "label": "t:settings_schema.product_cards.settings.card_reveal_info_position.options__over"
+          }
+        ],
+        "default": "below",
         "visible_if": "{{ settings.card_layout == 'hover_reveal' }}"
       },
       {

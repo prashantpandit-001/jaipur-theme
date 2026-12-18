@@ -471,25 +471,25 @@ viewed-products {
   }
 }
 
-/* Text placements (Hover reveal, Editorial, the Simple list): the sizes read as plain text,
+/* Text placements (the Hover reveal bar, Editorial, the Simple list): the sizes read as plain text,
    underlined on hover. With a mouse the buttons are as tall as the text; touch keeps 44px. */
-:is(.card__size-strip, .card__size-row, .card__sizes) .card__size-button {
+:is(.card__reveal-bar, .card__size-row, .card__sizes) .card__size-button {
   min-width: 0;
   padding: 0;
   text-underline-offset: 0.3em;
 }
 
-:is(.card__size-strip, .card__size-row, .card__sizes) .card__size-button:hover:not(:disabled) {
+:is(.card__reveal-bar, .card__size-row, .card__sizes) .card__size-button:hover:not(:disabled) {
   text-decoration: underline;
   text-decoration-thickness: 1px;
 }
 
-:is(.card__size-strip, .card__size-row, .card__sizes) .card__size-list {
+:is(.card__reveal-bar, .card__size-row, .card__sizes) .card__size-list {
   gap: 0 0.875rem;
 }
 
 @media (hover: hover) and (pointer: fine) {
-  :is(.card__size-strip, .card__size-row, .card__sizes) .card__size-button {
+  :is(.card__reveal-bar, .card__size-row, .card__sizes) .card__size-button {
     min-height: 1.75rem;
   }
 }
@@ -652,9 +652,9 @@ viewed-products {
 
 /* ---------- Hover reveal and Editorial ----------
    Badges and (Editorial, on the image) swatches share the top left corner, badges first.
-   Hover reveal puts nothing else on the image: its swatches and sizes sit under the price. Hover effects only exist with a mouse
-   (hover: hover and pointer: fine, the same test as shop-card.js); touch screens always show the
-   name and price, show swatches on the image, swipe through images and open sizes with a tap. */
+   Hover effects only exist with a mouse (hover: hover and pointer: fine, the same test as
+   shop-card.js) or keyboard focus; touch screens always show the name and price, swipe through
+   images and open sizes with a tap. */
 .card__corner {
   display: flex;
   flex-direction: column;
@@ -690,7 +690,6 @@ viewed-products {
 }
 
 .card__swatches--below {
-  justify-content: center;
   margin: 0;
 }
 
@@ -774,28 +773,6 @@ viewed-products {
   }
 }
 
-/* Hover reveal sizes: plain text under the price (no bar, border or padding), aligned with the
-   name and price. */
-.card__size-strip {
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-}
-
-.card__size-strip .card__size-list {
-  justify-content: center;
-  background: none;
-}
-
-.card__info--split .card__size-strip .card__size-list {
-  justify-content: flex-start;
-}
-
-.card__size-strip .card__size-error {
-  padding-inline: 0;
-}
-
 /* Tap to see sizes: touch screens only. It sits above the card link, like the swatches. */
 .card__sizes-toggle {
   position: relative;
@@ -813,20 +790,135 @@ viewed-products {
   cursor: pointer;
 }
 
-.card--hover_reveal .card__sizes-toggle {
+.card--align-center .card__sizes-toggle {
   justify-self: center;
 }
 
-/* Hover reveal: the image fills the card; no border or box. The details below keep their space
-   while hidden (opacity only), so hovering never moves the next row. */
+/* ---------- Hover reveal ----------
+   At rest only the image and a small sale badge. On hover or keyboard focus: a 1px frame around
+   the image and its size bar, the size bar rising at the bottom of the image, and the details
+   fading in below the image (or over it). The details keep a fixed space under every image while
+   hidden (opacity only), so rows never move; the card adds no gap of its own, only 8px between
+   the image and its details. */
 .card--hover_reveal {
-  gap: 0.5rem;
+  --name-lines: 1;
+  --reveal-speed: 0.3s;
+  --reveal-ease: cubic-bezier(0.33, 0, 0.2, 1);
+  --reveal-swatch: 1.25rem;
+  --reveal-swatch-row: 1.625rem;
+  gap: 0;
+}
+
+.card--name-lines-2 {
+  --name-lines: 2;
 }
 
 .card--hover_reveal .card__info {
   gap: 0.25rem;
-  padding-inline: 0.75rem;
-  padding-block-end: 0.5rem;
+  padding-block-start: 0.5rem;
+}
+
+/* The name keeps 1 or 2 lines of space (Product name lines); longer names end with an ellipsis. */
+.card--hover_reveal .card__title {
+  display: -webkit-box;
+  height: calc(var(--name-lines) * 1lh);
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--name-lines);
+  line-clamp: var(--name-lines);
+}
+
+/* One line of price: the sale price, then the compare-at price struck through in the muted color. */
+.card--hover_reveal .card__price .price {
+  flex-wrap: nowrap;
+  height: 1lh;
+  overflow: hidden;
+}
+
+/* Small square swatches in one row, a thin edge so light colors show, a ring on the selected one. */
+.card--hover_reveal .card__swatches {
+  --swatch-size: var(--reveal-swatch);
+  --swatch-target: var(--reveal-swatch-row);
+  flex-wrap: nowrap;
+  gap: 0.125rem;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.card--hover_reveal .card__swatch {
+  border-radius: 0;
+}
+
+/* The size bar: a soft band from the color scheme across the bottom of the image; the sizes are
+   plain text in one centered row that wraps when it runs out of room. */
+.card__reveal-bar {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 3;
+  padding: 0.375rem 0.75rem;
+  background: color-mix(in srgb, rgb(var(--color-foreground-rgb)) 6%, rgb(var(--color-background-rgb)));
+  color: var(--color-foreground);
+}
+
+.card__reveal-bar .card__size-list {
+  justify-content: center;
+  gap: 0 1rem;
+}
+
+.card__reveal-bar .card__size-button {
+  font-weight: var(--font-body-weight);
+}
+
+.card__reveal-bar .card__size-error {
+  padding: 0.25rem 0 0;
+  text-align: center;
+}
+
+/* The frame: a 1px line in the scheme's muted color around the image and its size bar. Drawn
+   inside the image, so it never changes the card's size. */
+.card__frame {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  box-shadow: inset 0 0 0 1px var(--color-muted-border);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--reveal-speed) var(--reveal-ease);
+}
+
+/* Keyboard focus on the card link: a 2px ring inside the image instead of an underline. */
+.card--hover_reveal:has(.card__link:focus-visible) {
+  outline: none;
+}
+
+.card--hover_reveal:has(.card__link:focus-visible) .card__frame {
+  box-shadow: inset 0 0 0 2px var(--color-foreground);
+  opacity: 1;
+}
+
+/* The sale badge: a small square gray label, 8px from the corner. */
+.card--hover_reveal .card__top {
+  inset-block-start: 0.5rem;
+  inset-inline: 0.5rem;
+}
+
+.card--hover_reveal .card__sale--bottom {
+  inset-block-end: 0.5rem;
+}
+
+.card--hover_reveal .card__sale--bottom_left {
+  inset-inline-start: 0.5rem;
+}
+
+.card--hover_reveal .card__sale--bottom_right {
+  inset-inline-end: 0.5rem;
+}
+
+.card--hover_reveal .card__sale .badge {
+  background: color-mix(in srgb, rgb(var(--color-foreground-rgb)) 8%, rgb(var(--color-background-rgb)));
+  color: var(--color-foreground);
+  text-transform: uppercase;
 }
 
 /* Editorial: a light gray image ground; name left, price right, subtitle under them. Sizes take
@@ -949,12 +1041,62 @@ viewed-products {
 
   .card--hover_reveal .card__reveal {
     opacity: 0;
-    transition: opacity 0.3s var(--motion-ease);
+    transition: opacity var(--reveal-speed) var(--reveal-ease);
   }
 
-  .card--hover_reveal:is(:hover, :focus-within) .card__reveal,
-  .card--hover_reveal .card__size-strip:has(.card__size-error:not([hidden])),
+  .card--hover_reveal:is(:hover, :focus-within) :is(.card__reveal, .card__frame),
   .card--editorial:is(:hover, :focus-within) .card__swatches--corner {
+    opacity: 1;
+  }
+
+  /* Cards without colors keep the swatch row's space, so every card has the same height. (Touch
+     screens show swatches only after a tap, so they keep no space for them.) */
+  .card--hover_reveal:not(.card--reveal-over) .card__info--reserve:not(:has(.card__swatches))::after {
+    content: '';
+    height: var(--reveal-swatch-row);
+  }
+
+  /* The size bar rises from the bottom edge of the image (hidden below it at rest). */
+  .card__reveal-bar {
+    visibility: hidden;
+    transform: translateY(100%);
+    transition:
+      transform var(--reveal-speed) var(--reveal-ease),
+      visibility 0s linear var(--reveal-speed);
+  }
+
+  .card--hover_reveal:is(:hover, :focus-within) .card__reveal-bar,
+  .card__reveal-bar:has(.card__size-error:not([hidden])) {
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .card--hover_reveal:is(:hover, :focus-within) .card__sale--bottom {
+    transform: translateY(calc(-1 * var(--card-lift, 0px)));
+  }
+
+  /* Info position on hover: Over image. The details sit over the bottom of the image, above the
+     size bar (--card-bar, measured by shop-card.js), on a band from the scheme background. */
+  .card--reveal-over .card__info {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: var(--card-bar, 0px);
+    z-index: 3;
+    padding: 0.5rem 0.75rem;
+  }
+
+  .card--reveal-over .card__info::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: rgb(var(--color-background-rgb) / 0.92);
+    opacity: 0;
+    transition: opacity var(--reveal-speed) var(--reveal-ease);
+  }
+
+  .card--reveal-over:is(:hover, :focus-within) .card__info::before {
     opacity: 1;
   }
 
@@ -963,7 +1105,12 @@ viewed-products {
     overflow: hidden;
   }
 
-  /* Without the name on hover the title stays for screen readers and keeps the card link. */
+  /* Without the name on hover the title stays for screen readers and keeps the card link; it
+     keeps no space of its own. */
+  .card--hide-name .card__title {
+    height: auto;
+  }
+
   .card--hide-name .card__title-text {
     position: absolute;
     width: 1px;
@@ -1009,18 +1156,34 @@ viewed-products {
     display: none;
   }
 
-  .card:has(.card__size-bar).is-sizes-open .card__dots {
+  .card:has(.card__size-bar, .card__reveal-bar).is-sizes-open .card__dots {
     opacity: 0;
+  }
+
+  /* No frame on touch screens. */
+  .card--hover_reveal .card__frame {
+    display: none;
   }
 }
 
 /* Theme settings > Motion: None, and reduced motion: no fades or moves on these cards. */
-.card--still :is(.card__image, .card__reveal, .card__swatches, .card__title, .card__size-row, .card__sale) {
+.card--still :is(.card__image, .card__reveal, .card__swatches, .card__title, .card__size-row, .card__sale, .card__reveal-bar, .card__frame),
+.card--still .card__info::before {
   transition: none;
 }
 
+/* The Hover reveal size bar changes at once, without rising. */
+.card--still .card__reveal-bar {
+  transform: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .card :is(.card__reveal, .card__title, .card__size-row, .card__sale) {
+  .card :is(.card__reveal, .card__title, .card__size-row, .card__sale, .card__reveal-bar, .card__frame),
+  .card .card__info::before {
     transition: none;
+  }
+
+  .card__reveal-bar {
+    transform: none;
   }
 }

@@ -11,7 +11,7 @@
 {% render 'stylesheet', file: 'section-split-banner.css', section: section %}
 {% render 'stylesheet', file: 'section-collection-banner.css', section: section %}
 <script src="{{ 'shop-card.js' | asset_url }}" type="module"></script>
-{%- if settings.card_quick_add != 'none' -%}
+{%- if settings.card_layout == 'simple' and settings.card_quick_add != 'none' -%}
   <script src="{{ 'quick-add.js' | asset_url }}" type="module"></script>
   <script src="{{ 'buy-form.js' | asset_url }}" type="module"></script>
 {%- endif -%}

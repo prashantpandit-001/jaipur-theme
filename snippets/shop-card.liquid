@@ -3,9 +3,10 @@
   Every option comes from theme settings > Product card, so the card looks the same in every
   section. Card style picks one of three layouts:
   - Simple: image, name and price, with the gallery, swatch and quick add options below it.
-  - Hover reveal: only the image (and badges) until a mouse is over the card; then the second
-    image fades in and the name, price, swatches and sizes fade in below it, in space reserved
-    under every image so rows never move. No border, nothing over the image.
+  - Hover reveal: only the image (and a small sale badge) at rest. With a mouse or keyboard focus
+    a thin frame outlines the image, the second image fades in, a size bar rises at the bottom of
+    the image, and the name, price and square swatches fade in below it (or over the image) in
+    space reserved under every image, so rows never move.
   - Editorial: name and price side by side with a subtitle; on hover swatches and image arrows
     show on the image and the size list takes the name's place.
   Hover only exists on devices with a mouse. On touch screens the name and price always show,
@@ -119,7 +120,8 @@
     if settings.card_swatch_type == 'variant_image'
       assign swatch_kind = 'image'
     endif
-    if settings.card_swatch_shape == 'square'
+    # Hover reveal swatches are always small squares.
+    if settings.card_swatch_shape == 'square' or layout == 'hover_reveal'
       assign swatch_shape = 'square'
     endif
     assign swatch_max = settings.card_swatch_max | default: 4 | at_least: 2
@@ -168,10 +170,9 @@
 
   assign info_alignment = info_alignment | default: settings.card_info_alignment
   assign image_ratio = image_ratio | default: settings.card_image_ratio
-  # Hover reveal centers stacked details ("Name left, price right" starts at the left edge), and
+  # Hover reveal follows Info alignment ("Name left, price right" starts at the left edge), and
   # its rows line up: every image shares one ratio, so "Adapt to image" uses portrait.
   if layout == 'hover_reveal'
-    assign info_alignment = 'center'
     if name_price != 'stacked'
       assign info_alignment = 'start'
     endif
@@ -181,9 +182,10 @@
   endif
   assign class = 'card card--' | append: layout | append: ' card--align-' | append: info_alignment
   if layout == 'hover_reveal'
-    if settings.card_reveal_name == false
-      assign class = class | append: ' card--hide-name'
-    endif
+    capture reveal_class
+      render 'card-reveal-class'
+    endcapture
+    assign class = class | append: reveal_class
   endif
   # Name and price layout (Hover reveal and Editorial): side by side, or the price below.
   assign info_class = 'card__info'
@@ -206,10 +208,7 @@
   # Sale badge (Theme settings > Badges): only with a compare-at price, at the chosen corner of
   # the image. Top positions share the top row with the sold-out label and the swatches; bottom
   # positions rise above the size list while it shows (shop-card.js measures it).
-  assign sale_position = settings.badge_sale_position
-  unless sale_position == 'top_right' or sale_position == 'bottom_left' or sale_position == 'bottom_right'
-    assign sale_position = 'top_left'
-  endunless
+  assign sale_position = settings.badge_sale_position | default: 'top_left'
   assign sale_badge = ''
   if settings.badge_show_sale and product.available and product.compare_at_price > product.price
     assign sale_class = 'card__sale card__sale--' | append: sale_position
@@ -365,10 +364,17 @@
       {%- if sale_position contains 'bottom' -%}
         {{- sale_badge -}}
       {%- endif -%}
+
+      {%- if layout == 'hover_reveal' -%}
+        {%- if show_sizes -%}
+          {% render 'card-sizes', product: product, option: size_option, color: current_color, color_index: color_index, class: 'card__reveal-bar card__options' %}
+        {%- endif -%}
+        <span class="card__frame" aria-hidden="true"></span>
+      {%- endif -%}
     </div>
 
     {%- if layout == 'hover_reveal' -%}
-      <div class="{{ info_class }}">
+      <div class="{{ info_class }}{% if settings.card_reveal_swatches %} card__info--reserve{% endif %}">
         {%- if settings.card_show_vendor and product.vendor != blank -%}
           <p class="card__vendor caption card__reveal">{{ product.vendor | escape }}</p>
         {%- endif -%}
@@ -380,9 +386,6 @@
         </div>
         {%- if show_swatches -%}
           {% render 'card-swatches', product: product, option: color_option, kind: swatch_kind, shape: swatch_shape, max: swatch_max, class: 'card__swatches--below card__reveal card__options' %}
-        {%- endif -%}
-        {%- if show_sizes -%}
-          {% render 'card-sizes', product: product, option: size_option, color: current_color, color_index: color_index, class: 'card__size-strip card__reveal card__options' %}
         {%- endif -%}
         {{- sizes_toggle -}}
       </div>
