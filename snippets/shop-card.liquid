@@ -4,11 +4,13 @@
   section. Card style picks one of three layouts:
   - Simple: image, name and price, with the gallery, swatch and quick add options below it.
   - Hover reveal: only the image (and badges) until a mouse is over the card; then the second
-    image fades in, a thin border shows, and the name, price, swatches and the sizes appear.
+    image fades in and the name, price, swatches and sizes fade in below it, in space reserved
+    under every image so rows never move. No border, nothing over the image.
   - Editorial: name and price side by side with a subtitle; on hover swatches and image arrows
     show on the image and the size list takes the name's place.
   Hover only exists on devices with a mouse. On touch screens the name and price always show,
-  swatches sit on the image, images swipe and a Sizes button opens the size list.
+  images swipe and a button opens the size list (Hover reveal: the swatches and sizes;
+  Editorial: swatches sit on the image).
   In every style a size is a button that adds that size to the cart (snippets/card-sizes.liquid).
   The <shop-card> element (assets/shop-card.js) adds the image gallery, color swatches, the
   size toggle and size quick add; sections that render cards load that module.
@@ -165,12 +167,18 @@
   endif
 
   assign info_alignment = info_alignment | default: settings.card_info_alignment
+  assign image_ratio = image_ratio | default: settings.card_image_ratio
+  # Hover reveal centers stacked details ("Name left, price right" starts at the left edge), and
+  # its rows line up: every image shares one ratio, so "Adapt to image" uses portrait.
   if layout == 'hover_reveal'
     assign info_alignment = 'center'
+    if name_price != 'stacked'
+      assign info_alignment = 'start'
+    endif
+    assign image_ratio = image_ratio | replace: 'adapt', 'portrait'
   elsif layout == 'editorial'
     assign info_alignment = 'start'
   endif
-  assign image_ratio = image_ratio | default: settings.card_image_ratio
   assign class = 'card card--' | append: layout | append: ' card--align-' | append: info_alignment
   if layout == 'hover_reveal'
     if settings.card_reveal_name == false
@@ -215,10 +223,19 @@
     endcapture
   endif
 
+  # Touch screens: a button opens the sizes (Hover reveal: the swatches and sizes).
+  assign toggle_label = 'products.card.show_sizes' | t
+  assign show_toggle = show_sizes
+  if layout == 'hover_reveal'
+    if show_swatches
+      assign show_toggle = true
+      assign toggle_label = 'products.card.show_options' | t
+    endif
+  endif
   capture sizes_toggle
-    if show_sizes
+    if show_toggle
       echo '<button type="button" class="card__sizes-toggle caption" aria-expanded="false" data-card-sizes-toggle hidden>'
-      echo 'products.card.show_sizes' | t
+      echo toggle_label
       echo '</button>'
     endif
   endcapture
@@ -326,7 +343,7 @@
             {%- if sale_position == 'top_left' -%}
               {{- sale_badge -}}
             {%- endif -%}
-            {%- if show_swatches -%}
+            {%- if show_swatches and layout == 'editorial' -%}
               {%- assign swatch_class = 'card__swatches--corner card__swatches--' | append: settings.card_swatch_direction -%}
               {% render 'card-swatches', product: product, option: color_option, kind: swatch_kind, shape: swatch_shape, max: swatch_max, class: swatch_class %}
             {%- endif -%}
@@ -335,10 +352,6 @@
             {{- sale_badge -}}
           {%- endif -%}
         </div>
-
-        {%- if show_sizes and layout == 'hover_reveal' -%}
-          {% render 'card-sizes', product: product, option: size_option, color: current_color, color_index: color_index, class: 'card__size-strip' %}
-        {%- endif -%}
       {%- endif -%}
 
       {%- if quick_add == 'size_bar' -%}
@@ -366,7 +379,10 @@
           {% render 'price', product: product %}
         </div>
         {%- if show_swatches -%}
-          {% render 'card-swatches', product: product, option: color_option, kind: swatch_kind, shape: swatch_shape, max: swatch_max, class: 'card__swatches--below card__reveal' %}
+          {% render 'card-swatches', product: product, option: color_option, kind: swatch_kind, shape: swatch_shape, max: swatch_max, class: 'card__swatches--below card__reveal card__options' %}
+        {%- endif -%}
+        {%- if show_sizes -%}
+          {% render 'card-sizes', product: product, option: size_option, color: current_color, color_index: color_index, class: 'card__size-strip card__reveal card__options' %}
         {%- endif -%}
         {{- sizes_toggle -}}
       </div>

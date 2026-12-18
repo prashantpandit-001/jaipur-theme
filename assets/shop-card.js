@@ -89,9 +89,11 @@ class ShopCard extends HTMLElement {
       this.addEventListener('pointerleave', () => this.endPreview(), { signal, passive: true });
     }
 
-    if (this.sizesToggle && this.sizeForm) {
-      this.sizeForm.id ||= `CardSizes-${++uid}`;
-      this.sizesToggle.setAttribute('aria-controls', this.sizeForm.id);
+    // The touch button opens the sizes (and, on Hover reveal cards, the swatches below the price).
+    const controlled = /** @type {HTMLElement[]} */ ([...this.querySelectorAll('.card__options, [data-card-size-form]')]);
+    if (this.sizesToggle && controlled.length) {
+      for (const element of controlled) element.id ||= `CardOptions-${++uid}`;
+      this.sizesToggle.setAttribute('aria-controls', controlled.map((element) => element.id).join(' '));
       this.sizesToggle.hidden = false;
       this.sizesToggle.addEventListener('click', () => this.toggleSizes(), { signal });
     }
@@ -99,7 +101,7 @@ class ShopCard extends HTMLElement {
     this.sizeForm?.addEventListener('submit', (event) => this.onSizeSubmit(event), { signal });
 
     // A sale badge at the bottom of the image rises by the size list's height while it shows.
-    const onImage = this.sizeForm?.matches('.card__size-strip, .card__size-bar');
+    const onImage = this.sizeForm?.matches('.card__size-bar');
     if (onImage && this.card?.querySelector('.card__sale--bottom') && 'ResizeObserver' in window) {
       this.liftObserver = new ResizeObserver(([entry]) => {
         const height = entry.borderBoxSize?.[0]?.blockSize ?? /** @type {HTMLElement} */ (entry.target).offsetHeight;
@@ -294,7 +296,7 @@ class ShopCard extends HTMLElement {
 
   /* ---------- Sizes ---------- */
 
-  /** Touch screens: the Sizes button shows or hides the size list. */
+  /** Touch screens: the button shows or hides the sizes (Hover reveal: the swatches and sizes). */
   toggleSizes() {
     if (!this.sizesToggle || !this.card) return;
     const open = this.sizesToggle.getAttribute('aria-expanded') !== 'true';
