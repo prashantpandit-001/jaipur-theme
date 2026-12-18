@@ -1,18 +1,23 @@
 {%- doc -%}
   Extra classes for a Hover reveal product card (snippets/shop-card.liquid), from Theme settings >
-  Product cards: name hidden on hover, the background behind the info (Soft gradient has no
-  class), and two name lines.
+  Product cards: name hidden on hover, where the details show on hover (a panel below the image,
+  or on the image with the background behind them; Soft gradient has no class), and two name lines.
 {%- enddoc -%}
 {%- liquid
   if settings.card_reveal_name == false
     echo ' card--hide-name'
   endif
-  case settings.card_reveal_info_background
-    when 'panel'
-      echo ' card--info-panel'
-    when 'none'
-      echo ' card--info-plain'
-  endcase
+  if settings.card_reveal_info_position == 'over'
+    echo ' card--reveal-over'
+    case settings.card_reveal_info_background
+      when 'panel'
+        echo ' card--info-panel'
+      when 'none'
+        echo ' card--info-plain'
+    endcase
+  else
+    echo ' card--reveal-below'
+  endif
   if settings.card_reveal_name_lines == '2'
     echo ' card--name-lines-2'
   endif

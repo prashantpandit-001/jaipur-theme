@@ -801,16 +801,24 @@ viewed-products {
 /* ---------- Hover reveal ----------
    At rest only the image and a small sale badge. On hover or keyboard focus: a 1px frame around
    the image and its size bar, the size bar rising at the bottom of the image, and the details
-   fading in over the image, directly above the bar (opacity only). With a mouse the card is only
-   the image, so the grid's row and column gaps alone space the cards. Touch screens show the
-   name and price below the image, 8px under it. */
+   fading in (Info position on hover): in a panel hanging below the card (Below image) or over
+   the image directly above the bar (On image). With a mouse the card is only the image, so the
+   grid's row and column gaps alone space the cards. Touch screens show the name and price below
+   the image, 8px under it. */
 .card--hover_reveal {
   --name-lines: 1;
   --reveal-speed: 0.3s;
   --reveal-ease: cubic-bezier(0.33, 0, 0.2, 1);
   --reveal-swatch: 1.25rem;
   --reveal-swatch-row: 1.625rem;
+  /* Space inside the details: on the image, or in the panel below it (a little roomier). */
+  --reveal-pad-block: 0.5rem;
+  --reveal-pad-inline: 0.75rem;
   gap: 0;
+}
+
+.card--reveal-below {
+  --reveal-pad-block: 0.75rem;
 }
 
 .card--name-lines-2 {
@@ -1068,20 +1076,74 @@ viewed-products {
     transform: translateY(calc(-1 * var(--card-lift, 0px)));
   }
 
-  /* The details sit over the bottom of the image, directly above the size bar (--card-bar,
-     measured by shop-card.js), so the card is only the image. */
+  /* With a mouse the details are placed over the card, never in its flow: the card is only the
+     image, so the grid's row and column gaps alone space the cards. */
   .card--hover_reveal .card__info {
     position: absolute;
     inset-inline: 0;
-    inset-block-end: var(--card-bar, 0px);
     z-index: 3;
-    padding: 0.5rem 0.75rem;
+    padding: var(--reveal-pad-block) var(--reveal-pad-inline);
+  }
+
+  /* On image: over the bottom of the image, directly above the size bar (--card-bar, measured by
+     shop-card.js). A Below image panel without room under the card moves here too. */
+  .card--reveal-over .card__info,
+  .card--panel-up .card__info {
+    inset-block-end: var(--card-bar, 0px);
+  }
+
+  /* Below image: a panel hanging from the card's bottom edge on the page background. While it
+     shows the card rises above its neighbors (until the panel has faded), so the panel covers
+     the top of the next row without moving anything. Closed, it lets the pointer through at
+     once, so the card below never opens it by accident and moving between cards never flickers. */
+  .card--reveal-below {
+    transition: z-index 0s linear var(--reveal-speed);
+  }
+
+  .card--reveal-below:is(:hover, :focus-within) {
+    z-index: 5;
+    transition-delay: 0s;
+  }
+
+  .card--reveal-below .card__info {
+    inset-block-start: 100%;
+    background: rgb(var(--color-background-rgb));
+    opacity: 0;
+    transform: translateY(-0.375rem);
+    pointer-events: none;
+    transition:
+      opacity var(--reveal-speed) var(--reveal-ease),
+      transform var(--reveal-speed) var(--reveal-ease);
+  }
+
+  .card--reveal-below:is(:hover, :focus-within) .card__info {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  .card--reveal-below.card--panel-up .card__info {
+    inset-block-start: auto;
+  }
+
+  /* Carousels: the track clips what leaves it, so it keeps room for a Below image panel under
+     its cards. The padding grows its clip box and the negative margin takes the space back, so
+     nothing moves; that room lets the pointer through to what lies under it. */
+  .carousel-track:has(.card--reveal-below) {
+    --reveal-panel-room: 10rem;
+    margin-block-end: calc(-1 * var(--reveal-panel-room));
+    padding-block-end: var(--reveal-panel-room);
+    pointer-events: none;
+  }
+
+  .carousel-track:has(.card--reveal-below) > * {
+    pointer-events: auto;
   }
 
   /* Info background. Soft gradient (default): the scheme background at 90% behind the text,
      fading out above it, so text keeps its contrast on light and dark photos. Solid panel: the
      scheme background. None: no background. */
-  .card--hover_reveal .card__info::before {
+  .card--reveal-over .card__info::before {
     content: '';
     position: absolute;
     inset: -1.5rem 0 0;
@@ -1101,8 +1163,8 @@ viewed-products {
     content: none;
   }
 
-  .card--hover_reveal:is(:hover, :focus-within) .card__info::before,
-  .card--hover_reveal:has(.card__price:not(.card__reveal)) .card__info::before {
+  .card--reveal-over:is(:hover, :focus-within) .card__info::before,
+  .card--reveal-over:has(.card__price:not(.card__reveal)) .card__info::before {
     opacity: 1;
   }
 
@@ -1192,9 +1254,13 @@ viewed-products {
 }
 
 /* Theme settings > Motion: None, and reduced motion: no fades or moves on these cards. */
-.card--still :is(.card__image, .card__reveal, .card__swatches, .card__title, .card__size-row, .card__sale, .card__reveal-bar, .card__frame),
+.card--still :is(.card__image, .card__reveal, .card__swatches, .card__title, .card__size-row, .card__sale, .card__reveal-bar, .card__frame, .card__info),
 .card--still .card__info::before {
   transition: none;
+}
+
+.card--still .card__info {
+  transform: none;
 }
 
 /* The Hover reveal size bar changes at once, without rising. */
@@ -1203,12 +1269,13 @@ viewed-products {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .card :is(.card__reveal, .card__title, .card__size-row, .card__sale, .card__reveal-bar, .card__frame),
+  .card :is(.card__reveal, .card__title, .card__size-row, .card__sale, .card__reveal-bar, .card__frame, .card__info),
   .card .card__info::before {
     transition: none;
   }
 
-  .card__reveal-bar {
+  .card__reveal-bar,
+  .card--hover_reveal .card__info {
     transform: none;
   }
 }

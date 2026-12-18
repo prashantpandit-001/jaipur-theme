@@ -559,7 +559,7 @@
         },
         "card_reveal_price": {
           "label": "Price",
-          "info": "The price is never hidden. On touch screens it always shows.",
+          "info": "On image only. With Below image the price shows in the panel. On touch screens it always shows.",
           "options__hover": "Show on hover",
           "options__always": "Always show"
         },
@@ -570,6 +570,12 @@
         "card_reveal_swatches": {
           "label": "Show color swatches on hover",
           "info": "Swatches show over the image under the price. Cards too small to fit them leave them out."
+        },
+        "card_reveal_info_position": {
+          "label": "Info position on hover",
+          "info": "Below image opens a panel under the image that covers the top of the next row while it shows; with no room below, it shows on the image instead. Touch screens always show the name and price below the image.",
+          "options__below": "Below image",
+          "options__over": "On image"
         },
         "card_reveal_info_background": {
           "label": "Info background",

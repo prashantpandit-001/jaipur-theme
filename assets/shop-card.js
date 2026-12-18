@@ -16,7 +16,8 @@
  *   button opens the list first. Hover reveal cards measure their size bar and the details
  *   over the image into --card-bar and --card-lift (details sit above the bar, bottom badges
  *   above both), and keep both within 45% of the image height: swatches go first, then the
- *   compare-at price. Without JavaScript the form posts to /cart/add.
+ *   compare-at price. A Below image panel shows on the image instead when the section, or a
+ *   box that clips it (carousel track, scroll box), has no room for it under the card. Without JavaScript the form posts to /cart/add.
  * The element sets itself up whenever it connects, so section re-renders, filtering,
  * recommendations and the theme editor need no extra code.
  */
@@ -107,12 +108,17 @@ class ShopCard extends HTMLElement {
     // the image: their heights stack the details above the bar (--card-bar) and lift a sale badge
     // at the bottom of the image above both while they show (--card-lift).
     const bar = this.sizeForm?.matches('.card__size-bar, .card__reveal-bar') ? this.sizeForm : null;
-    const over = this.reveal ? this.card?.querySelector('.card__info') ?? null : null;
-    if ((bar || over) && 'ResizeObserver' in window) {
-      const measure = () => this.measureLift(bar, over);
+    const info = this.reveal ? this.card?.querySelector('.card__info') ?? null : null;
+    if ((bar || info) && 'ResizeObserver' in window) {
+      const measure = () => this.measureLift(bar, info);
       this.liftObserver = new ResizeObserver(measure);
-      for (const element of [bar, over]) if (element) this.liftObserver.observe(element);
+      for (const element of [bar, info]) if (element) this.liftObserver.observe(element);
       MOUSE.addEventListener('change', measure, { signal });
+    }
+    if (info instanceof HTMLElement && this.card?.classList.contains('card--reveal-below')) {
+      const place = () => this.placePanel(info, bar);
+      this.addEventListener('pointerenter', place, { signal });
+      this.addEventListener('focusin', place, { signal });
     }
   }
 
@@ -124,23 +130,50 @@ class ShopCard extends HTMLElement {
 
   /**
    * Writes the bar and lift heights. A bar that is hidden (touch screens, closed) keeps its last
-   * height; details over the image count only where they are over it (with a mouse).
+   * height; details count only where they are over the image (with a mouse: On image, or a
+   * Below image panel moved onto the image). Starts from the full details each time, so a wider
+   * card gets back what fitDetails left out.
    * @param {HTMLElement|null} bar
-   * @param {Element|null} over
+   * @param {Element|null} info
    */
-  measureLift(bar, over) {
+  measureLift(bar, info) {
     if (!this.card) return;
     const barHeight = bar ? bar.offsetHeight : 0;
     if (bar && barHeight === 0) return;
-    const overHeight = over instanceof HTMLElement && MOUSE.matches ? this.fitDetails(over, barHeight) : 0;
+    this.card.classList.remove('card--fit-swatches', 'card--fit-price');
+    const onImage = info instanceof HTMLElement && MOUSE.matches && this.card.matches('.card--reveal-over, .card--panel-up');
+    const infoHeight = onImage ? this.fitDetails(info, barHeight) : 0;
     this.card.style.setProperty('--card-bar', `${barHeight}px`);
-    this.card.style.setProperty('--card-lift', `${barHeight + overHeight}px`);
+    this.card.style.setProperty('--card-lift', `${barHeight + infoHeight}px`);
+  }
+
+  /**
+   * Below image: the panel hangs under the card unless the section, or a box between them that
+   * clips (a carousel track, a scroll box), ends before the panel would; then it shows on the
+   * image, above the size bar.
+   * @param {HTMLElement} info
+   * @param {HTMLElement|null} bar
+   */
+  placePanel(info, bar) {
+    if (!this.card || !MOUSE.matches) return;
+    this.card.classList.remove('card--panel-up', 'card--fit-swatches', 'card--fit-price');
+    let limit = Infinity;
+    for (let element = this.parentElement; element; element = element.parentElement) {
+      const section = element.classList.contains('shopify-section');
+      if (section || getComputedStyle(element).overflowY !== 'visible') {
+        limit = Math.min(limit, element.getBoundingClientRect().bottom);
+      }
+      if (section) break;
+    }
+    const room = this.card.getBoundingClientRect().bottom + info.offsetHeight <= limit;
+    this.card.classList.toggle('card--panel-up', !room);
+    this.measureLift(bar, info);
   }
 
   /**
    * Keeps the details over the image and the size bar within 45% of the image height. When they
    * do not fit, the swatches are left out first, then the compare-at price (also when the price
-   * line is too wide). Starts from the full details each time, so a wider card gets them back.
+   * line is too wide).
    * @param {HTMLElement} info
    * @param {number} barHeight
    * @returns {number} The height of the details as shown
@@ -148,7 +181,6 @@ class ShopCard extends HTMLElement {
   fitDetails(info, barHeight) {
     const card = /** @type {HTMLElement} */ (this.card);
     const media = card.querySelector('.card__media');
-    card.classList.remove('card--fit-swatches', 'card--fit-price');
     if (!(media instanceof HTMLElement)) return info.offsetHeight;
     const room = media.offsetHeight * 0.45 - barHeight;
     if (info.offsetHeight > room && info.querySelector('.card__swatches')) card.classList.add('card--fit-swatches');
