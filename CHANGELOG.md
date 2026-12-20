@@ -29,4 +29,8 @@ First release.
   and unused translation keys.
 - Event listeners on quick add buttons and deferred media are removed with their element.
 - Share links and video embeds use protocol-relative URLs.
+- Footer copyright links have a 24px tall tap area, with no change in how they look.
+- The price slider's range inputs have labels.
+- Deferred section stylesheets are switched on by `theme.js` instead of inline `onload`
+  handlers, with the same loading speed.
 - Rewrote the README and added merchant documentation in `docs/`.
