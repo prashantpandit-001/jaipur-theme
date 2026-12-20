@@ -14,3 +14,7 @@
 
 # Private research material
 reference/*
+
+# Repository docs and tools (not theme files)
+docs/*
+scripts/*

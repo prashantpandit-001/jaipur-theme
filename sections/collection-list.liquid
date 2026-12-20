@@ -4,7 +4,7 @@
   assign s = section.settings
 
   # Layout on desktop keeps the original "layout" id, so saved values carry over.
-  # Older values (arches, mosaic) or anything unknown fall back to grid.
+  # Any value other than carousel, including ones saved from earlier versions, uses grid.
   assign layout_desktop = 'grid'
   if s.layout == 'carousel'
     assign layout_desktop = 'carousel'
