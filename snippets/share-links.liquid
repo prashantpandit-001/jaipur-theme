@@ -13,20 +13,20 @@
   <p class="label">{{ 'general.share.label' | t }}</p>
   <ul class="share-links__list" role="list">
     <li>
-      <a href="https://www.facebook.com/sharer/sharer.php?u={{ share_url }}" class="icon-button" target="_blank" rel="noopener">
+      <a href="//www.facebook.com/sharer/sharer.php?u={{ share_url }}" class="icon-button" target="_blank" rel="noopener">
         {% render 'icon', icon: 'facebook' %}
         <span class="visually-hidden">{{ 'general.share.facebook' | t }}</span>
       </a>
     </li>
     <li>
-      <a href="https://x.com/intent/post?url={{ share_url }}&text={{ share_title }}" class="icon-button" target="_blank" rel="noopener">
+      <a href="//x.com/intent/post?url={{ share_url }}&text={{ share_title }}" class="icon-button" target="_blank" rel="noopener">
         {% render 'icon', icon: 'x' %}
         <span class="visually-hidden">{{ 'general.share.x' | t }}</span>
       </a>
     </li>
     <li>
       <a
-        href="https://pinterest.com/pin/create/button/?url={{ share_url }}{% if image %}&media={{ image | image_url: width: 1200 | prepend: 'https:' | url_encode }}{% endif %}&description={{ share_title }}"
+        href="//pinterest.com/pin/create/button/?url={{ share_url }}{% if image %}&media={{ image | image_url: width: 1200 | prepend: 'https:' | url_encode }}{% endif %}&description={{ share_title }}"
         class="icon-button"
         target="_blank"
         rel="noopener"

@@ -161,7 +161,7 @@
             <template data-video="default">
               <iframe
                 class="video-stage__player"
-                src="https://www.youtube-nocookie.com/embed/{{ s.video_url.id }}?enablejsapi=1&playsinline=1&rel=0&autoplay=1&controls={{ controls_flag }}&playlist={{ s.video_url.id }}"
+                src="//www.youtube-nocookie.com/embed/{{ s.video_url.id }}?enablejsapi=1&playsinline=1&rel=0&autoplay=1&controls={{ controls_flag }}&playlist={{ s.video_url.id }}"
                 title="{{ s.description | escape }}"
                 allow="autoplay; encrypted-media; picture-in-picture"
                 allowfullscreen
@@ -171,7 +171,7 @@
             <template data-video="default">
               <iframe
                 class="video-stage__player"
-                src="https://player.vimeo.com/video/{{ s.video_url.id }}?dnt=1&playsinline=1&autopause=0&autoplay=1&controls={{ controls_flag }}"
+                src="//player.vimeo.com/video/{{ s.video_url.id }}?dnt=1&playsinline=1&autopause=0&autoplay=1&controls={{ controls_flag }}"
                 title="{{ s.description | escape }}"
                 allow="autoplay; fullscreen; picture-in-picture"
                 allowfullscreen
