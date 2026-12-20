@@ -278,9 +278,7 @@
     "slideshow": {
       "label": "Slideshow",
       "slide": "Slide",
-      "slide_label": "{{ index }} of {{ count }}",
-      "pause": "Pause slideshow",
-      "play": "Play slideshow"
+      "slide_label": "{{ index }} of {{ count }}"
     },
     "featured_collection_tabs": {
       "tab_fallback": "Tab {{ index }}",
@@ -460,17 +458,12 @@
         "one": "{{ count }} product",
         "other": "{{ count }} products"
       },
-      "view_results": {
-        "one": "View {{ count }} product",
-        "other": "View {{ count }} products"
-      },
       "selected": "selected",
       "filter_and_sort": "Filter and sort",
       "apply_count": {
         "one": "Apply ({{ count }} product)",
         "other": "Apply ({{ count }} products)"
       },
-      "columns_label": "Columns",
       "columns": "Show {{ count }} columns",
       "view": "View"
     }
@@ -559,7 +552,6 @@
     },
     "article": {
       "read_more": "Read article",
-      "tags": "Article tags",
       "pager_label": "Previous and next articles",
       "newer": "Newer article",
       "older": "Older article",

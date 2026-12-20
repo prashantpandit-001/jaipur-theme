@@ -38,7 +38,6 @@
       {
         "imports": {
           "@theme/utils": "{{ 'utils.js' | asset_url }}",
-          "@theme/theme": "{{ 'theme.js' | asset_url }}",
           "@theme/buy-form": "{{ 'buy-form.js' | asset_url }}",
           "@theme/option-picker": "{{ 'option-picker.js' | asset_url }}",
           "@theme/media-viewer": "{{ 'media-viewer.js' | asset_url }}",
@@ -46,7 +45,6 @@
           "@theme/media-lightbox": "{{ 'media-lightbox.js' | asset_url }}",
           "@theme/quantity-stepper": "{{ 'quantity-stepper.js' | asset_url }}",
           "@theme/price-tally": "{{ 'price-tally.js' | asset_url }}",
-          "@theme/cart": "{{ 'cart.js' | asset_url }}",
           "@theme/viewed-products": "{{ 'viewed-products.js' | asset_url }}"
         }
       }
@@ -64,9 +62,6 @@
           predictiveSearch: {{ routes.predictive_search_url | json }},
           recommendations: {{ routes.product_recommendations_url | json }}
         },
-        settings: {
-          cartType: {{ settings.cart_type | json }}
-        },
         moneyFormat: {% if settings.currency_code_enabled %}{{ shop.money_with_currency_format | json }}{% else %}{{ shop.money_format | json }}{% endif %},
         strings: {
           cart_label_one: {{ 'accessibility.cart_label_one' | t | json }},
@@ -79,18 +74,14 @@
           error_generic: {{ 'general.error_generic' | t | json }},
           sold_out: {{ 'products.product.sold_out' | t | json }},
           unavailable: {{ 'products.product.unavailable' | t | json }},
-          add_to_cart: {{ 'products.product.add_to_cart' | t | json }},
           card_add_size: {{ 'products.card.add_size' | t | json }},
           card_size_sold_out: {{ 'products.card.size_sold_out' | t | json }},
           results_count: {{ 'templates.search.results_count' | t | json }},
           products_loaded_one: {{ 'general.pagination.loaded_one' | t | json }},
           products_loaded_other: {{ 'general.pagination.loaded_other' | t | json }},
-          filters_updated: {{ 'accessibility.filters_updated' | t | json }},
           variant_updated: {{ 'accessibility.variant_updated' | t | json }},
-          pause: {{ 'accessibility.pause' | t | json }},
           close: {{ 'accessibility.close' | t | json }},
           quick_view: {{ 'accessibility.quick_view' | t | json }},
-          play: {{ 'accessibility.play' | t | json }},
           cart_updated: {{ 'cart.updated' | t | json }},
           cart_item_removed: {{ 'cart.item_removed' | t | json }},
           cart_quantity_limit: {{ 'cart.quantity_limit' | t | json }},

@@ -121,7 +121,6 @@
       "end": "Image last"
     },
     "ratio": {
-      "natural": "Natural",
       "portrait": "Portrait",
       "square": "Square",
       "landscape": "Landscape",
@@ -129,9 +128,6 @@
       "adapt": "Adapt to image",
       "tall": "Tall",
       "standard": "Standard"
-    },
-    "spacing": {
-      "none": "None"
     },
     "icon": {
       "none": "None",
@@ -493,8 +489,7 @@
         "card_info_alignment": {
           "label": "Info alignment",
           "options__start": "Left",
-          "options__center": "Center",
-          "info": "Hover reveal with Name left, price right always starts at the left."
+          "options__center": "Center"
         },
         "header_image": "Image",
         "card_gallery": {
@@ -870,9 +865,6 @@
         "show_button": {
           "label": "Show button",
           "info": "A button on the right for announcements with a link. When off, the announcement text itself is the link."
-        },
-        "button_style": {
-          "info": "Text with an arrow. Bars saved with the removed Primary or Secondary style use it too."
         }
       },
       "blocks": {
@@ -2732,9 +2724,6 @@
         },
         "color_scheme": {
           "info": "Colors the space around the blocks and the text when a block uses the color scheme text color."
-        },
-        "spacing": {
-          "info": "Space above or below the section, from the section spacing in theme settings."
         }
       },
       "blocks": {
