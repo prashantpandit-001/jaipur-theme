@@ -7,6 +7,22 @@ import { announce, t } from '@theme/utils';
 
 const openers = new WeakMap();
 
+/* Stylesheets marked data-deferred-style load as print media so they don't block the first paint,
+   then apply to the screen once loaded. The capture listener also covers links added later by the
+   theme editor or the Section Rendering API. */
+const DEFERRED_STYLE = 'link[data-deferred-style][media="print"]';
+document.addEventListener(
+  'load',
+  (event) => {
+    const link = event.target;
+    if (link instanceof HTMLLinkElement && link.matches(DEFERRED_STYLE)) link.media = 'all';
+  },
+  true
+);
+for (const link of document.querySelectorAll(DEFERRED_STYLE)) {
+  if (/** @type {HTMLLinkElement} */ (link).sheet) /** @type {HTMLLinkElement} */ (link).media = 'all';
+}
+
 /**
  * Opens a dialog by id and remembers which element opened it.
  * @param {string} id
