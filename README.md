@@ -9,7 +9,7 @@ with calm pastel color schemes, deep text colors and 4:5 product imagery.
 |---|---|---|
 | Mood | Bold and editorial | Calm, airy and luxurious |
 | Type | Bodoni Moda headings, DM Sans body | Cormorant light headings and accent, Jost body |
-| Product cards | Editorial style, second image on hover, quick view | Minimal style, size list, no quick add |
+| Product cards | Editorial style, second image on hover, quick view | Simple style, size list, no quick add |
 | Spacing | Tighter grid and page margins | Wider grid gaps, margins and section spacing |
 | Buttons and inputs | Slightly rounded | Square, underlined signup field |
 | Sale badge | Percentage | Text |
