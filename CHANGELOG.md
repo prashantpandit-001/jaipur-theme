@@ -34,3 +34,13 @@ First release.
 - Deferred section stylesheets are switched on by `theme.js` instead of inline `onload`
   handlers, with the same loading speed.
 - Rewrote the README and added merchant documentation in `docs/`.
+
+### Product cards
+- Smaller gallery arrows, with a new Arrow size setting (default Small); every size keeps a 44px tap area.
+- Size selector on image: hovering a size makes it bold instead of turning the bar black, and the
+  sizes wrap inside the bar on narrow cards. The bar uses the color scheme.
+- Hover reveal, On image: the details share the size bar's background, with a 1px line between
+  them, and fade in together.
+- Editorial: the sizes take the name's exact place and leave no gap under the name at rest.
+- Touch screens: every card style shows the name, price, sale badge and one row of swatches
+  (with a +N count); one Sizes button opens the sizes over the card, so nothing moves.

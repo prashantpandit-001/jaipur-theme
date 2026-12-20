@@ -115,6 +115,7 @@ Open them in the theme editor under **Theme settings** (the gear icon).
 | Show image gallery arrows | Needs products with 2 or more images. Arrows show on hover on desktop; on mobile, customers swipe and small dots show the position. | Default: On. Shown only when it applies |
 | Arrow style |  | Options: Long arrow, Chevron. Default: Long arrow. Shown only when it applies |
 | Show arrow background |  | Default: Off. Shown only when it applies |
+| Arrow size | Size of the arrow icon on the card images. Every size keeps a 44px tap area. | Options: Small, Medium, Large. Default: Small. Shown only when it applies |
 | Show second image on hover |  | Default: On. Shown only when it applies |
 | **Quick add** | | |
 | Quick add style | Size selector on image lists the sizes in a bar at the bottom of the image, and a click adds that size to the cart. Products without a size option show the quick add button instead. | Options: None, Quick view button, Size selector on image. Default: Quick view button. Shown only when it applies |
