@@ -2930,10 +2930,6 @@
           "info": "On every screen size."
         },
         "arrow_strip_gap": "Gap between arrows and strip",
-        "arrows_gap": {
-          "label": "Gap between arrows",
-          "info": "Each arrow keeps a 44px tap area, so the icons always have some space between them."
-        },
         "padding_left": "Left padding",
         "padding_right": "Right padding",
         "col1_align": "Column 1 alignment",
@@ -2949,7 +2945,13 @@
         "header_mobile": "Mobile layout (under 768px)",
         "stack_gap": "Gap between rows",
         "padding_block": "Top and bottom padding",
-        "padding_inline": "Left and right padding"
+        "padding_inline": "Left and right padding",
+        "mobile_image_width": {
+          "label": "Mobile image width",
+          "info": "Full width runs the main image from edge to edge of the screen. Text and buttons keep the page margins.",
+          "options__full": "Full width",
+          "options__inside": "Inside page margins"
+        }
       },
       "blocks": {
         "tab": {

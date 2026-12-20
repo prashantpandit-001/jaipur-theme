@@ -11,7 +11,8 @@
  *   looping. The details change at once; the image changes once it has loaded (the neighbours
  *   load ahead), so it never flashes empty. A live region announces "Product 3 of 12: title".
  * - Variant picker: the chosen options pick the variant, sold-out values are disabled, and the
- *   price, the form's variant, the Add to cart button and the variant's image follow.
+ *   price, the form's variant, the Add to cart button and the variant's image follow. Swatch
+ *   options also update their "Color: value" label and their sold-out tooltips.
  * - Add to cart posts to the Ajax Cart API and fires the shared cart events (`theme:cart-add`,
  *   which opens the cart drawer, and `theme:cart-updated`).
  * - Theme editor: the section re-renders as a new element (connects again); selecting a tab
@@ -375,10 +376,21 @@ class ShopReady extends HTMLElement {
         const value = /** @type {HTMLInputElement | HTMLOptionElement} */ (control).value;
         const usable = variants.some((v) => v.available && sharesStart(v, i) && v.options[i] === value);
         /** @type {HTMLInputElement | HTMLOptionElement} */ (control).disabled = !usable && value !== selected[i];
-        if (control instanceof HTMLInputElement) control.checked = value === selected[i];
+        if (control instanceof HTMLInputElement) {
+          control.checked = value === selected[i];
+          // Swatch tooltips name the value and say when it is sold out.
+          const swatch = /** @type {HTMLElement | null} */ (control.nextElementSibling);
+          if (swatch?.classList.contains('shop-ready__swatch')) {
+            swatch.title = (control.disabled ? swatch.dataset.titleSold : swatch.dataset.title) || '';
+          }
+        }
       }
       const select = option.querySelector('select');
       if (select) select.value = selected[i];
+      // Swatch options name the chosen value next to the option name ("Color: Terracotta").
+      const label = option.querySelector('[data-selected-label]');
+      const checked = /** @type {HTMLInputElement | null} */ (option.querySelector('input:checked'));
+      if (label && checked?.dataset.label) label.textContent = checked.dataset.label;
     });
 
     const variant = variants.find((v) => v.options.every((value, i) => value === selected[i]));

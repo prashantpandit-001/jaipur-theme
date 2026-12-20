@@ -6,7 +6,8 @@
     4. a strip of three thumbnail slots (previous, active, next product) with its arrows
   Column widths are relative weights, gaps and padding are settings, and each column has its own
   vertical alignment. Tablets and phones stack heading, details, tabs, image and a horizontal strip,
-  with their own spacing.
+  with their own spacing; on phones the image runs edge to edge unless Mobile image width is set to
+  Inside page margins.
   Markup is grouped by column; each tab has one group per column, joined by data-tab-group. The
   details group is the tab panel. Every tab and product is rendered here, so the first tab works
   without JavaScript (other tabs show as links). <shop-ready> (assets/shop-ready.js) only switches
@@ -94,13 +95,12 @@
   <script src="{{ 'shop-ready.js' | asset_url }}" type="module"></script>
 
   <div
-    class="shop-ready shop-ready--align-{{ s.alignment | default: 'start' }}{% if s.image_ratio == 'adapt' or fixed_ratio == nil %} shop-ready--adapt{% endif %}{% if s.image_transition == 'quick' %} shop-ready--fade{% endif %} color-{{ s.color_scheme }}"
+    class="shop-ready shop-ready--align-{{ s.alignment | default: 'start' }}{% if s.image_ratio == 'adapt' or fixed_ratio == nil %} shop-ready--adapt{% endif %}{% if s.image_transition == 'quick' %} shop-ready--fade{% endif %}{% unless s.mobile_image_width == 'inside' %} shop-ready--mobile-full{% endunless %} color-{{ s.color_scheme }}"
     style="
       --shop-ready-columns: minmax(0, {{ w1 }}fr) {{ s.gap_1 }}px minmax(0, {{ w2 }}fr) {{ s.gap_2 }}px minmax(0, {{ w3 }}fr) {{ s.gap_3 }}px minmax(0, {{ w4 }}fr);
       --shop-ready-row-gap: {{ s.row_gap }}px;
       --shop-ready-thumb-gap: {{ s.thumb_gap }}px;
       --shop-ready-arrow-strip-gap: {{ s.arrow_strip_gap }}px;
-      --shop-ready-arrows-gap: {{ s.arrows_gap }}px;
       --shop-ready-padding-top: {{ s.padding_top }}px;
       --shop-ready-padding-bottom: {{ s.padding_bottom }}px;
       --shop-ready-padding-left: {{ s.padding_left }}px;
@@ -213,7 +213,9 @@
                   else
                     assign sizes = sizes | append: 'calc(100vw - ' | append: s.tablet_padding_inline | append: 'px - ' | append: s.tablet_padding_inline | append: 'px), '
                   endif
-                  if mobile_px < mobile_column
+                  if s.mobile_image_width != 'inside'
+                    assign sizes = sizes | append: '100vw'
+                  elsif mobile_px < mobile_column
                     assign sizes = sizes | append: mobile_px | append: 'px'
                   else
                     assign sizes = sizes | append: 'calc(100vw - ' | append: s.mobile_padding_inline | append: 'px - ' | append: s.mobile_padding_inline | append: 'px)'
@@ -745,17 +747,6 @@
     },
     {
       "type": "range",
-      "id": "arrows_gap",
-      "min": 0,
-      "max": 120,
-      "step": 4,
-      "unit": "px",
-      "label": "t:sections.shop_ready.settings.arrows_gap.label",
-      "info": "t:sections.shop_ready.settings.arrows_gap.info",
-      "default": 0
-    },
-    {
-      "type": "range",
       "id": "padding_top",
       "min": 0,
       "max": 120,
@@ -905,6 +896,23 @@
       "unit": "px",
       "label": "t:sections.shop_ready.settings.padding_inline",
       "default": 16
+    },
+    {
+      "type": "select",
+      "id": "mobile_image_width",
+      "label": "t:sections.shop_ready.settings.mobile_image_width.label",
+      "info": "t:sections.shop_ready.settings.mobile_image_width.info",
+      "options": [
+        {
+          "value": "full",
+          "label": "t:sections.shop_ready.settings.mobile_image_width.options__full"
+        },
+        {
+          "value": "inside",
+          "label": "t:sections.shop_ready.settings.mobile_image_width.options__inside"
+        }
+      ],
+      "default": "full"
     }
   ],
   "blocks": [

@@ -4,6 +4,10 @@
   tab is rendered; <shop-ready> (assets/shop-ready.js) shows the active one and keeps its variant
   in step. Without JavaScript the form posts to /cart/add with the variant chosen in a plain
   dropdown (the picker needs JavaScript to match options to a variant).
+  Color options (named like the theme's Color option name, Color or Colour) and options whose
+  values have swatches show as swatches through snippets/swatch.liquid, in the theme's Swatch
+  style (Theme settings > Swatches). A value with no swatch uses its name as a CSS color when it is
+  one, and shows as a text button otherwise. Other options follow picker_style.
 
   @param {product} product - The product
   @param {string} form_id - Unique id for the product form
@@ -23,6 +27,17 @@
     assign money_with_code = false
   endif
   assign widths = '360,540,720,900,1080,1296,1512,1728,2048' | split: ','
+
+  assign color_name = settings.color_option_name | downcase | strip
+  assign swatch_shape = 'circle'
+  assign swatch_kind = 'color'
+  if settings.swatch_style == 'square'
+    assign swatch_shape = 'square'
+  elsif settings.swatch_style == 'variant_image'
+    assign swatch_kind = 'image'
+  endif
+  # CSS color names: a value without a swatch is painted with its own name only when it is one.
+  assign css_colors = 'aliceblue,antiquewhite,aqua,aquamarine,azure,beige,bisque,black,blanchedalmond,blue,blueviolet,brown,burlywood,cadetblue,chartreuse,chocolate,coral,cornflowerblue,cornsilk,crimson,cyan,darkblue,darkcyan,darkgoldenrod,darkgray,darkgreen,darkgrey,darkkhaki,darkmagenta,darkolivegreen,darkorange,darkorchid,darkred,darksalmon,darkseagreen,darkslateblue,darkslategray,darkslategrey,darkturquoise,darkviolet,deeppink,deepskyblue,dimgray,dimgrey,dodgerblue,firebrick,floralwhite,forestgreen,fuchsia,gainsboro,ghostwhite,gold,goldenrod,gray,green,greenyellow,grey,honeydew,hotpink,indianred,indigo,ivory,khaki,lavender,lavenderblush,lawngreen,lemonchiffon,lightblue,lightcoral,lightcyan,lightgoldenrodyellow,lightgray,lightgreen,lightgrey,lightpink,lightsalmon,lightseagreen,lightskyblue,lightslategray,lightslategrey,lightsteelblue,lightyellow,lime,limegreen,linen,magenta,maroon,mediumaquamarine,mediumblue,mediumorchid,mediumpurple,mediumseagreen,mediumslateblue,mediumspringgreen,mediumturquoise,mediumvioletred,midnightblue,mintcream,mistyrose,moccasin,navajowhite,navy,oldlace,olive,olivedrab,orange,orangered,orchid,palegoldenrod,palegreen,paleturquoise,palevioletred,papayawhip,peachpuff,peru,pink,plum,powderblue,purple,rebeccapurple,red,rosybrown,royalblue,saddlebrown,salmon,sandybrown,seagreen,seashell,sienna,silver,skyblue,slateblue,slategray,slategrey,snow,springgreen,steelblue,tan,teal,thistle,tomato,turquoise,violet,wheat,white,whitesmoke,yellow,yellowgreen' | split: ','
 -%}
 <div
   class="shop-ready__product"
@@ -41,8 +56,83 @@
     {%- else -%}
       <div class="shop-ready__picker shop-ready__picker--{{ picker_style }}">
         {%- for option in product.options_with_values -%}
-          {%- assign option_index = forloop.index0 -%}
-          {%- if picker_style == 'dropdown' -%}
+          {%- liquid
+            assign option_index = forloop.index0
+            assign option_key = option.name | downcase | strip
+            assign as_swatches = false
+            if option_key == color_name or option_key == 'color' or option_key == 'colour'
+              assign as_swatches = true
+            else
+              for value in option.values
+                if value.swatch
+                  assign as_swatches = true
+                  break
+                endif
+              endfor
+            endif
+          -%}
+          {%- if as_swatches -%}
+            <fieldset class="shop-ready__option shop-ready__option--swatch shop-ready__option--{{ swatch_shape }}">
+              <legend class="shop-ready__option-name caption" data-selected-label>
+                {{- 'sections.shop_ready.option_selected' | t: option: option.name, value: option.selected_value -}}
+              </legend>
+              <div class="shop-ready__values">
+                {%- for value in option.values -%}
+                  {%- liquid
+                    assign input_id = form_id | append: '-option-' | append: option_index | append: '-' | append: forloop.index
+                    assign selected_text = 'sections.shop_ready.option_selected' | t: option: option.name, value: value.name
+                    assign sold_text = 'sections.shop_ready.swatch_sold_out' | t: value: value.name
+                    # The translation filter escapes the names it inserts, so these are safe in attributes.
+                    assign painted = false
+                    if value.swatch.color or value.swatch.image
+                      assign painted = true
+                    else
+                      assign css_name = value.name | downcase | remove: ' '
+                      if css_colors contains css_name
+                        assign painted = true
+                      endif
+                    endif
+                  -%}
+                  <input
+                    type="radio"
+                    class="shop-ready__value-input visually-hidden"
+                    id="{{ input_id }}"
+                    name="{{ form_id }}-option-{{ option_index }}"
+                    value="{{ value | escape }}"
+                    data-option="{{ option_index }}"
+                    data-label="{{ selected_text }}"
+                    {% if value.selected %}
+                      checked
+                    {% endif %}
+                    {% unless value.available %}
+                      disabled
+                    {% endunless %}
+                  >
+                  <label
+                    class="shop-ready__swatch"
+                    for="{{ input_id }}"
+                    title="{% if value.available %}{{ value | escape }}{% else %}{{ sold_text }}{% endif %}"
+                    data-title="{{ value | escape }}"
+                    data-title-sold="{{ sold_text }}"
+                  >
+                    {%- if swatch_kind == 'image' or painted -%}
+                      {%- render 'swatch',
+                        product: product,
+                        value: value,
+                        position: option.position,
+                        style: swatch_kind,
+                        shape: swatch_shape,
+                        width: 96
+                      -%}
+                    {%- else -%}
+                      <span class="swatch-text" aria-hidden="true">{{ value | escape }}</span>
+                    {%- endif -%}
+                    <span class="visually-hidden">{{ value | escape }}</span>
+                  </label>
+                {%- endfor -%}
+              </div>
+            </fieldset>
+          {%- elsif picker_style == 'dropdown' -%}
             <div class="shop-ready__option">
               <label class="shop-ready__option-name caption" for="{{ form_id }}-option-{{ option_index }}">
                 {{- option.name | escape -}}

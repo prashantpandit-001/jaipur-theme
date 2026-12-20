@@ -43,6 +43,8 @@
   min-inline-size: 0;
 }
 
+/* Stacked order only. Grid placement (grid-column, grid-row, align-self) lives in the desktop
+   media query, so none of it reaches tablets or phones. */
 .shop-ready__col--info {
   order: 0;
 }
@@ -164,7 +166,7 @@
   box-shadow: inset 0 0 0 1px var(--color-foreground);
 }
 
-.shop-ready__value-input:focus-visible + .shop-ready__value {
+.shop-ready__value-input:focus-visible + :is(.shop-ready__value, .shop-ready__swatch) {
   outline: 1px solid var(--color-foreground);
   outline-offset: 3px;
 }
@@ -175,6 +177,81 @@
   color: var(--color-muted);
   text-decoration: line-through;
   cursor: not-allowed;
+}
+
+/* Swatches: the theme's swatch (snippets/swatch.liquid, .swatch in base.css) at the product
+   page's size, a 32px swatch in a 44px tap area. The selected value gets a ring in the text color;
+   a sold-out value keeps its color and gets a diagonal line. A value with no swatch shows its name
+   as a text button. */
+.shop-ready__swatch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: border-color var(--hover-duration) var(--motion-ease);
+}
+
+.shop-ready__swatch .swatch {
+  inline-size: 2rem;
+  block-size: 2rem;
+}
+
+.shop-ready__swatch:hover {
+  border-color: var(--color-muted);
+}
+
+.shop-ready__value-input:checked + .shop-ready__swatch {
+  border-color: var(--color-foreground);
+}
+
+.shop-ready__value-input:disabled + .shop-ready__swatch {
+  cursor: not-allowed;
+}
+
+.shop-ready__value-input:disabled + .shop-ready__swatch::after {
+  content: '';
+  position: absolute;
+  inset: 50% 0.25rem auto;
+  block-size: 1px;
+  background-color: var(--color-foreground);
+  transform: rotate(-45deg);
+}
+
+.shop-ready__option--square :is(.shop-ready__swatch, .swatch) {
+  border-radius: 0;
+}
+
+.shop-ready__swatch:has(.swatch-text) {
+  inline-size: auto;
+  min-inline-size: 2.75rem;
+  padding-inline: 1rem;
+  border-color: var(--color-border);
+  border-radius: var(--radius-button);
+  font-size: var(--text-s);
+  line-height: var(--line-height-body);
+}
+
+.shop-ready__swatch:has(.swatch-text):hover {
+  border-color: var(--color-foreground);
+}
+
+.shop-ready__value-input:checked + .shop-ready__swatch:has(.swatch-text) {
+  box-shadow: inset 0 0 0 1px var(--color-foreground);
+}
+
+.shop-ready__value-input:disabled + .shop-ready__swatch:has(.swatch-text) {
+  border-style: dashed;
+  color: var(--color-muted);
+  text-decoration: line-through;
+}
+
+.shop-ready__value-input:disabled + .shop-ready__swatch:has(.swatch-text)::after {
+  content: none;
 }
 
 .shop-ready__select {
@@ -330,6 +407,24 @@
   opacity: 0.18;
 }
 
+/* Phones, Mobile image width Full width: the image runs edge to edge (the column takes back the
+   section's side padding). Its height follows the image's ratio, up to the screen less the header;
+   with Adapt to image a taller image is shown whole inside that height. */
+@media (max-width: 767px) {
+  .shop-ready--mobile-full .shop-ready__col--media {
+    margin-inline: calc(-1 * var(--shop-ready-mobile-padding-inline));
+  }
+
+  .shop-ready--mobile-full .shop-ready__stage {
+    block-size: auto;
+  }
+
+  .shop-ready--mobile-full .shop-ready__frame {
+    inline-size: 100%;
+    max-block-size: calc(var(--shop-ready-viewport) - var(--header-height, 0px));
+  }
+}
+
 /* ---------- Thumbnail strip ---------- */
 /* The strip scrolls natively and snaps one slot at a time; it shows three slots. Phones and
    tablets: a third of the width each, at most a 190px tall slot. */
@@ -427,8 +522,9 @@
 }
 
 /* ---------- Arrows ---------- */
-/* Phones and tablets: small blurred buttons over the strip's start and end edges, centered on the
-   images. Every button keeps a 44px tap area. The icons point right and are turned here. */
+/* Phones and tablets: buttons over the strip's start and end edges, centered on the images. Every
+   button keeps a 44px tap area. The icons point right and are turned here. Phones show the plain
+   icon; tablets add a small blurred circle behind it. */
 .shop-ready__arrows {
   position: absolute;
   inset-block: 0 var(--shop-ready-marker);
@@ -458,19 +554,6 @@
   transition: opacity var(--hover-duration) var(--motion-ease);
 }
 
-.shop-ready__arrow::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  margin: auto;
-  inline-size: calc(var(--shop-ready-arrow-size) + 0.75rem);
-  block-size: calc(var(--shop-ready-arrow-size) + 0.75rem);
-  border-radius: 50%;
-  background-color: rgb(var(--color-background-rgb) / 0.7);
-  backdrop-filter: blur(6px);
-}
-
 .shop-ready__arrow:hover:not(:disabled) {
   opacity: 0.6;
 }
@@ -494,6 +577,14 @@
   transform: none;
 }
 
+/* Phones: the plain icon sits over product photos, which can be as dark as the icon. A soft halo
+   in the scheme's background color keeps it readable on any photo, without a shape behind it. */
+@media (max-width: 767px) {
+  .shop-ready__arrow svg {
+    filter: drop-shadow(0 0 2px rgb(var(--color-background-rgb) / 0.9));
+  }
+}
+
 /* ---------- Tablet ---------- */
 @media (min-width: 768px) {
   .shop-ready {
@@ -510,6 +601,19 @@
 
   .shop-ready__layout {
     gap: var(--shop-ready-tablet-gap);
+  }
+
+  .shop-ready__arrow::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    margin: auto;
+    inline-size: calc(var(--shop-ready-arrow-size) + 0.75rem);
+    block-size: calc(var(--shop-ready-arrow-size) + 0.75rem);
+    border-radius: 50%;
+    background-color: rgb(var(--color-background-rgb) / 0.7);
+    backdrop-filter: blur(6px);
   }
 }
 
@@ -602,7 +706,6 @@
     position: static;
     flex: none;
     flex-direction: column;
-    gap: var(--shop-ready-arrows-gap);
     inline-size: auto;
     margin: 0;
     transform: translateY(calc(var(--shop-ready-marker) / -2));
@@ -641,6 +744,7 @@
 @media (prefers-reduced-motion: reduce) {
   .shop-ready__tab--tertiary > span,
   .shop-ready__value,
+  .shop-ready__swatch,
   .shop-ready__arrow {
     transition: none;
   }

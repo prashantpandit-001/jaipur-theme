@@ -61,6 +61,7 @@ These rules apply to every change in this repository. Read them before editing.
   `poster-media.js`, `quantity-stepper.js`, `search-suggestions.js`, `viewed-products.js`, `shop-ready.js`, `shop-ready-product.liquid`, `shop-card.liquid`);
   arrow icons come from the existing `snippets/icon-arrow-chevron.liquid` and `snippets/icon-arrow-long.liquid`
   (24 x 24, 1.5px stroke in currentColor; rotate them with CSS for other directions);
+  swatches always come from `snippets/swatch.liquid` and `.swatch` in base.css, shaped by the Swatch style theme setting;
   component classes include `buy-actions`, `cart-line`, `shipping-goal`, `gallery-frame`, `stepper`;
   element ids are kebab-case; the main landmark is `#main-content`; the page container is `.site-width`.
   Before adding a name, check it does not match the private reports in ./reference/.

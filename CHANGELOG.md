@@ -49,6 +49,14 @@ First release.
 - Arrow style offers Chevron and Long arrow, using the theme's existing arrow icons. The circled
   chevron, Arrow size and Minimum height settings are removed.
 - The empty slots at the ends of the thumbnail strip are fully invisible in dark color schemes.
+- Color options show as swatches, the same as on the product page and in the theme's Swatch
+  style (circle, square or variant image), with the chosen color named next to the option
+  ("Color: Ivory"). A color without a swatch uses its name when it is a CSS color, and shows as a
+  text button otherwise. Sold-out colors get a diagonal line and say so in their tooltip.
+- On phones the main image runs edge to edge (new Mobile image width setting: Full width or
+  Inside page margins), and the thumbnail arrows are plain icons with no circle behind them.
+- The Gap between arrows setting is removed (the section is at the 40-setting limit); each arrow
+  keeps its 44px tap area.
 - Both presets include the section: Jaipur with chevrons and primary buttons, Udaipur with long
   arrows, text-style buttons and more space.
 
