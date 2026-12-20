@@ -29,8 +29,13 @@ function getDialog() {
 
 class QuickAddButton extends HTMLElement {
   connectedCallback() {
+    this.abort = new AbortController();
     this.button = this.querySelector('button[data-product-url]');
-    this.button?.addEventListener('click', () => this.open());
+    this.button?.addEventListener('click', () => this.open(), { signal: this.abort.signal });
+  }
+
+  disconnectedCallback() {
+    this.abort?.abort();
   }
 
   async open() {

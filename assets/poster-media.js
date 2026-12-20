@@ -4,8 +4,13 @@
  */
 class PosterMedia extends HTMLElement {
   connectedCallback() {
+    this.abort = new AbortController();
     this.trigger = this.querySelector('[data-deferred-trigger]');
-    this.trigger?.addEventListener('click', () => this.load(), { once: true });
+    this.trigger?.addEventListener('click', () => this.load(), { once: true, signal: this.abort.signal });
+  }
+
+  disconnectedCallback() {
+    this.abort?.abort();
   }
 
   load() {
