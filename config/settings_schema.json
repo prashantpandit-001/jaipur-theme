@@ -1006,6 +1006,19 @@
         "visible_if": "{{ settings.card_layout != 'hover_reveal' }}"
       },
       {
+        "type": "select",
+        "id": "card_arrow_size",
+        "label": "t:labels.arrow_size",
+        "info": "t:settings_schema.product_cards.settings.card_arrow_size.info",
+        "options": [
+          { "value": "small", "label": "t:options.size.s" },
+          { "value": "medium", "label": "t:options.size.m" },
+          { "value": "large", "label": "t:options.size.l" }
+        ],
+        "default": "small",
+        "visible_if": "{{ settings.card_layout != 'hover_reveal' }}"
+      },
+      {
         "type": "checkbox",
         "id": "card_show_secondary_image",
         "label": "t:settings_schema.product_cards.settings.card_show_secondary_image.label",

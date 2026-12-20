@@ -1,7 +1,8 @@
 {%- doc -%}
-  Color swatches for the Hover reveal and Editorial product cards (snippets/shop-card.liquid).
+  Color swatches for the product card (snippets/shop-card.liquid), in every card style.
   Each swatch is a button: hover previews the color's image, a click selects it (shop-card.js).
-  Colors past the maximum show as a count, such as +2.
+  Colors past the maximum show as a count, such as +2. On touch screens the row below the price
+  stays on one line: shop-card.js hides the swatches that do not fit and counts them in.
 
   @param {product} product - The product
   @param {product_option_value[]} option - The color option, from product.options_with_values
@@ -15,6 +16,7 @@
   role="group"
   aria-label="{{ 'products.card.colors' | t: count: option.values.size }}"
   data-card-swatches
+  data-total="{{ option.values.size }}"
 >
   {%- for value in option.values limit: max -%}
     <button
@@ -27,11 +29,9 @@
       {%- render 'swatch', product: product, value: value, position: option.position, style: kind, shape: shape, width: 64, text_fallback: false -%}
     </button>
   {%- endfor -%}
-  {%- if option.values.size > max -%}
-    {%- assign more = option.values.size | minus: max -%}
-    <span class="card__swatch-more caption">
-      <span aria-hidden="true">+{{ more }}</span>
-      <span class="visually-hidden">{{ 'products.card.more_colors' | t: count: more }}</span>
-    </span>
-  {%- endif -%}
+  {%- assign more = option.values.size | minus: max | at_least: 0 -%}
+  <span class="card__swatch-more caption"{% if more == 0 %} hidden{% endif %} data-card-swatch-more>
+    <span aria-hidden="true" data-count>+{{ more }}</span>
+    <span class="visually-hidden" data-label>{{ 'products.card.more_colors' | t: count: more }}</span>
+  </span>
 </div>

@@ -625,6 +625,9 @@
           "label": "Name and price layout",
           "options__split": "Name left, price right",
           "options__stacked": "Name, then price below"
+        },
+        "card_arrow_size": {
+          "info": "Size of the arrow icon on the card images. Every size keeps a 44px tap area."
         }
       }
     },

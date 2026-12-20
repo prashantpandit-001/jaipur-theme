@@ -11,9 +11,10 @@
     and price below the image instead.
   - Editorial: name and price side by side with a subtitle; on hover swatches and image arrows
     show on the image and the size list takes the name's place.
-  Hover only exists on devices with a mouse. On touch screens the name and price always show,
-  images swipe and a button opens the size list (Hover reveal: the swatches and sizes;
-  Editorial: swatches sit on the image).
+  Hover only exists on devices with a mouse. On touch screens every style shows the name, price
+  and sale badge, and the color swatches in one row below the price; images swipe, and one Sizes
+  button opens the sizes over the card (on the image, or in the name's place on Editorial), so
+  nothing below moves.
   In every style a size is a button that adds that size to the cart (snippets/card-sizes.liquid).
   The <shop-card> element (assets/shop-card.js) adds the image gallery, color swatches, the
   size toggle and size quick add; sections that render cards load that module.
@@ -223,19 +224,11 @@
     endcapture
   endif
 
-  # Touch screens: a button opens the sizes (Hover reveal: the swatches and sizes).
-  assign toggle_label = 'products.card.show_sizes' | t
-  assign show_toggle = show_sizes
-  if layout == 'hover_reveal'
-    if show_swatches
-      assign show_toggle = true
-      assign toggle_label = 'products.card.show_options' | t
-    endif
-  endif
+  # Touch screens: one button opens the sizes; the swatches always show below the price.
   capture sizes_toggle
-    if show_toggle
+    if show_sizes
       echo '<button type="button" class="card__sizes-toggle caption" aria-expanded="false" data-card-sizes-toggle hidden>'
-      echo toggle_label
+      echo 'products.card.show_sizes' | t
       echo '</button>'
     endif
   endcapture
@@ -303,7 +296,7 @@
             endcapture
           endif
         -%}
-        <div class="card__arrows{% if settings.card_arrow_background %} card__arrows--background{% endif %}">
+        <div class="card__arrows card__arrows--{{ settings.card_arrow_size | default: 'small' }}{% if settings.card_arrow_background %} card__arrows--background{% endif %}">
           <button
             type="button"
             class="card__arrow card__arrow--prev"
@@ -368,7 +361,7 @@
 
       {%- if layout == 'hover_reveal' -%}
         {%- if show_sizes -%}
-          {% render 'card-sizes', product: product, option: size_option, color: current_color, color_index: color_index, class: 'card__reveal-bar card__options' %}
+          {% render 'card-sizes', product: product, option: size_option, color: current_color, color_index: color_index, class: 'card__reveal-bar' %}
         {%- endif -%}
         <span class="card__frame" aria-hidden="true"></span>
       {%- endif -%}
@@ -386,7 +379,7 @@
           {% render 'price', product: product %}
         </div>
         {%- if show_swatches -%}
-          {% render 'card-swatches', product: product, option: color_option, kind: swatch_kind, shape: swatch_shape, max: swatch_max, class: 'card__swatches--below card__reveal card__options' %}
+          {% render 'card-swatches', product: product, option: color_option, kind: swatch_kind, shape: swatch_shape, max: swatch_max, class: 'card__swatches--below card__reveal' %}
         {%- endif -%}
         {{- sizes_toggle -}}
       </div>
@@ -401,6 +394,9 @@
           {%- endif -%}
         </div>
         {% render 'price', product: product %}
+        {%- if show_swatches -%}
+          {% render 'card-swatches', product: product, option: color_option, kind: swatch_kind, shape: swatch_shape, max: swatch_max, class: 'card__swatches--below card__swatches--touch' %}
+        {%- endif -%}
         {%- if subtitle != blank -%}
           <p class="card__subtitle caption">{{ subtitle | escape }}</p>
         {%- endif -%}
@@ -420,27 +416,8 @@
       {% render 'price', product: product %}
 
       {%- if show_swatches -%}
-        <div
-          class="card__swatches card__swatches--{{ settings.card_swatch_size }} card__swatches--{{ swatch_kind }} card__swatches--{{ swatch_shape }}"
-          role="group"
-          aria-label="{{ 'products.card.colors' | t: count: color_option.values.size }}"
-          data-card-swatches
-        >
-          {%- for value in color_option.values limit: 6 -%}
-            <button
-              type="button"
-              class="card__swatch"
-              aria-pressed="false"
-              aria-label="{{ value.name | escape }}"
-              data-color="{{ value.name | escape }}"
-            >
-              {%- render 'swatch', product: product, value: value, position: color_option.position, style: swatch_kind, shape: swatch_shape, width: 64, text_fallback: false -%}
-            </button>
-          {%- endfor -%}
-          {%- if color_option.values.size > 6 -%}
-            <span class="card__swatch-more caption">+{{ color_option.values.size | minus: 6 }}</span>
-          {%- endif -%}
-        </div>
+        {%- assign swatch_class = 'card__swatches--' | append: settings.card_swatch_size -%}
+        {% render 'card-swatches', product: product, option: color_option, kind: swatch_kind, shape: swatch_shape, max: swatch_max, class: swatch_class %}
       {%- endif -%}
 
       {%- if show_sizes and quick_add != 'size_bar' -%}

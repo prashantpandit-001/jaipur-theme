@@ -7,6 +7,8 @@
  *   other images wait until a color is chosen.
  * - Color swatches: hovering previews a color, a click selects it. The image shows the
  *   color's images and the card links gain ?variant=. Colors without images change nothing.
+ *   A swatch row kept on one line (below the price on touch screens, Hover reveal details)
+ *   hides the swatches that do not fit and adds them to its +N count.
  * - Sizes (every card style, snippets/card-sizes.liquid): each size is a submit button for
  *   the matching variant in the color being hovered, else the selected color, else the first
  *   available color. Sold-out sizes are disabled. A click adds the size through the Ajax Cart
@@ -88,16 +90,24 @@ class ShopCard extends HTMLElement {
       group.addEventListener('pointerleave', () => this.showColor(this.hoverColor ?? this.color), { signal, passive: true });
     }
 
+    const rows = this.swatchGroups.filter((group) => !group.classList.contains('card__swatches--corner'));
+    if (rows.length && 'ResizeObserver' in window) {
+      const fit = () => rows.forEach((row) => this.fitSwatches(/** @type {HTMLElement} */ (row)));
+      this.swatchObserver = new ResizeObserver(fit);
+      rows.forEach((row) => this.swatchObserver?.observe(row));
+      MOUSE.addEventListener('change', fit, { signal });
+    }
+
     // Leaving the card ends a hover preview: the image and the sizes return to the selected color.
     if (this.swatchGroups.length) {
       this.addEventListener('pointerleave', () => this.endPreview(), { signal, passive: true });
     }
 
-    // The touch button opens the sizes (and, on Hover reveal cards, the swatches below the price).
-    const controlled = /** @type {HTMLElement[]} */ ([...this.querySelectorAll('.card__options, [data-card-size-form]')]);
-    if (this.sizesToggle && controlled.length) {
-      for (const element of controlled) element.id ||= `CardOptions-${++uid}`;
-      this.sizesToggle.setAttribute('aria-controls', controlled.map((element) => element.id).join(' '));
+    // The touch button opens the sizes.
+    if (this.sizesToggle && this.sizeForm) {
+      // getAttribute: on a form, .id returns the controls named "id" (the size buttons).
+      if (!this.sizeForm.getAttribute('id')) this.sizeForm.setAttribute('id', `CardSizes-${++uid}`);
+      this.sizesToggle.setAttribute('aria-controls', this.sizeForm.getAttribute('id') || '');
       this.sizesToggle.hidden = false;
       this.sizesToggle.addEventListener('click', () => this.toggleSizes(), { signal });
     }
@@ -126,6 +136,39 @@ class ShopCard extends HTMLElement {
     this.abort?.abort();
     this.observer?.disconnect();
     this.liftObserver?.disconnect();
+    this.swatchObserver?.disconnect();
+  }
+
+  /**
+   * One-line swatch rows: shows every swatch, then hides them from the end until the row fits,
+   * and writes the number left out (including colors past the maximum) into the +N count.
+   * Rows that wrap, or that are not shown, keep every swatch.
+   * @param {HTMLElement} row
+   */
+  fitSwatches(row) {
+    const swatches = /** @type {HTMLElement[]} */ ([...row.querySelectorAll('.card__swatch')]);
+    const more = /** @type {HTMLElement|null} */ (row.querySelector('[data-card-swatch-more]'));
+    const total = Number(row.dataset.total) || swatches.length;
+    let shown = swatches.length;
+    const count = () => {
+      const extra = total - shown;
+      if (!more) return;
+      more.hidden = extra < 1;
+      const number = more.querySelector('[data-count]');
+      const label = more.querySelector('[data-label]');
+      if (number) number.textContent = `+${extra}`;
+      if (label) label.textContent = t('card_more_colors', { count: extra });
+    };
+    swatches.forEach((swatch) => {
+      swatch.hidden = false;
+    });
+    count();
+    if (!row.offsetParent || getComputedStyle(row).flexWrap !== 'nowrap') return;
+    while (shown > 1 && row.scrollWidth > row.clientWidth) {
+      shown -= 1;
+      swatches[shown].hidden = true;
+      count();
+    }
   }
 
   /**
@@ -371,7 +414,7 @@ class ShopCard extends HTMLElement {
 
   /* ---------- Sizes ---------- */
 
-  /** Touch screens: the button shows or hides the sizes (Hover reveal: the swatches and sizes). */
+  /** Touch screens: the button shows or hides the sizes. */
   toggleSizes() {
     if (!this.sizesToggle || !this.card) return;
     const open = this.sizesToggle.getAttribute('aria-expanded') !== 'true';
