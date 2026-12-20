@@ -226,6 +226,11 @@
   font-size: var(--text-xs);
 }
 
+/* Taller tap area for the small copyright links; padding on inline links doesn't move the line. */
+.footer__copyright a {
+  padding-block: 0.3125rem;
+}
+
 .footer__policies {
   display: flex;
   flex-wrap: wrap;
