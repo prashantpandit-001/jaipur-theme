@@ -298,6 +298,18 @@
     "blog_posts": {
       "no_blog": "Choose a blog to show its posts. This message shows in the theme editor only.",
       "empty_blog": "This blog has no posts yet. This message shows in the theme editor only."
+    },
+    "shop_ready": {
+      "tabs_label": "Featured looks",
+      "tab_fallback": "Tab {{ index }}",
+      "add_tab": "Add a tab and choose a collection to show products.",
+      "empty_tab": "Visitors do not see this tab: choose a collection with products. This note shows only in the theme editor.",
+      "shop_now": "Shop now",
+      "show_product": "Show {{ title }}",
+      "previous_product": "Previous product",
+      "next_product": "Next product",
+      "thumbnails_label": "Products in this look",
+      "collection_button": "Shop the collection"
     }
   },
   "localization": {

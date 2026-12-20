@@ -1,0 +1,339 @@
+/* Shop ready (sections/shop-ready.liquid). Each tab panel uses display: contents, so its
+   details, image, thumbnails and collection text sit directly in the layout grid.
+   Phones: tabs, image, details, a swipeable thumbnail strip, then the collection text.
+   Tablets: image beside the details and collection text, thumbnails below.
+   Desktop: details | image | tabs and collection text | vertical thumbnails. */
+.shop-ready__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'nav'
+    'media'
+    'info'
+    'thumbs'
+    'collection';
+  gap: var(--grid-row-gap) var(--grid-column-gap);
+  align-items: start;
+}
+
+.shop-ready__panel {
+  display: contents;
+}
+
+.shop-ready__panel[hidden],
+.shop-ready [data-look-item][hidden] {
+  display: none;
+}
+
+.shop-ready__nav {
+  grid-area: nav;
+  min-inline-size: 0;
+}
+
+.shop-ready__info {
+  grid-area: info;
+  min-inline-size: 0;
+}
+
+.shop-ready__media {
+  grid-area: media;
+  min-inline-size: 0;
+}
+
+.shop-ready__thumbs {
+  grid-area: thumbs;
+  min-inline-size: 0;
+}
+
+.shop-ready__collection {
+  grid-area: collection;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.25rem;
+  min-inline-size: 0;
+}
+
+.shop-ready__note {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+/* ---------- Tabs ---------- */
+/* The small padding (cancelled by the negative margin) keeps focus rings inside the row,
+   which scrolls sideways when the labels are long. */
+.shop-ready__tabs {
+  display: flex;
+  gap: 1.5rem;
+  margin: -0.375rem;
+  padding: 0.375rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.shop-ready__tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.shop-ready__tab {
+  position: relative;
+  flex: none;
+  min-block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-muted);
+  font-family: var(--font-heading-family);
+  font-style: var(--font-heading-style);
+  font-weight: var(--font-heading-weight);
+  font-size: var(--heading-s);
+  line-height: var(--line-height-heading);
+  letter-spacing: var(--heading-letter-spacing);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--hover-duration) var(--motion-ease);
+}
+
+.shop-ready__tab::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0.375rem;
+  block-size: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--hover-duration) var(--motion-ease);
+}
+
+.shop-ready__tab:hover,
+.shop-ready__tab[aria-selected='true'] {
+  color: var(--color-foreground);
+}
+
+.shop-ready__tab[aria-selected='true']::after {
+  transform: scaleX(1);
+}
+
+[dir='rtl'] .shop-ready__tab::after {
+  transform-origin: right;
+}
+
+/* Without JavaScript the tab buttons cannot switch: each collection shows as a link instead. */
+.shop-ready__fallback {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (scripting: none) {
+  .shop-ready__tabs {
+    display: none;
+  }
+}
+
+/* ---------- Product details ---------- */
+.shop-ready__product {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.shop-ready__title,
+.shop-ready__description {
+  margin: 0;
+}
+
+.shop-ready__description,
+.shop-ready__collection-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.shop-ready__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-block-start: 0.75rem;
+}
+
+.shop-ready__form {
+  display: contents;
+}
+
+.shop-ready__error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* ---------- Thumbnails ---------- */
+/* Phones and tablets: a horizontal strip that snaps; the previous and next buttons show on
+   desktop only, where the thumbnails stand in a column. */
+.shop-ready__thumb-list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 40%;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0 0 0.25rem;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+}
+
+.shop-ready__thumb-item {
+  scroll-snap-align: start;
+}
+
+.shop-ready__thumb {
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  color: var(--color-foreground);
+  cursor: pointer;
+}
+
+.shop-ready__thumb > img,
+.shop-ready__thumb > svg {
+  opacity: 0.72;
+  transition: opacity var(--hover-duration) var(--motion-ease);
+}
+
+.shop-ready__thumb:hover > img,
+.shop-ready__thumb:hover > svg,
+.shop-ready__thumb[aria-pressed='true'] > img,
+.shop-ready__thumb[aria-pressed='true'] > svg {
+  opacity: 1;
+}
+
+/* The active thumbnail is underlined. */
+.shop-ready__thumb::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2px;
+  background-color: var(--color-foreground);
+  transform: scaleX(0);
+  transition: transform var(--hover-duration) var(--motion-ease);
+}
+
+.shop-ready__thumb[aria-pressed='true']::after {
+  transform: scaleX(1);
+}
+
+.shop-ready__thumb:focus-visible {
+  outline-offset: -1px;
+}
+
+.shop-ready__step {
+  display: none;
+}
+
+/* ---------- Tablet ---------- */
+@media (min-width: 750px) {
+  .shop-ready__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas:
+      'nav nav'
+      'media info'
+      'media collection'
+      'thumbs thumbs';
+  }
+
+  .shop-ready__thumb-list {
+    grid-auto-columns: calc((100% - 2 * 0.75rem) / 3);
+  }
+}
+
+/* ---------- Desktop ---------- */
+@media (min-width: 990px) {
+  .shop-ready__layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 0.45fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas:
+      'info media nav thumbs'
+      'info media collection thumbs';
+  }
+
+  .shop-ready__info {
+    align-self: center;
+  }
+
+  .shop-ready__thumbs {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .shop-ready__thumb-list {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    inline-size: 100%;
+    padding: 0;
+    overflow: visible;
+    scroll-snap-type: none;
+  }
+
+  .shop-ready__step {
+    display: grid;
+    place-items: center;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    padding: 0;
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    background: none;
+    color: var(--color-foreground);
+    cursor: pointer;
+    transition: border-color var(--hover-duration) var(--motion-ease);
+  }
+
+  .shop-ready__step:hover {
+    border-color: var(--color-foreground);
+  }
+
+  /* The chevron points right: turned to point up and down. */
+  .shop-ready__step .icon-arrow {
+    inline-size: 1rem;
+    block-size: 1rem;
+    transform: rotate(-90deg);
+  }
+
+  .shop-ready__step--next .icon-arrow {
+    transform: rotate(90deg);
+  }
+}
+
+/* ---------- Motion ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .shop-ready [data-look-item]:not([hidden]) {
+    animation: shop-ready-fade var(--hover-duration) var(--motion-ease);
+  }
+
+  @keyframes shop-ready-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-ready__tab,
+  .shop-ready__tab::after,
+  .shop-ready__thumb > img,
+  .shop-ready__thumb > svg,
+  .shop-ready__thumb::after,
+  .shop-ready__step {
+    transition: none;
+  }
+}

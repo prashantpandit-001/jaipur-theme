@@ -12,7 +12,7 @@ First release.
 ### Added
 - Two presets: Jaipur (bold and editorial) and Udaipur (calm, airy and luxurious).
 - Home page sections: hero, slideshow, split banner, collection list, featured collection,
-  featured collection tabs, featured product, image with text, lookbook, multicolumn, testimonials,
+  featured collection tabs, shop ready (featured looks with tabs), featured product, image with text, lookbook, multicolumn, testimonials,
   scrolling text, video, rich text, collapsible content, email signup, blog posts, divider,
   custom section, custom Liquid and apps.
 - Product page: variant picker with swatches, buy buttons, size chart, pickup availability,

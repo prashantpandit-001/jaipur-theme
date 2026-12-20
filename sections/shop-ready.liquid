@@ -1,0 +1,459 @@
+{%- comment -%}
+  Shop ready: a "featured looks" showcase. Each tab block picks a collection; its first three
+  products become the looks. Desktop is four columns: the active product's details, its large
+  image, the tabs with the collection's description and button, and a vertical list of
+  thumbnails (the middle one starts active). Tablet uses two columns; phones stack the tabs,
+  image, details and a swipeable thumbnail strip.
+  Every tab, product and image is rendered here, so the first tab works without JavaScript
+  (other tabs are listed as links in <noscript>). <shop-ready> (assets/shop-ready.js) only
+  switches tabs and products and adds to the cart through the Ajax Cart API.
+{%- endcomment -%}
+{%- liquid
+  assign s = section.settings
+
+  assign ratio = s.image_ratio
+  unless ratio == 'square' or ratio == 'tall'
+    assign ratio = 'portrait'
+  endunless
+
+  # A tab shows on the storefront when its collection has products; in the theme editor every
+  # tab shows, with a note on the ones visitors will not see.
+  assign shown_count = 0
+  for block in section.blocks
+    if block.settings.collection.products_count > 0 or request.design_mode
+      assign shown_count = shown_count | plus: 1
+    endif
+  endfor
+
+  assign media_sizes = '(min-width: 990px) 36vw, (min-width: 750px) 50vw, 100vw'
+  assign thumb_sizes = '(min-width: 990px) 10vw, 40vw'
+  assign tabs_label = s.heading | strip_html | strip
+  if tabs_label == blank
+    assign tabs_label = 'sections.shop_ready.tabs_label' | t
+  endif
+-%}
+
+{%- if shown_count > 0 or request.design_mode -%}
+  {% render 'stylesheet', file: 'section-shop-ready.css', section: section %}
+  <script src="{{ 'shop-ready.js' | asset_url }}" type="module"></script>
+
+  <div
+    class="section shop-ready color-{{ s.color_scheme }}"
+    style="--space-top: {{ s.padding_top }}px; --space-bottom: {{ s.padding_bottom }}px;"
+  >
+    <div class="site-width">
+      {% render 'section-intro', section: section %}
+
+      <shop-ready class="shop-ready__layout">
+        {%- if section.blocks.size == 0 -%}
+          <p class="shop-ready__note">{{ 'sections.shop_ready.add_tab' | t }}</p>
+        {%- else -%}
+          <div class="shop-ready__nav">
+            <div class="shop-ready__tabs" role="tablist" aria-label="{{ tabs_label | escape }}">
+              {%- assign tab_number = 0 -%}
+              {%- for block in section.blocks -%}
+                {%- liquid
+                  unless block.settings.collection.products_count > 0 or request.design_mode
+                    continue
+                  endunless
+                  assign tab_number = tab_number | plus: 1
+                  assign label = block.settings.label | strip
+                  if label == blank
+                    assign label = block.settings.collection.title
+                  endif
+                  if label == blank
+                    assign label = 'sections.shop_ready.tab_fallback' | t: index: forloop.index
+                  endif
+                -%}
+                <button
+                  type="button"
+                  class="shop-ready__tab"
+                  id="shop-ready-tab-{{ section.id }}-{{ block.id }}"
+                  role="tab"
+                  aria-controls="shop-ready-panel-{{ section.id }}-{{ block.id }}"
+                  {% if tab_number == 1 %}
+                    aria-selected="true" tabindex="0"
+                  {% else %}
+                    aria-selected="false" tabindex="-1"
+                  {% endif %}
+                  {{ block.shopify_attributes }}
+                >
+                  {{- label | escape -}}
+                </button>
+              {%- endfor -%}
+            </div>
+
+            {%- comment -%}
+              No style tag in here: the theme editor re-renders sections with scripting off, which
+              turns noscript content into live markup.
+            {%- endcomment -%}
+            {%- if shown_count > 1 -%}
+              <noscript>
+                <ul class="shop-ready__fallback" role="list">
+                  {%- for block in section.blocks -%}
+                    {%- if block.settings.collection.products_count > 0 -%}
+                      <li>
+                        <a href="{{ block.settings.collection.url }}">
+                          {{- block.settings.label | default: block.settings.collection.title | escape -}}
+                        </a>
+                      </li>
+                    {%- endif -%}
+                  {%- endfor -%}
+                </ul>
+              </noscript>
+            {%- endif -%}
+          </div>
+
+          {%- assign tab_number = 0 -%}
+          {%- for block in section.blocks -%}
+            {%- liquid
+              unless block.settings.collection.products_count > 0 or request.design_mode
+                continue
+              endunless
+              assign tab_number = tab_number | plus: 1
+              assign b = block.settings
+              assign collection = b.collection
+              assign count = 0
+              if collection != blank
+                assign count = collection.products.size | at_most: 3
+              endif
+              # The middle product starts active (the first of two).
+              assign default_index = count | minus: 1 | at_least: 0 | divided_by: 2
+              assign is_first = false
+              if tab_number == 1
+                assign is_first = true
+              endif
+
+              assign description = b.description | strip
+              if description == blank and collection != blank
+                assign description = collection.description | strip_html | strip | truncatewords: 40
+              endif
+              assign button_label = b.button_label | strip
+              if button_label == blank
+                assign button_label = 'sections.shop_ready.collection_button' | t
+              endif
+            -%}
+            <div
+              class="shop-ready__panel"
+              id="shop-ready-panel-{{ section.id }}-{{ block.id }}"
+              role="tabpanel"
+              aria-labelledby="shop-ready-tab-{{ section.id }}-{{ block.id }}"
+              data-default="{{ default_index }}"
+              data-active="{{ default_index }}"
+              {% unless is_first %}
+                hidden
+              {% endunless %}
+            >
+              {%- if count == 0 -%}
+                <div class="shop-ready__info">
+                  <p class="shop-ready__note">{{ 'sections.shop_ready.empty_tab' | t }}</p>
+                </div>
+                <div class="shop-ready__media">
+                  <div class="media ratio-{{ ratio }}">
+                    {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                  </div>
+                </div>
+              {%- else -%}
+                <div class="shop-ready__info">
+                  {%- for item in collection.products limit: 3 -%}
+                    {%- assign look = forloop.index0 -%}
+                    <article
+                      class="shop-ready__product"
+                      data-look-item="{{ look }}"
+                      {% if look != default_index %}
+                        hidden
+                      {% endif %}
+                    >
+                      <h3 class="shop-ready__title heading-s">{{ item.title | escape }}</h3>
+                      {% render 'price', product: item %}
+                      {%- if s.show_description and item.description != blank -%}
+                        <p class="shop-ready__description text-{{ s.text_size }}">
+                          {{- item.description | strip_html | strip | truncate: 160 -}}
+                        </p>
+                      {%- endif -%}
+                      <div class="shop-ready__actions">
+                        {%- if s.show_add_to_cart -%}
+                          {%- if item.available == false -%}
+                            <button type="button" class="button button--secondary" disabled>
+                              <span>{{ 'products.product.sold_out' | t }}</span>
+                            </button>
+                          {%- elsif item.has_only_default_variant -%}
+                            {%- assign form_id = 'shop-ready-form-' | append: section.id | append: '-' | append: block.id | append: '-' | append: look -%}
+                            {%- form 'product', item, id: form_id, class: 'shop-ready__form', data-shop-ready-form: '' -%}
+                              <input type="hidden" name="id" value="{{ item.selected_or_first_available_variant.id }}">
+                              <input type="hidden" name="quantity" value="1">
+                              <button type="submit" class="button">
+                                <span>{{ 'products.product.add_to_cart' | t }}</span>
+                              </button>
+                              <p class="shop-ready__error caption" hidden data-error></p>
+                            {%- endform -%}
+                          {%- else -%}
+                            <a href="{{ item.url }}" class="button button--secondary">
+                              <span>{{ 'products.card.choose_options' | t }}</span>
+                            </a>
+                          {%- endif -%}
+                        {%- endif -%}
+                        <a href="{{ item.url }}" class="button-link">
+                          <span>{{ 'sections.shop_ready.shop_now' | t }}</span>
+                          <span class="visually-hidden">{{ item.title | escape }}</span>
+                        </a>
+                      </div>
+                    </article>
+                  {%- endfor -%}
+                </div>
+
+                <div class="shop-ready__media">
+                  {%- for item in collection.products limit: 3 -%}
+                    {%- liquid
+                      assign look = forloop.index0
+                      assign priority = false
+                      if is_first and look == default_index and section.index == 1
+                        assign priority = true
+                      endif
+                      assign image_alt = item.featured_image.alt | default: item.title
+                    -%}
+                    <a
+                      href="{{ item.url }}"
+                      class="shop-ready__image media ratio-{{ ratio }}"
+                      tabindex="-1"
+                      aria-hidden="true"
+                      data-look-item="{{ look }}"
+                      {% if look != default_index %}
+                        hidden
+                      {% endif %}
+                    >
+                      {%- if item.featured_image -%}
+                        {% render 'responsive-image',
+                          image: item.featured_image,
+                          sizes: media_sizes,
+                          priority: priority,
+                          alt: image_alt
+                        %}
+                      {%- else -%}
+                        {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                      {%- endif -%}
+                    </a>
+                  {%- endfor -%}
+                </div>
+
+                {%- if count > 1 -%}
+                  <div class="shop-ready__thumbs">
+                    <button type="button" class="shop-ready__step shop-ready__step--prev" data-step="-1" aria-label="{{ 'sections.shop_ready.previous_product' | t }}">
+                      {%- render 'icon-arrow-chevron' -%}
+                    </button>
+                    <ul class="shop-ready__thumb-list" role="list" aria-label="{{ 'sections.shop_ready.thumbnails_label' | t }}">
+                      {%- for item in collection.products limit: 3 -%}
+                        <li class="shop-ready__thumb-item">
+                          <button
+                            type="button"
+                            class="shop-ready__thumb media ratio-{{ ratio }}"
+                            aria-label="{{ 'sections.shop_ready.show_product' | t: title: item.title | escape }}"
+                            aria-pressed="{% if forloop.index0 == default_index %}true{% else %}false{% endif %}"
+                            data-look="{{ forloop.index0 }}"
+                          >
+                            {%- if item.featured_image -%}
+                              {% render 'responsive-image',
+                                image: item.featured_image,
+                                sizes: thumb_sizes,
+                                widths: '120, 180, 240, 360',
+                                alt: ''
+                              %}
+                            {%- else -%}
+                              {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                            {%- endif -%}
+                          </button>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                    <button type="button" class="shop-ready__step shop-ready__step--next" data-step="1" aria-label="{{ 'sections.shop_ready.next_product' | t }}">
+                      {%- render 'icon-arrow-chevron' -%}
+                    </button>
+                  </div>
+                {%- endif -%}
+              {%- endif -%}
+
+              <div class="shop-ready__collection">
+                {%- if description != blank -%}
+                  <p class="shop-ready__collection-text text-{{ s.text_size }}">{{ description | escape }}</p>
+                {%- endif -%}
+                {%- if collection != blank -%}
+                  <a href="{{ collection.url }}" class="button button--secondary">
+                    <span>{{ button_label | escape }}</span>
+                  </a>
+                {%- endif -%}
+              </div>
+            </div>
+          {%- endfor -%}
+        {%- endif -%}
+      </shop-ready>
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "t:sections.shop_ready.name",
+  "class": "section-shop-ready",
+  "max_blocks": 2,
+  "settings": [
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:labels.image_ratio",
+      "info": "t:sections.shop_ready.settings.image_ratio.info",
+      "options": [
+        { "value": "portrait", "label": "t:options.ratio.portrait" },
+        { "value": "tall", "label": "t:options.ratio.tall" },
+        { "value": "square", "label": "t:options.ratio.square" }
+      ],
+      "default": "portrait"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "t:sections.shop_ready.settings.show_description.label",
+      "info": "t:sections.shop_ready.settings.show_description.info",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_add_to_cart",
+      "label": "t:sections.shop_ready.settings.show_add_to_cart.label",
+      "info": "t:sections.shop_ready.settings.show_add_to_cart.info",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_intro"
+    },
+    {
+      "type": "inline_richtext",
+      "id": "heading",
+      "label": "t:labels.heading",
+      "default": "Shop the look"
+    },
+    {
+      "type": "select",
+      "id": "heading_size",
+      "label": "t:labels.heading_size",
+      "options": [
+        { "value": "heading-s", "label": "t:options.size.s" },
+        { "value": "heading-m", "label": "t:options.size.m" },
+        { "value": "heading-l", "label": "t:options.size.l" },
+        { "value": "heading-xl", "label": "t:options.size.xl" }
+      ],
+      "default": "heading-m",
+      "visible_if": "{{ section.settings.heading != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "heading_tag",
+      "label": "t:labels.heading_tag",
+      "info": "t:labels.heading_tag_info",
+      "options": [
+        { "value": "h2", "label": "t:options.heading_tag.h2" },
+        { "value": "h3", "label": "t:options.heading_tag.h3" },
+        { "value": "p", "label": "t:options.heading_tag.p" }
+      ],
+      "default": "h2",
+      "visible_if": "{{ section.settings.heading != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "t:labels.content_alignment",
+      "options": [
+        { "value": "start", "label": "t:options.alignment.left" },
+        { "value": "center", "label": "t:options.alignment.center" }
+      ],
+      "default": "start",
+      "visible_if": "{{ section.settings.heading != blank }}"
+    },
+    {
+      "type": "select",
+      "id": "text_size",
+      "label": "t:labels.text_size",
+      "info": "t:sections.shop_ready.settings.text_size.info",
+      "options": [
+        { "value": "s", "label": "t:options.size.s" },
+        { "value": "m", "label": "t:options.size.m" },
+        { "value": "l", "label": "t:options.size.l" }
+      ],
+      "default": "m"
+    },
+    {
+      "type": "header",
+      "content": "t:labels.header_style"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "t:labels.color_scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.spacing_top",
+      "info": "t:labels.spacing_info",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "t:labels.spacing_bottom",
+      "default": 64
+    }
+  ],
+  "blocks": [
+    {
+      "type": "tab",
+      "name": "t:sections.shop_ready.blocks.tab.name",
+      "settings": [
+        {
+          "type": "text",
+          "id": "label",
+          "label": "t:sections.shop_ready.blocks.tab.settings.label.label",
+          "info": "t:sections.shop_ready.blocks.tab.settings.label.info"
+        },
+        {
+          "type": "collection",
+          "id": "collection",
+          "label": "t:sections.shop_ready.blocks.tab.settings.collection.label",
+          "info": "t:sections.shop_ready.blocks.tab.settings.collection.info"
+        },
+        {
+          "type": "textarea",
+          "id": "description",
+          "label": "t:sections.shop_ready.blocks.tab.settings.description.label",
+          "info": "t:sections.shop_ready.blocks.tab.settings.description.info"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "t:labels.button_label",
+          "info": "t:sections.shop_ready.blocks.tab.settings.button_label.info",
+          "default": "Shop the collection"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "t:sections.shop_ready.presets.name",
+      "blocks": [
+        { "type": "tab", "settings": { "label": "New in" } },
+        { "type": "tab", "settings": { "label": "Bestsellers" } }
+      ]
+    }
+  ]
+}
+{% endschema %}

@@ -2859,6 +2859,50 @@
           "label": "Subheading"
         }
       }
+    },
+    "shop_ready": {
+      "name": "Shop ready",
+      "settings": {
+        "image_ratio": {
+          "info": "Applies to the large image and the thumbnails."
+        },
+        "show_description": {
+          "label": "Show product description",
+          "info": "Shows the first 160 characters of the active product's description."
+        },
+        "show_add_to_cart": {
+          "label": "Show add to cart button",
+          "info": "Products with options show a choose options link instead. Sold out products show a disabled button."
+        },
+        "text_size": {
+          "info": "Applies to the product and collection descriptions."
+        }
+      },
+      "blocks": {
+        "tab": {
+          "name": "Tab",
+          "settings": {
+            "label": {
+              "label": "Label",
+              "info": "Leave blank to use the collection title."
+            },
+            "collection": {
+              "label": "Collection",
+              "info": "The first 3 products show as looks. Tabs without products are hidden from visitors."
+            },
+            "description": {
+              "label": "Description",
+              "info": "Leave blank to use the collection description."
+            },
+            "button_label": {
+              "info": "Links to the collection."
+            }
+          }
+        }
+      },
+      "presets": {
+        "name": "Shop ready"
+      }
     }
   },
   "blocks": {
