@@ -1,13 +1,16 @@
 {%- comment -%}
-  Shop ready: a full-screen "featured looks" hero. Each tab block picks a collection and how many
-  of its products to show (in the collection's own order).
-  Desktop (1200px and up): the heading top left, the tabs with the tab's description and button
-  top right, the active product's large image centered behind them (image, title and price are
-  one link) and a strip of three thumbnail slots on the right edge: previous, active (middle)
-  and next product. Tablets and phones stack heading, tabs, description, button, image, title
-  and price, and a horizontal strip.
-  Every tab and product is rendered here, so the first tab works without JavaScript (other tabs
-  show as links). <shop-ready> (assets/shop-ready.js) only switches tabs and the active product.
+  Shop ready: a "featured looks" section in four columns on desktop (1200px and up):
+    1. heading and the active product's details (title, variant picker, price, Add to cart)
+    2. the active product's large image (a link to the product)
+    3. tabs (one per tab block, up to 2), the tab's description and its Shop now button
+    4. a strip of three thumbnail slots (previous, active, next product) with its arrows
+  Column widths are relative weights, gaps and padding are settings, and each column has its own
+  vertical alignment. Tablets and phones stack heading, details, tabs, image and a horizontal strip,
+  with their own spacing.
+  Markup is grouped by column; each tab has one group per column, joined by data-tab-group. The
+  details group is the tab panel. Every tab and product is rendered here, so the first tab works
+  without JavaScript (other tabs show as links). <shop-ready> (assets/shop-ready.js) only switches
+  tabs, products and variants, and adds to the cart.
 {%- endcomment -%}
 {%- liquid
   assign s = section.settings
@@ -41,20 +44,43 @@
     else
       assign button_class = 'button'
   endcase
-
-  case s.arrow_size
-    when 'small'
-      assign arrow_px = 20
-    when 'large'
-      assign arrow_px = 32
+  case s.cart_button_style
+    when 'secondary'
+      assign cart_class = 'button button--secondary'
+    when 'tertiary'
+      assign cart_class = 'button-link'
     else
-      assign arrow_px = 24
+      assign cart_class = 'button'
   endcase
-  assign arrow_style = s.arrow_style | default: 'chevron'
 
-  assign image_vh = s.image_height | default: 90 | at_least: 60 | at_most: 95
-  assign image_width_vh = image_vh | times: 2 | divided_by: 3
-  assign media_sizes = '(min-width: 1200px) ' | append: image_width_vh | append: 'vh, (min-width: 768px) 405px, 257px'
+  # Image shape: each image's own ratio (shown whole), or one fixed ratio (cropped to fill).
+  case s.image_ratio
+    when 'portrait'
+      assign fixed_ratio = 0.6667
+    when 'standard'
+      assign fixed_ratio = 0.75
+    when 'square'
+      assign fixed_ratio = 1
+    else
+      assign fixed_ratio = nil
+  endcase
+
+  # Desktop columns: relative weights with a fixed gap track between each pair, so the total
+  # always fits. The image column's share also sets the images' sizes attribute.
+  assign w1 = s.col1_width | default: 24 | at_least: 5
+  assign w2 = s.col2_width | default: 40 | at_least: 5
+  assign w3 = s.col3_width | default: 24 | at_least: 5
+  assign w4 = s.col4_width | default: 12 | at_least: 5
+  assign total = w1 | plus: w2 | plus: w3 | plus: w4
+  assign share = w2 | times: 1.0 | divided_by: total
+  assign fixed = s.padding_left | plus: s.padding_right | plus: s.gap_1 | plus: s.gap_2 | plus: s.gap_3
+  assign desktop_vw = share | times: 100 | round: 2
+  assign desktop_px = fixed | times: share | round
+  assign desktop_size = '(min-width: 1200px) calc(' | append: desktop_vw | append: 'vw - ' | append: desktop_px | append: 'px)'
+  assign tablet_column = s.tablet_padding_inline | times: 2 | minus: 768 | abs
+  assign mobile_column = s.mobile_padding_inline | times: 2 | minus: 360 | abs
+
+  assign image_share = s.image_height | default: 85 | at_least: 60 | at_most: 95 | divided_by: 100.0
   assign thumb_sizes = '(min-width: 1200px) 8vw, 118px'
 
   assign tabs_label = s.heading | strip_html | strip
@@ -68,18 +94,166 @@
   <script src="{{ 'shop-ready.js' | asset_url }}" type="module"></script>
 
   <div
-    class="section shop-ready shop-ready--align-{{ s.alignment | default: 'start' }} color-{{ s.color_scheme }}"
-    style="--space-top: {{ s.padding_top }}px; --space-bottom: {{ s.padding_bottom }}px; --shop-ready-min-height: {{ s.min_height | default: 660 }}px; --shop-ready-image-height: {{ image_vh }}vh; --shop-ready-arrow-size: {{ arrow_px }}px;"
+    class="shop-ready shop-ready--align-{{ s.alignment | default: 'start' }}{% if s.image_ratio == 'adapt' or fixed_ratio == nil %} shop-ready--adapt{% endif %}{% if s.image_transition == 'quick' %} shop-ready--fade{% endif %} color-{{ s.color_scheme }}"
+    style="
+      --shop-ready-columns: minmax(0, {{ w1 }}fr) {{ s.gap_1 }}px minmax(0, {{ w2 }}fr) {{ s.gap_2 }}px minmax(0, {{ w3 }}fr) {{ s.gap_3 }}px minmax(0, {{ w4 }}fr);
+      --shop-ready-row-gap: {{ s.row_gap }}px;
+      --shop-ready-thumb-gap: {{ s.thumb_gap }}px;
+      --shop-ready-arrow-strip-gap: {{ s.arrow_strip_gap }}px;
+      --shop-ready-arrows-gap: {{ s.arrows_gap }}px;
+      --shop-ready-padding-top: {{ s.padding_top }}px;
+      --shop-ready-padding-bottom: {{ s.padding_bottom }}px;
+      --shop-ready-padding-left: {{ s.padding_left }}px;
+      --shop-ready-padding-right: {{ s.padding_right }}px;
+      --shop-ready-tablet-gap: {{ s.tablet_gap }}px;
+      --shop-ready-tablet-padding-block: {{ s.tablet_padding_block }}px;
+      --shop-ready-tablet-padding-inline: {{ s.tablet_padding_inline }}px;
+      --shop-ready-mobile-gap: {{ s.mobile_gap }}px;
+      --shop-ready-mobile-padding-block: {{ s.mobile_padding_block }}px;
+      --shop-ready-mobile-padding-inline: {{ s.mobile_padding_inline }}px;
+      --shop-ready-image-share: {{ image_share }};
+      --shop-ready-align-1: {{ s.col1_align | default: 'center' }};
+      --shop-ready-align-2: {{ s.col2_align | default: 'center' }};
+      --shop-ready-align-3: {{ s.col3_align | default: 'start' }};
+      --shop-ready-align-4: {{ s.col4_align | default: 'center' }};
+    "
   >
     <shop-ready class="shop-ready__layout">
-      {%- if s.heading != blank -%}
-        <{{ heading_tag }} class="shop-ready__heading {{ s.heading_size }}">{{ s.heading }}</{{ heading_tag }}>
-      {%- endif -%}
+      {%- comment -%} Column 1: heading and the active product's details. {%- endcomment -%}
+      <div class="shop-ready__col shop-ready__col--info">
+        {%- if s.heading != blank -%}
+          <{{ heading_tag }} class="shop-ready__heading {{ s.heading_size }}">{{ s.heading }}</{{ heading_tag }}>
+        {%- endif -%}
 
-      {%- if section.blocks.size == 0 -%}
-        <p class="shop-ready__note">{{ 'sections.shop_ready.add_tab' | t }}</p>
-      {%- else -%}
-        <div class="shop-ready__nav">
+        {%- if section.blocks.size == 0 -%}
+          <p class="shop-ready__note">{{ 'sections.shop_ready.add_tab' | t }}</p>
+        {%- endif -%}
+
+        {%- assign tab_number = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- liquid
+            unless block.settings.collection.products_count > 0 or request.design_mode
+              continue
+            endunless
+            assign tab_number = tab_number | plus: 1
+            assign collection = block.settings.collection
+            assign limit = block.settings.product_count | default: 8 | at_least: 1 | at_most: 50
+          -%}
+          <div
+            class="shop-ready__group shop-ready__info"
+            id="shop-ready-panel-{{ section.id }}-{{ block.id }}"
+            role="tabpanel"
+            aria-labelledby="shop-ready-tab-{{ section.id }}-{{ block.id }}"
+            data-tab-group="{{ block.id }}"
+            {% if tab_number != 1 %}
+              hidden
+            {% endif %}
+          >
+            {%- if collection == blank or collection.products_count == 0 -%}
+              <p class="shop-ready__note">{{ 'sections.shop_ready.empty_tab' | t }}</p>
+            {%- else -%}
+              {%- for item in collection.products limit: limit -%}
+                {%- assign form_id = 'shop-ready-form-' | append: section.id | append: '-' | append: block.id | append: '-' | append: forloop.index0 -%}
+                {% render 'shop-ready-product',
+                  product: item,
+                  form_id: form_id,
+                  active: forloop.first,
+                  index: forloop.index0,
+                  picker_style: s.picker_style,
+                  button_class: cart_class,
+                  show_description: s.show_description,
+                  text_size: s.text_size
+                %}
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+
+      {%- comment -%} Column 2: the active product's image. {%- endcomment -%}
+      <div class="shop-ready__col shop-ready__col--media">
+        {%- assign tab_number = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- liquid
+            unless block.settings.collection.products_count > 0 or request.design_mode
+              continue
+            endunless
+            assign tab_number = tab_number | plus: 1
+            assign collection = block.settings.collection
+            assign limit = block.settings.product_count | default: 8 | at_least: 1 | at_most: 50
+            assign count = 0
+            if collection != blank
+              assign count = collection.products.size | at_most: limit
+            endif
+          -%}
+          <div
+            class="shop-ready__group shop-ready__stage"
+            data-tab-group="{{ block.id }}"
+            {% if tab_number != 1 %}
+              hidden
+            {% endif %}
+          >
+            {%- if count == 0 -%}
+              <div class="shop-ready__look is-active">
+                <span class="shop-ready__frame" style="--shop-ready-ratio: {{ fixed_ratio | default: 0.6667 }};">
+                  {{- 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' -}}
+                </span>
+              </div>
+            {%- else -%}
+              <p class="visually-hidden" aria-live="polite" data-status></p>
+              {%- for item in collection.products limit: limit -%}
+                {%- liquid
+                  assign image = item.featured_image
+                  assign ratio = fixed_ratio | default: image.aspect_ratio | default: 0.6667
+                  assign tablet_px = ratio | times: 608 | round
+                  assign mobile_px = ratio | times: 384 | round
+                  assign sizes = desktop_size | append: ', (min-width: 768px) '
+                  if tablet_px < tablet_column
+                    assign sizes = sizes | append: tablet_px | append: 'px, '
+                  else
+                    assign sizes = sizes | append: 'calc(100vw - ' | append: s.tablet_padding_inline | append: 'px - ' | append: s.tablet_padding_inline | append: 'px), '
+                  endif
+                  if mobile_px < mobile_column
+                    assign sizes = sizes | append: mobile_px | append: 'px'
+                  else
+                    assign sizes = sizes | append: 'calc(100vw - ' | append: s.mobile_padding_inline | append: 'px - ' | append: s.mobile_padding_inline | append: 'px)'
+                  endif
+                  assign priority = false
+                  if tab_number == 1 and forloop.first and section.index == 1
+                    assign priority = true
+                  endif
+                  assign image_alt = image.alt | default: item.title
+                  assign position = 'sections.shop_ready.position' | t: index: forloop.index, count: count
+                  assign status = 'sections.shop_ready.status' | t: index: forloop.index, count: count, title: item.title
+                -%}
+                <div
+                  class="shop-ready__look{% if forloop.first %} is-active{% endif %}"
+                  role="group"
+                  aria-label="{{ position | escape }}"
+                  data-status-text="{{ status | escape }}"
+                >
+                  <a
+                    href="{{ item.url }}"
+                    class="shop-ready__frame"
+                    style="--shop-ready-ratio: {{ ratio }};{% if image %} --shop-ready-natural: {{ image.width }}px;{% endif %}"
+                  >
+                    {%- if image -%}
+                      {% render 'responsive-image', image: image, sizes: sizes, priority: priority, alt: image_alt %}
+                    {%- else -%}
+                      {{- 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' -}}
+                      <span class="visually-hidden">{{ item.title | escape }}</span>
+                    {%- endif -%}
+                  </a>
+                </div>
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
+
+      {%- comment -%} Column 3: tabs, the tab's description and its Shop now button. {%- endcomment -%}
+      <div class="shop-ready__col shop-ready__col--nav">
+        {%- if section.blocks.size > 0 -%}
           {%- assign fallback = '' -%}
           <div class="shop-ready__tabs" role="tablist" aria-label="{{ tabs_label | escape }}">
             {%- assign tab_number = 0 -%}
@@ -103,6 +277,7 @@
                 id="shop-ready-tab-{{ section.id }}-{{ block.id }}"
                 role="tab"
                 aria-controls="shop-ready-panel-{{ section.id }}-{{ block.id }}"
+                data-tab="{{ block.id }}"
                 {% if tab_number == 1 %}
                   aria-selected="true" tabindex="0"
                 {% else %}
@@ -135,7 +310,7 @@
               {{- fallback -}}
             </ul>
           </noscript>
-        </div>
+        {%- endif -%}
 
         {%- assign tab_number = 0 -%}
         {%- for block in section.blocks -%}
@@ -144,169 +319,138 @@
               continue
             endunless
             assign tab_number = tab_number | plus: 1
-            assign b = block.settings
-            assign collection = b.collection
-            assign limit = b.product_count | default: 8 | at_least: 1 | at_most: 50
-            assign count = 0
-            if collection != blank
-              assign count = collection.products.size | at_most: limit
-            endif
-
-            assign description = b.description | strip
+            assign collection = block.settings.collection
+            assign description = block.settings.description | strip
             if description == blank and collection != blank
               assign description = collection.description | strip_html | strip | truncatewords: 40
             endif
-            assign button_label = b.button_label | strip
+            assign button_label = block.settings.button_label | strip
             if button_label == blank
               assign button_label = 'sections.shop_ready.collection_button' | t
             endif
-            assign strip_id = 'shop-ready-strip-' | append: section.id | append: '-' | append: block.id
           -%}
           <div
-            class="shop-ready__panel"
-            id="shop-ready-panel-{{ section.id }}-{{ block.id }}"
-            role="tabpanel"
-            aria-labelledby="shop-ready-tab-{{ section.id }}-{{ block.id }}"
+            class="shop-ready__group shop-ready__intro"
+            data-tab-group="{{ block.id }}"
             {% if tab_number != 1 %}
               hidden
             {% endif %}
           >
-            <div class="shop-ready__intro">
-              {%- if count == 0 -%}
-                <p class="shop-ready__note">{{ 'sections.shop_ready.empty_tab' | t }}</p>
-              {%- endif -%}
-              {%- if description != blank -%}
-                <p class="shop-ready__description text-{{ s.text_size }}">{{ description | escape }}</p>
-              {%- endif -%}
-              {%- if collection != blank -%}
-                <a href="{{ collection.url }}" class="shop-ready__button {{ button_class }}">
-                  <span>{{ button_label | escape }}</span>
-                </a>
-              {%- endif -%}
-            </div>
+            {%- if description != blank -%}
+              <p class="shop-ready__collection-text text-{{ s.text_size }}">{{ description | escape }}</p>
+            {%- endif -%}
+            {%- if collection != blank -%}
+              <a href="{{ collection.url }}" class="shop-ready__button {{ button_class }}">
+                <span>{{ button_label | escape }}</span>
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      </div>
 
-            <div class="shop-ready__stage">
-              {%- if count == 0 -%}
-                <div class="shop-ready__look is-active">
-                  <div class="shop-ready__image media">
-                    {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
-                  </div>
-                </div>
-              {%- else -%}
-                <p class="visually-hidden" aria-live="polite" data-status></p>
-                {%- for item in collection.products limit: limit -%}
-                  {%- liquid
-                    assign priority = false
-                    if tab_number == 1 and forloop.first and section.index == 1
-                      assign priority = true
-                    endif
-                    assign image_alt = item.featured_image.alt | default: item.title
-                    assign position = 'sections.shop_ready.position' | t: index: forloop.index, count: count
-                    assign status = 'sections.shop_ready.status' | t: index: forloop.index, count: count, title: item.title
-                  -%}
-                  <div
-                    class="shop-ready__look{% if forloop.first %} is-active{% endif %}"
-                    role="group"
-                    aria-label="{{ position | escape }}"
-                    data-status-text="{{ status | escape }}"
-                  >
-                    <a href="{{ item.url }}" class="shop-ready__look-link">
-                      <span class="shop-ready__image media">
-                        {%- if item.featured_image -%}
-                          {% render 'responsive-image',
-                            image: item.featured_image,
-                            sizes: media_sizes,
-                            priority: priority,
-                            alt: image_alt
-                          %}
-                        {%- else -%}
-                          {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
-                        {%- endif -%}
-                      </span>
-                      <span class="shop-ready__look-title text-s">{{ item.title | escape }}</span>
-                      {% render 'price', product: item, compact: true %}
-                    </a>
-                  </div>
-                {%- endfor -%}
-              {%- endif -%}
-            </div>
-
+      {%- comment -%}
+        Column 4: three thumbnail slots show: previous, active (middle) and next product. The empty
+        slots at both ends let the first and last product sit in the middle.
+      {%- endcomment -%}
+      <div class="shop-ready__col shop-ready__col--thumbs">
+        {%- assign tab_number = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- liquid
+            unless block.settings.collection.products_count > 0 or request.design_mode
+              continue
+            endunless
+            assign tab_number = tab_number | plus: 1
+            assign collection = block.settings.collection
+            assign limit = block.settings.product_count | default: 8 | at_least: 1 | at_most: 50
+            assign count = 0
+            if collection != blank
+              assign count = collection.products.size | at_most: limit
+            endif
+            assign strip_id = 'shop-ready-strip-' | append: section.id | append: '-' | append: block.id
+          -%}
+          <div
+            class="shop-ready__group shop-ready__thumbs"
+            data-tab-group="{{ block.id }}"
+            {% if tab_number != 1 %}
+              hidden
+            {% endif %}
+          >
             {%- if count > 0 -%}
-              <div class="shop-ready__thumbs">
-                {%- if count > 1 -%}
-                  <div class="shop-ready__arrows">
-                    <button
-                      type="button"
-                      class="shop-ready__arrow"
-                      data-step="-1"
-                      aria-label="{{ 'sections.shop_ready.previous_product' | t }}"
-                      aria-controls="{{ strip_id }}"
-                      disabled
-                    >
-                      {%- render 'icon-arrow', direction: 'up', style: arrow_style, class: 'shop-ready__arrow-icon shop-ready__arrow-icon--vertical' -%}
-                      {%- render 'icon-arrow', direction: 'left', style: arrow_style, class: 'shop-ready__arrow-icon shop-ready__arrow-icon--horizontal' -%}
-                    </button>
-                    <button
-                      type="button"
-                      class="shop-ready__arrow"
-                      data-step="1"
-                      aria-label="{{ 'sections.shop_ready.next_product' | t }}"
-                      aria-controls="{{ strip_id }}"
-                    >
-                      {%- render 'icon-arrow', direction: 'down', style: arrow_style, class: 'shop-ready__arrow-icon shop-ready__arrow-icon--vertical' -%}
-                      {%- render 'icon-arrow', direction: 'right', style: arrow_style, class: 'shop-ready__arrow-icon shop-ready__arrow-icon--horizontal' -%}
-                    </button>
-                  </div>
-                {%- endif -%}
-
-                {%- comment -%}
-                  Three slots show: previous, active (middle) and next product. The empty slots
-                  at both ends let the first and last product sit in the middle.
-                {%- endcomment -%}
-                <div
-                  class="shop-ready__strip"
-                  id="{{ strip_id }}"
-                  role="group"
-                  aria-label="{{ 'sections.shop_ready.thumbnails_label' | t }}"
-                  tabindex="0"
-                >
-                  <ul class="shop-ready__track" role="list">
-                    <li class="shop-ready__slot shop-ready__slot--empty" aria-hidden="true"></li>
-                    {%- for item in collection.products limit: limit -%}
-                      <li class="shop-ready__slot">
-                        <button
-                          type="button"
-                          class="shop-ready__thumb"
-                          tabindex="-1"
-                          aria-label="{{ 'sections.shop_ready.show_product' | t: title: item.title | escape }}"
-                          {% if forloop.first %}
-                            aria-current="true"
-                          {% endif %}
-                          data-index="{{ forloop.index0 }}"
-                        >
-                          <span class="shop-ready__thumb-media media">
-                            {%- if item.featured_image -%}
-                              {% render 'responsive-image',
-                                image: item.featured_image,
-                                sizes: thumb_sizes,
-                                widths: '120, 180, 240, 360',
-                                alt: ''
-                              %}
-                            {%- else -%}
-                              {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
-                            {%- endif -%}
-                          </span>
-                        </button>
-                      </li>
-                    {%- endfor -%}
-                    <li class="shop-ready__slot shop-ready__slot--empty" aria-hidden="true"></li>
-                  </ul>
+              {%- if count > 1 -%}
+                <div class="shop-ready__arrows">
+                  <button
+                    type="button"
+                    class="shop-ready__arrow shop-ready__arrow--prev"
+                    data-step="-1"
+                    aria-label="{{ 'sections.shop_ready.previous_product' | t }}"
+                    aria-controls="{{ strip_id }}"
+                    disabled
+                  >
+                    {%- if s.arrow_style == 'long' -%}
+                      {%- render 'icon-arrow-long' -%}
+                    {%- else -%}
+                      {%- render 'icon-arrow-chevron' -%}
+                    {%- endif -%}
+                  </button>
+                  <button
+                    type="button"
+                    class="shop-ready__arrow shop-ready__arrow--next"
+                    data-step="1"
+                    aria-label="{{ 'sections.shop_ready.next_product' | t }}"
+                    aria-controls="{{ strip_id }}"
+                  >
+                    {%- if s.arrow_style == 'long' -%}
+                      {%- render 'icon-arrow-long' -%}
+                    {%- else -%}
+                      {%- render 'icon-arrow-chevron' -%}
+                    {%- endif -%}
+                  </button>
                 </div>
+              {%- endif -%}
+
+              <div
+                class="shop-ready__strip"
+                id="{{ strip_id }}"
+                role="group"
+                aria-label="{{ 'sections.shop_ready.thumbnails_label' | t }}"
+                tabindex="0"
+              >
+                <ul class="shop-ready__track" role="list">
+                  <li class="shop-ready__slot shop-ready__slot--empty" aria-hidden="true"></li>
+                  {%- for item in collection.products limit: limit -%}
+                    <li class="shop-ready__slot">
+                      <button
+                        type="button"
+                        class="shop-ready__thumb"
+                        tabindex="-1"
+                        aria-label="{{ 'sections.shop_ready.show_product' | t: title: item.title | escape }}"
+                        {% if forloop.first %}
+                          aria-current="true"
+                        {% endif %}
+                        data-index="{{ forloop.index0 }}"
+                      >
+                        <span class="shop-ready__thumb-media media">
+                          {%- if item.featured_image -%}
+                            {% render 'responsive-image',
+                              image: item.featured_image,
+                              sizes: thumb_sizes,
+                              widths: '120, 180, 240, 360',
+                              alt: ''
+                            %}
+                          {%- else -%}
+                            {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
+                          {%- endif -%}
+                        </span>
+                      </button>
+                    </li>
+                  {%- endfor -%}
+                  <li class="shop-ready__slot shop-ready__slot--empty" aria-hidden="true"></li>
+                </ul>
               </div>
             {%- endif -%}
           </div>
         {%- endfor -%}
-      {%- endif -%}
+      </div>
     </shop-ready>
   </div>
 {%- endif -%}
@@ -317,28 +461,6 @@
   "class": "section-shop-ready",
   "max_blocks": 2,
   "settings": [
-    {
-      "type": "range",
-      "id": "min_height",
-      "min": 400,
-      "max": 1000,
-      "step": 20,
-      "unit": "px",
-      "label": "t:sections.shop_ready.settings.min_height.label",
-      "info": "t:sections.shop_ready.settings.min_height.info",
-      "default": 660
-    },
-    {
-      "type": "range",
-      "id": "image_height",
-      "min": 60,
-      "max": 95,
-      "step": 1,
-      "unit": "vh",
-      "label": "t:sections.shop_ready.settings.image_height.label",
-      "info": "t:sections.shop_ready.settings.image_height.info",
-      "default": 90
-    },
     {
       "type": "header",
       "content": "t:labels.header_intro"
@@ -359,7 +481,7 @@
         { "value": "heading-l", "label": "t:options.size.l" },
         { "value": "heading-xl", "label": "t:options.size.xl" }
       ],
-      "default": "heading-l",
+      "default": "heading-m",
       "visible_if": "{{ section.settings.heading != blank }}"
     },
     {
@@ -403,6 +525,63 @@
     },
     {
       "type": "header",
+      "content": "t:sections.shop_ready.settings.header_product"
+    },
+    {
+      "type": "select",
+      "id": "picker_style",
+      "label": "t:sections.shop_ready.settings.picker_style.label",
+      "info": "t:sections.shop_ready.settings.picker_style.info",
+      "options": [
+        { "value": "buttons", "label": "t:sections.shop_ready.settings.picker_style.buttons" },
+        { "value": "dropdown", "label": "t:sections.shop_ready.settings.picker_style.dropdown" }
+      ],
+      "default": "buttons"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_description",
+      "label": "t:sections.shop_ready.settings.show_description.label",
+      "info": "t:sections.shop_ready.settings.show_description.info",
+      "default": false
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "t:labels.image_ratio",
+      "info": "t:sections.shop_ready.settings.image_ratio.info",
+      "options": [
+        { "value": "adapt", "label": "t:sections.shop_ready.settings.image_ratio.adapt" },
+        { "value": "portrait", "label": "t:sections.shop_ready.settings.image_ratio.portrait" },
+        { "value": "standard", "label": "t:sections.shop_ready.settings.image_ratio.standard" },
+        { "value": "square", "label": "t:sections.shop_ready.settings.image_ratio.square" }
+      ],
+      "default": "adapt"
+    },
+    {
+      "type": "range",
+      "id": "image_height",
+      "min": 60,
+      "max": 95,
+      "step": 1,
+      "unit": "%",
+      "label": "t:sections.shop_ready.settings.image_height.label",
+      "info": "t:sections.shop_ready.settings.image_height.info",
+      "default": 85
+    },
+    {
+      "type": "select",
+      "id": "image_transition",
+      "label": "t:sections.shop_ready.settings.image_transition.label",
+      "info": "t:sections.shop_ready.settings.image_transition.info",
+      "options": [
+        { "value": "none", "label": "t:sections.shop_ready.settings.image_transition.none" },
+        { "value": "quick", "label": "t:sections.shop_ready.settings.image_transition.quick" }
+      ],
+      "default": "none"
+    },
+    {
+      "type": "header",
       "content": "t:labels.header_style"
     },
     {
@@ -433,6 +612,18 @@
         { "value": "secondary", "label": "t:options.button_style.secondary" },
         { "value": "tertiary", "label": "t:options.button_style.tertiary" }
       ],
+      "default": "secondary"
+    },
+    {
+      "type": "select",
+      "id": "cart_button_style",
+      "label": "t:sections.shop_ready.settings.cart_button_style.label",
+      "info": "t:labels.button_style_info",
+      "options": [
+        { "value": "primary", "label": "t:options.button_style.primary" },
+        { "value": "secondary", "label": "t:options.button_style.secondary" },
+        { "value": "tertiary", "label": "t:options.button_style.tertiary" }
+      ],
       "default": "primary"
     },
     {
@@ -441,43 +632,279 @@
       "label": "t:labels.arrow_style",
       "options": [
         { "value": "chevron", "label": "t:options.arrow_style.chevron" },
-        { "value": "long", "label": "t:options.arrow_style.long" },
-        { "value": "circle", "label": "t:options.arrow_style.circle" }
+        { "value": "long", "label": "t:options.arrow_style.long" }
       ],
       "default": "chevron"
     },
     {
-      "type": "select",
-      "id": "arrow_size",
-      "label": "t:labels.arrow_size",
-      "info": "t:sections.shop_ready.settings.arrow_size.info",
-      "options": [
-        { "value": "small", "label": "t:options.size.s" },
-        { "value": "medium", "label": "t:options.size.m" },
-        { "value": "large", "label": "t:options.size.l" }
-      ],
-      "default": "medium"
+      "type": "header",
+      "content": "t:sections.shop_ready.settings.header_desktop",
+      "info": "t:sections.shop_ready.settings.header_desktop_info"
+    },
+    {
+      "type": "range",
+      "id": "col1_width",
+      "min": 5,
+      "max": 60,
+      "step": 1,
+      "label": "t:sections.shop_ready.settings.col1_width",
+      "info": "t:sections.shop_ready.settings.col_width_info",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "col2_width",
+      "min": 5,
+      "max": 60,
+      "step": 1,
+      "label": "t:sections.shop_ready.settings.col2_width",
+      "info": "t:sections.shop_ready.settings.col_width_info",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "col3_width",
+      "min": 5,
+      "max": 60,
+      "step": 1,
+      "label": "t:sections.shop_ready.settings.col3_width",
+      "info": "t:sections.shop_ready.settings.col_width_info",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "col4_width",
+      "min": 5,
+      "max": 60,
+      "step": 1,
+      "label": "t:sections.shop_ready.settings.col4_width",
+      "info": "t:sections.shop_ready.settings.col_width_info",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "gap_1",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.gap_1",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "gap_2",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.gap_2",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "gap_3",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.gap_3",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "row_gap",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.row_gap.label",
+      "info": "t:sections.shop_ready.settings.row_gap.info",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "thumb_gap",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.thumb_gap.label",
+      "info": "t:sections.shop_ready.settings.thumb_gap.info",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "arrow_strip_gap",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.arrow_strip_gap",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "arrows_gap",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.arrows_gap.label",
+      "info": "t:sections.shop_ready.settings.arrows_gap.info",
+      "default": 0
     },
     {
       "type": "range",
       "id": "padding_top",
       "min": 0,
-      "max": 80,
+      "max": 120,
       "step": 4,
       "unit": "px",
       "label": "t:labels.spacing_top",
-      "info": "t:labels.spacing_info",
-      "default": 40
+      "default": 64
     },
     {
       "type": "range",
       "id": "padding_bottom",
       "min": 0,
-      "max": 80,
+      "max": 120,
       "step": 4,
       "unit": "px",
       "label": "t:labels.spacing_bottom",
+      "default": 64
+    },
+    {
+      "type": "range",
+      "id": "padding_left",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.padding_left",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding_right",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.padding_right",
+      "default": 32
+    },
+    {
+      "type": "select",
+      "id": "col1_align",
+      "label": "t:sections.shop_ready.settings.col1_align",
+      "options": [
+        { "value": "start", "label": "t:sections.shop_ready.settings.align.top" },
+        { "value": "center", "label": "t:sections.shop_ready.settings.align.center" },
+        { "value": "end", "label": "t:sections.shop_ready.settings.align.bottom" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "col2_align",
+      "label": "t:sections.shop_ready.settings.col2_align",
+      "options": [
+        { "value": "start", "label": "t:sections.shop_ready.settings.align.top" },
+        { "value": "center", "label": "t:sections.shop_ready.settings.align.center" },
+        { "value": "end", "label": "t:sections.shop_ready.settings.align.bottom" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "select",
+      "id": "col3_align",
+      "label": "t:sections.shop_ready.settings.col3_align",
+      "options": [
+        { "value": "start", "label": "t:sections.shop_ready.settings.align.top" },
+        { "value": "center", "label": "t:sections.shop_ready.settings.align.center" },
+        { "value": "end", "label": "t:sections.shop_ready.settings.align.bottom" }
+      ],
+      "default": "start"
+    },
+    {
+      "type": "select",
+      "id": "col4_align",
+      "label": "t:sections.shop_ready.settings.col4_align",
+      "options": [
+        { "value": "start", "label": "t:sections.shop_ready.settings.align.top" },
+        { "value": "center", "label": "t:sections.shop_ready.settings.align.center" },
+        { "value": "end", "label": "t:sections.shop_ready.settings.align.bottom" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "t:sections.shop_ready.settings.header_tablet"
+    },
+    {
+      "type": "range",
+      "id": "tablet_gap",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.stack_gap",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "tablet_padding_block",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.padding_block",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "tablet_padding_inline",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.padding_inline",
+      "default": 32
+    },
+    {
+      "type": "header",
+      "content": "t:sections.shop_ready.settings.header_mobile"
+    },
+    {
+      "type": "range",
+      "id": "mobile_gap",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.stack_gap",
+      "default": 24
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_block",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.padding_block",
       "default": 40
+    },
+    {
+      "type": "range",
+      "id": "mobile_padding_inline",
+      "min": 0,
+      "max": 120,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.padding_inline",
+      "default": 16
     }
   ],
   "blocks": [

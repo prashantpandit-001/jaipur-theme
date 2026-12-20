@@ -229,6 +229,55 @@
         "alignment": "start",
         "color_scheme": "scheme-5"
       }
+    },
+    "shop_ready": {
+      "type": "shop-ready",
+      "blocks": {
+        "tab_1": {
+          "type": "tab",
+          "settings": {
+            "label": "New in",
+            "collection": "all",
+            "product_count": 8,
+            "description": "Quiet pieces for slow days.",
+            "button_label": "Shop now"
+          }
+        },
+        "tab_2": {
+          "type": "tab",
+          "settings": {
+            "label": "Bestsellers",
+            "collection": "all",
+            "product_count": 8,
+            "description": "The pieces our customers come back for.",
+            "button_label": "Shop now"
+          }
+        }
+      },
+      "block_order": [
+        "tab_1",
+        "tab_2"
+      ],
+      "settings": {
+        "heading": "Shop the look",
+        "heading_size": "heading-m",
+        "color_scheme": "scheme-1",
+        "arrow_style": "long",
+        "tab_style": "tertiary",
+        "button_style": "tertiary",
+        "cart_button_style": "tertiary",
+        "gap_1": 48,
+        "gap_2": 48,
+        "gap_3": 48,
+        "row_gap": 32,
+        "thumb_gap": 16,
+        "padding_top": 96,
+        "padding_bottom": 96,
+        "padding_left": 48,
+        "padding_right": 48,
+        "tablet_gap": 40,
+        "mobile_gap": 32
+      }
     }
   },
   "order": [
@@ -236,6 +285,7 @@
     "intro",
     "story",
     "featured",
+    "shop_ready",
     "film",
     "values",
     "lookbook",

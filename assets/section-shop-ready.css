@@ -1,27 +1,80 @@
 /* Shop ready (sections/shop-ready.liquid).
-   Phones and tablets (mobile first): heading, tabs, description and button, the large image with
-   title and price, then a horizontal strip of three thumbnail slots with arrows on its edges.
-   Desktop (1200px and up): a full-screen hero on a 12-column grid. Heading in columns 2 to 5,
-   tabs and text in columns 9 to 11, the large image centered behind them, the vertical strip in
-   column 12 with its arrows to the left of the middle slot.
-   Variables from the section: --shop-ready-min-height, --shop-ready-image-height (vh) and
-   --shop-ready-arrow-size. */
+   Phones (under 768px) and tablets (768 to 1199px) stack the columns: heading and product details,
+   tabs with the tab's text and button, the image, and a horizontal thumbnail strip with arrows on
+   its edges. Desktop (1200px and up) is a grid of four columns with a fixed gap track between each
+   pair: details | image | tabs | thumbnails.
+   Every size, gap and alignment comes from the section's settings through the custom properties
+   set on .shop-ready (see the section's style attribute). */
 .shop-ready {
-  --shop-ready-slot-gap: 0.75rem;
-  --shop-ready-marker-space: 0.8125rem;
-  position: relative;
-  isolation: isolate;
+  --shop-ready-marker: 0.8125rem;
+  --shop-ready-arrow-size: 1.5rem;
+  --shop-ready-viewport: 100vh;
+  --shop-ready-arrow-box: max(2.75rem, calc(var(--shop-ready-arrow-size) + 0.75rem));
+  --shop-ready-stage-height: max(
+    12rem,
+    min(
+      24rem,
+      calc(var(--shop-ready-viewport) - var(--header-height, 0px) - 2 * var(--shop-ready-mobile-padding-block))
+    )
+  );
+  padding: var(--shop-ready-mobile-padding-block) var(--shop-ready-mobile-padding-inline);
 }
 
+@supports (height: 100dvh) {
+  .shop-ready {
+    --shop-ready-viewport: 100dvh;
+  }
+}
+
+/* ---------- Stacked layout (phones and tablets) ---------- */
 .shop-ready__layout {
   display: flex;
   flex-direction: column;
-  gap: 1.5rem;
-  padding-inline: var(--page-margin);
+  gap: var(--shop-ready-mobile-gap);
 }
 
-.shop-ready__heading {
+.shop-ready__col,
+.shop-ready__group,
+.shop-ready__product,
+.shop-ready__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--shop-ready-row-gap);
+  min-inline-size: 0;
+}
+
+.shop-ready__col--info {
+  order: 0;
+}
+
+.shop-ready__col--nav {
+  order: 1;
+}
+
+.shop-ready__col--media {
+  order: 2;
+}
+
+.shop-ready__col--thumbs {
+  order: 3;
+}
+
+.shop-ready__group[hidden],
+.shop-ready__product[hidden] {
+  display: none;
+}
+
+.shop-ready__heading,
+.shop-ready__title,
+.shop-ready__description,
+.shop-ready__collection-text {
   margin: 0;
+}
+
+.shop-ready__description,
+.shop-ready__collection-text {
+  max-inline-size: 36rem;
+  overflow-wrap: anywhere;
 }
 
 .shop-ready__note {
@@ -29,28 +82,128 @@
   color: var(--color-muted);
 }
 
-.shop-ready__panel {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  min-inline-size: 0;
-}
-
-.shop-ready__panel[hidden] {
-  display: none;
-}
-
-/* ---------- Alignment ---------- */
-.shop-ready--align-center :is(.shop-ready__heading, .shop-ready__intro) {
+/* ---------- Text alignment ---------- */
+.shop-ready--align-center :is(.shop-ready__col--info, .shop-ready__col--nav) {
   text-align: center;
 }
 
-.shop-ready--align-center .shop-ready__intro {
+.shop-ready--align-center :is(.shop-ready__col--info, .shop-ready__col--nav, .shop-ready__group, .shop-ready__product, .shop-ready__form) {
   align-items: center;
 }
 
-.shop-ready--align-center :is(.shop-ready__tabs, .shop-ready__fallback) {
+.shop-ready--align-center :is(.shop-ready__tabs, .shop-ready__fallback, .shop-ready__values) {
   justify-content: center;
+}
+
+/* ---------- Product details ---------- */
+.shop-ready__product,
+.shop-ready__form {
+  align-items: flex-start;
+}
+
+.shop-ready__title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.shop-ready__title-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.shop-ready__picker {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  inline-size: 100%;
+}
+
+.shop-ready__option {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.shop-ready__option-name {
+  padding: 0;
+  color: var(--color-muted);
+}
+
+.shop-ready__values {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Option values as buttons (radio inputs with their labels). */
+.shop-ready__value {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 2.75rem;
+  min-inline-size: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+  font-size: var(--text-s);
+  line-height: var(--line-height-body);
+  cursor: pointer;
+  transition: border-color var(--hover-duration) var(--motion-ease);
+}
+
+.shop-ready__value:hover {
+  border-color: var(--color-foreground);
+}
+
+.shop-ready__value-input:checked + .shop-ready__value {
+  border-color: var(--color-foreground);
+  box-shadow: inset 0 0 0 1px var(--color-foreground);
+}
+
+.shop-ready__value-input:focus-visible + .shop-ready__value {
+  outline: 1px solid var(--color-foreground);
+  outline-offset: 3px;
+}
+
+/* Sold-out values: struck through, muted and not selectable. */
+.shop-ready__value-input:disabled + .shop-ready__value {
+  border-style: dashed;
+  color: var(--color-muted);
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.shop-ready__select {
+  inline-size: 100%;
+  max-inline-size: 20rem;
+}
+
+.shop-ready__variant {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* Without JavaScript the picker cannot match options to a variant: a plain variant dropdown shows
+   instead. With JavaScript it stays hidden and is kept in step with the picker. */
+@media (scripting: enabled) {
+  .shop-ready__variant {
+    display: none;
+  }
+}
+
+@media (scripting: none) {
+  .shop-ready__picker {
+    display: none;
+  }
+}
+
+.shop-ready__error {
+  margin: 0;
 }
 
 /* ---------- Tabs ---------- */
@@ -121,69 +274,65 @@
   background-size: 100% 1px;
 }
 
-/* ---------- Description and button ---------- */
 .shop-ready__intro {
-  display: flex;
-  flex-direction: column;
   align-items: flex-start;
-  gap: 1.25rem;
 }
 
-.shop-ready__description {
-  max-inline-size: 36rem;
-  margin: 0;
-  overflow-wrap: anywhere;
-}
-
-/* ---------- Large image, title and price ---------- */
+/* ---------- Image ---------- */
+/* The stage has a fixed height, so changing products never moves the layout. The frame takes the
+   image's own ratio (Adapt to image: shown whole) or the fixed ratio (cropped to fill), and never
+   gets wider than the column, taller than the stage or larger than the image itself. */
 .shop-ready__stage {
   display: grid;
-  justify-items: center;
+  place-items: center;
+  block-size: var(--shop-ready-stage-height);
 }
 
 .shop-ready__look {
   display: none;
   grid-area: 1 / 1;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
 }
 
-.shop-ready__look.is-active,
-.shop-ready__look.is-leaving {
+.shop-ready__look.is-active {
+  display: grid;
+}
+
+.shop-ready__frame {
+  position: relative;
   display: block;
+  overflow: hidden;
+  inline-size: min(
+    100%,
+    calc(var(--shop-ready-stage-height) * var(--shop-ready-ratio)),
+    var(--shop-ready-natural, 100%)
+  );
+  aspect-ratio: var(--shop-ready-ratio);
 }
 
-.shop-ready__look.is-leaving {
-  pointer-events: none;
+.shop-ready__frame > img,
+.shop-ready__frame > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
 }
 
-.shop-ready__look-link {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.5rem;
-  color: inherit;
-  text-align: center;
-  text-decoration: none;
+.shop-ready--adapt .shop-ready__frame > img {
+  object-fit: contain;
 }
 
-.shop-ready__image {
-  block-size: 24rem;
-  aspect-ratio: 2 / 3;
-  margin-block-end: 0.5rem;
-}
-
-.shop-ready__look-title {
-  max-inline-size: 30ch;
-}
-
-.shop-ready__look-link:hover .shop-ready__look-title {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+.shop-ready__frame > svg.placeholder-svg {
+  background-color: var(--color-surface);
+  fill: currentColor;
+  opacity: 0.18;
 }
 
 /* ---------- Thumbnail strip ---------- */
-/* The strip scrolls natively and snaps one slot at a time; it shows three slots. Slot size comes
-   from the thumbnail area's width (container units): a third of it on phones, at most a 190px
-   tall slot. */
+/* The strip scrolls natively and snaps one slot at a time; it shows three slots. Phones and
+   tablets: a third of the width each, at most a 190px tall slot. */
 .shop-ready__thumbs {
   position: relative;
   container-type: inline-size;
@@ -191,11 +340,11 @@
 
 .shop-ready__strip,
 .shop-ready__arrows {
-  --shop-ready-slot: min(7.375rem, calc((100cqi - 2 * var(--shop-ready-slot-gap)) / 3));
+  --shop-ready-slot: min(7.375rem, calc((100cqi - 2 * var(--shop-ready-thumb-gap)) / 3));
 }
 
 .shop-ready__strip {
-  inline-size: calc(3 * var(--shop-ready-slot) + 2 * var(--shop-ready-slot-gap));
+  inline-size: calc(3 * var(--shop-ready-slot) + 2 * var(--shop-ready-thumb-gap));
   margin-inline: auto;
   overflow-x: auto;
   overflow-y: hidden;
@@ -214,7 +363,7 @@
 
 .shop-ready__track {
   display: flex;
-  gap: var(--shop-ready-slot-gap);
+  gap: var(--shop-ready-thumb-gap);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -223,7 +372,7 @@
 .shop-ready__slot {
   flex: none;
   inline-size: var(--shop-ready-slot);
-  padding-block-end: var(--shop-ready-marker-space);
+  padding-block-end: var(--shop-ready-marker);
   scroll-snap-align: center;
   scroll-snap-stop: always;
 }
@@ -234,11 +383,16 @@
   scroll-margin: 0;
 }
 
+/* The empty slots before the first and after the last product keep a slot's size and show
+   nothing at all. */
+.shop-ready__slot--empty {
+  visibility: hidden;
+}
+
 .shop-ready__slot--empty::before {
   content: '';
   display: block;
   aspect-ratio: 2 / 3;
-  background-color: var(--color-surface);
 }
 
 .shop-ready__thumb {
@@ -260,13 +414,12 @@
 .shop-ready__thumb::after {
   content: '';
   position: absolute;
-  inset-block-start: calc(100% + var(--shop-ready-marker-space) - 1px);
+  inset-block-start: calc(100% + var(--shop-ready-marker) - 1px);
   inset-inline-start: 22%;
   inline-size: 56%;
   block-size: 1px;
   background-color: currentColor;
   opacity: 0;
-  transition: opacity var(--hover-duration) var(--motion-ease);
 }
 
 .shop-ready__thumb[aria-current='true']::after {
@@ -275,16 +428,16 @@
 
 /* ---------- Arrows ---------- */
 /* Phones and tablets: small blurred buttons over the strip's start and end edges, centered on the
-   images. Every button keeps a 44px tap area. */
+   images. Every button keeps a 44px tap area. The icons point right and are turned here. */
 .shop-ready__arrows {
   position: absolute;
-  inset-block: 0 var(--shop-ready-marker-space);
+  inset-block: 0 var(--shop-ready-marker);
   inset-inline: 0;
   z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  inline-size: calc(3 * var(--shop-ready-slot) + 2 * var(--shop-ready-slot-gap));
+  inline-size: calc(3 * var(--shop-ready-slot) + 2 * var(--shop-ready-thumb-gap));
   margin-inline: auto;
   pointer-events: none;
 }
@@ -293,8 +446,8 @@
   position: relative;
   display: grid;
   place-items: center;
-  inline-size: max(2.75rem, calc(var(--shop-ready-arrow-size) + 0.75rem));
-  block-size: max(2.75rem, calc(var(--shop-ready-arrow-size) + 0.75rem));
+  inline-size: var(--shop-ready-arrow-box);
+  block-size: var(--shop-ready-arrow-box);
   padding: 0;
   border: 0;
   background: none;
@@ -308,19 +461,14 @@
 .shop-ready__arrow::before {
   content: '';
   position: absolute;
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
+  inset: 0;
   z-index: -1;
+  margin: auto;
   inline-size: calc(var(--shop-ready-arrow-size) + 0.75rem);
   block-size: calc(var(--shop-ready-arrow-size) + 0.75rem);
   border-radius: 50%;
   background-color: rgb(var(--color-background-rgb) / 0.7);
   backdrop-filter: blur(6px);
-  transform: translate(-50%, -50%);
-}
-
-[dir='rtl'] .shop-ready__arrow::before {
-  transform: translate(50%, -50%);
 }
 
 .shop-ready__arrow:hover:not(:disabled) {
@@ -332,115 +480,114 @@
   cursor: default;
 }
 
-.shop-ready__arrow-icon {
+.shop-ready__arrow svg {
   inline-size: var(--shop-ready-arrow-size);
   block-size: var(--shop-ready-arrow-size);
 }
 
-.shop-ready__arrow-icon--vertical {
-  display: none;
+.shop-ready__arrow--prev svg,
+[dir='rtl'] .shop-ready__arrow--next svg {
+  transform: rotate(180deg);
 }
 
-[dir='rtl'] .shop-ready__arrow-icon--horizontal {
-  transform: scaleX(-1);
+[dir='rtl'] .shop-ready__arrow--prev svg {
+  transform: none;
 }
 
 /* ---------- Tablet ---------- */
 @media (min-width: 768px) {
-  .shop-ready__image {
-    block-size: 38rem;
+  .shop-ready {
+    --shop-ready-stage-height: max(
+      12rem,
+      min(
+        38rem,
+        calc(var(--shop-ready-viewport) * var(--shop-ready-image-share)),
+        calc(var(--shop-ready-viewport) - var(--header-height, 0px) - 2 * var(--shop-ready-tablet-padding-block))
+      )
+    );
+    padding: var(--shop-ready-tablet-padding-block) var(--shop-ready-tablet-padding-inline);
+  }
+
+  .shop-ready__layout {
+    gap: var(--shop-ready-tablet-gap);
   }
 }
 
-/* ---------- Desktop: full-screen hero ---------- */
+/* ---------- Desktop: four columns ---------- */
 @media (min-width: 1200px) {
   .shop-ready {
-    display: grid;
-    block-size: 100vh;
-    min-block-size: var(--shop-ready-min-height);
+    --shop-ready-stage-height: max(
+      16rem,
+      min(
+        calc(var(--shop-ready-viewport) * var(--shop-ready-image-share)),
+        calc(
+          var(--shop-ready-viewport) - var(--header-height, 0px) - var(--shop-ready-padding-top) -
+            var(--shop-ready-padding-bottom)
+        )
+      )
+    );
+    padding: var(--shop-ready-padding-top) var(--shop-ready-padding-right) var(--shop-ready-padding-bottom)
+      var(--shop-ready-padding-left);
   }
 
   .shop-ready__layout {
     display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
-    gap: 1.5rem max(var(--grid-column-gap), 1rem);
-    min-block-size: 0;
+    grid-template-columns: var(--shop-ready-columns);
+    gap: 0;
   }
 
-  .shop-ready__heading {
-    position: relative;
-    z-index: 1;
-    grid-column: 2 / 6;
+  .shop-ready__col {
     grid-row: 1;
   }
 
-  .shop-ready__nav {
-    position: relative;
-    z-index: 1;
-    grid-column: 9 / 12;
-    grid-row: 1;
+  .shop-ready__col--info {
+    grid-column: 1;
+    align-self: var(--shop-ready-align-1);
   }
 
-  .shop-ready__layout > .shop-ready__note {
-    grid-column: 2 / 12;
+  .shop-ready__col--media {
+    grid-column: 3;
+    align-self: var(--shop-ready-align-2);
   }
 
-  /* Each panel lays its parts on the section's own grid. */
-  .shop-ready__panel {
-    display: grid;
-    grid-column: 1 / -1;
-    grid-row: 1 / -1;
-    grid-template-columns: subgrid;
-    grid-template-rows: subgrid;
+  .shop-ready__col--nav {
+    grid-column: 5;
+    align-self: var(--shop-ready-align-3);
   }
 
-  .shop-ready__intro {
-    position: relative;
-    z-index: 1;
-    grid-column: 9 / 12;
-    grid-row: 2;
-    align-self: start;
+  .shop-ready__col--thumbs {
+    grid-column: 7;
+    align-self: var(--shop-ready-align-4);
   }
 
-  /* The image fills the section's height behind the text and stays centered on it. */
-  .shop-ready__stage {
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    align-content: center;
-    pointer-events: none;
-  }
-
-  .shop-ready__look-link {
-    pointer-events: auto;
-  }
-
-  .shop-ready__image {
-    block-size: min(
-      var(--shop-ready-image-height),
-      calc(max(100vh, var(--shop-ready-min-height)) - 5.5rem)
-    );
-  }
-
+  /* Arrows to the start side of the strip, stacked and centered on the middle image. The slot is
+     the column's width (less the arrows), and no taller than the image stage allows. */
   .shop-ready__thumbs {
-    position: relative;
-    z-index: 1;
-    grid-column: 12;
-    grid-row: 1 / -1;
-    align-self: center;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--shop-ready-arrow-strip-gap);
   }
 
   .shop-ready__strip,
   .shop-ready__arrows {
-    --shop-ready-slot: 100cqi;
+    --shop-ready-slot: max(
+      2.5rem,
+      min(
+        calc(100cqi - var(--shop-ready-arrow-box) - var(--shop-ready-arrow-strip-gap)),
+        calc(
+          (var(--shop-ready-stage-height) - 3 * var(--shop-ready-marker) - 2 * var(--shop-ready-thumb-gap)) / 4.5
+        )
+      )
+    );
   }
 
   .shop-ready__strip {
-    inline-size: auto;
+    flex: none;
+    inline-size: var(--shop-ready-slot);
     block-size: calc(
-      3 * (var(--shop-ready-slot) * 1.5 + var(--shop-ready-marker-space)) + 2 * var(--shop-ready-slot-gap)
+      3 * (var(--shop-ready-slot) * 1.5 + var(--shop-ready-marker)) + 2 * var(--shop-ready-thumb-gap)
     );
+    margin: 0;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -451,61 +598,49 @@
     flex-direction: column;
   }
 
-  /* Up and down, stacked close together to the left of the strip, centered on the middle image. */
   .shop-ready__arrows {
-    inset-block: 50% auto;
-    inset-inline: auto 100%;
+    position: static;
+    flex: none;
     flex-direction: column;
-    gap: 0;
+    gap: var(--shop-ready-arrows-gap);
     inline-size: auto;
     margin: 0;
-    transform: translateY(calc(-50% - var(--shop-ready-marker-space) / 2));
+    transform: translateY(calc(var(--shop-ready-marker) / -2));
   }
 
   .shop-ready__arrow::before {
     display: none;
   }
 
-  .shop-ready__arrow-icon--vertical {
-    display: block;
+  .shop-ready__arrow--prev svg,
+  [dir='rtl'] .shop-ready__arrow--prev svg {
+    transform: rotate(-90deg);
   }
 
-  .shop-ready__arrow-icon--horizontal {
-    display: none;
+  .shop-ready__arrow--next svg,
+  [dir='rtl'] .shop-ready__arrow--next svg {
+    transform: rotate(90deg);
   }
 }
 
 /* ---------- Motion ---------- */
+/* Image transition Quick: the new image fades in over 120ms. None (the default) and reduced
+   motion switch instantly. */
 @media (prefers-reduced-motion: no-preference) {
-  .shop-ready__look.is-entering {
-    animation: shop-ready-enter 0.3s var(--motion-ease) both;
+  .shop-ready--fade .shop-ready__look.is-entering {
+    animation: shop-ready-fade-in 120ms linear;
   }
 
-  .shop-ready__look.is-leaving {
-    animation: shop-ready-leave 0.3s var(--motion-ease) both;
-  }
-
-  @keyframes shop-ready-enter {
+  @keyframes shop-ready-fade-in {
     from {
-      opacity: 0;
-      transform: scale(0.9);
-    }
-  }
-
-  @keyframes shop-ready-leave {
-    to {
       opacity: 0;
     }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shop-ready__look.is-leaving {
-    display: none;
-  }
-
   .shop-ready__tab--tertiary > span,
-  .shop-ready__thumb::after,
+  .shop-ready__value,
   .shop-ready__arrow {
     transition: none;
   }

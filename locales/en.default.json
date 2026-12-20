@@ -310,7 +310,8 @@
       "previous_product": "Previous product",
       "next_product": "Next product",
       "thumbnails_label": "Products in this tab",
-      "collection_button": "Shop the collection"
+      "collection_button": "Shop the collection",
+      "variant_label": "Variant"
     }
   },
   "localization": {
