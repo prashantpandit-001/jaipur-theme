@@ -1,23 +1,17 @@
 {%- comment -%}
-  Shop ready: a "featured looks" showcase. Each tab block picks a collection; its first three
-  products become the looks. Desktop is four columns: the active product's details, its large
-  image, the tabs with the collection's description and button, and a vertical list of
-  thumbnails (the middle one starts active). Tablet uses two columns; phones stack the tabs,
-  image, details and a swipeable thumbnail strip.
-  Every tab, product and image is rendered here, so the first tab works without JavaScript
-  (other tabs are listed as links in <noscript>). <shop-ready> (assets/shop-ready.js) only
-  switches tabs and products and adds to the cart through the Ajax Cart API.
+  Shop ready: a full-screen "featured looks" hero. Each tab block picks a collection and how many
+  of its products to show (in the collection's own order).
+  Desktop (1200px and up): the heading top left, the tabs with the tab's description and button
+  top right, the active product's large image centered behind them (image, title and price are
+  one link) and a strip of three thumbnail slots on the right edge: previous, active (middle)
+  and next product. Tablets and phones stack heading, tabs, description, button, image, title
+  and price, and a horizontal strip.
+  Every tab and product is rendered here, so the first tab works without JavaScript (other tabs
+  show as links). <shop-ready> (assets/shop-ready.js) only switches tabs and the active product.
 {%- endcomment -%}
 {%- liquid
   assign s = section.settings
 
-  assign ratio = s.image_ratio
-  unless ratio == 'square' or ratio == 'tall'
-    assign ratio = 'portrait'
-  endunless
-
-  # A tab shows on the storefront when its collection has products; in the theme editor every
-  # tab shows, with a note on the ones visitors will not see.
   assign shown_count = 0
   for block in section.blocks
     if block.settings.collection.products_count > 0 or request.design_mode
@@ -25,8 +19,44 @@
     endif
   endfor
 
-  assign media_sizes = '(min-width: 990px) 36vw, (min-width: 750px) 50vw, 100vw'
-  assign thumb_sizes = '(min-width: 990px) 10vw, 40vw'
+  assign heading_tags = 'h1,h2,h3,h4,h5,h6' | split: ','
+  assign heading_tag = 'h2'
+  if heading_tags contains s.heading_tag
+    assign heading_tag = s.heading_tag
+  endif
+
+  case s.tab_style
+    when 'primary'
+      assign tab_class = 'button shop-ready__tab--primary'
+    when 'secondary'
+      assign tab_class = 'button button--secondary shop-ready__tab--secondary'
+    else
+      assign tab_class = 'button-link button-link--plain shop-ready__tab--tertiary'
+  endcase
+  case s.button_style
+    when 'secondary'
+      assign button_class = 'button button--secondary'
+    when 'tertiary'
+      assign button_class = 'button-link'
+    else
+      assign button_class = 'button'
+  endcase
+
+  case s.arrow_size
+    when 'small'
+      assign arrow_px = 20
+    when 'large'
+      assign arrow_px = 32
+    else
+      assign arrow_px = 24
+  endcase
+  assign arrow_style = s.arrow_style | default: 'chevron'
+
+  assign image_vh = s.image_height | default: 90 | at_least: 60 | at_most: 95
+  assign image_width_vh = image_vh | times: 2 | divided_by: 3
+  assign media_sizes = '(min-width: 1200px) ' | append: image_width_vh | append: 'vh, (min-width: 768px) 405px, 257px'
+  assign thumb_sizes = '(min-width: 1200px) 8vw, 118px'
+
   assign tabs_label = s.heading | strip_html | strip
   if tabs_label == blank
     assign tabs_label = 'sections.shop_ready.tabs_label' | t
@@ -38,219 +68,223 @@
   <script src="{{ 'shop-ready.js' | asset_url }}" type="module"></script>
 
   <div
-    class="section shop-ready color-{{ s.color_scheme }}"
-    style="--space-top: {{ s.padding_top }}px; --space-bottom: {{ s.padding_bottom }}px;"
+    class="section shop-ready shop-ready--align-{{ s.alignment | default: 'start' }} color-{{ s.color_scheme }}"
+    style="--space-top: {{ s.padding_top }}px; --space-bottom: {{ s.padding_bottom }}px; --shop-ready-min-height: {{ s.min_height | default: 660 }}px; --shop-ready-image-height: {{ image_vh }}vh; --shop-ready-arrow-size: {{ arrow_px }}px;"
   >
-    <div class="site-width">
-      {% render 'section-intro', section: section %}
+    <shop-ready class="shop-ready__layout">
+      {%- if s.heading != blank -%}
+        <{{ heading_tag }} class="shop-ready__heading {{ s.heading_size }}">{{ s.heading }}</{{ heading_tag }}>
+      {%- endif -%}
 
-      <shop-ready class="shop-ready__layout">
-        {%- if section.blocks.size == 0 -%}
-          <p class="shop-ready__note">{{ 'sections.shop_ready.add_tab' | t }}</p>
-        {%- else -%}
-          <div class="shop-ready__nav">
-            <div class="shop-ready__tabs" role="tablist" aria-label="{{ tabs_label | escape }}">
-              {%- assign tab_number = 0 -%}
-              {%- for block in section.blocks -%}
-                {%- liquid
-                  unless block.settings.collection.products_count > 0 or request.design_mode
-                    continue
-                  endunless
-                  assign tab_number = tab_number | plus: 1
-                  assign label = block.settings.label | strip
-                  if label == blank
-                    assign label = block.settings.collection.title
-                  endif
-                  if label == blank
-                    assign label = 'sections.shop_ready.tab_fallback' | t: index: forloop.index
-                  endif
-                -%}
-                <button
-                  type="button"
-                  class="shop-ready__tab"
-                  id="shop-ready-tab-{{ section.id }}-{{ block.id }}"
-                  role="tab"
-                  aria-controls="shop-ready-panel-{{ section.id }}-{{ block.id }}"
-                  {% if tab_number == 1 %}
-                    aria-selected="true" tabindex="0"
-                  {% else %}
-                    aria-selected="false" tabindex="-1"
-                  {% endif %}
-                  {{ block.shopify_attributes }}
-                >
-                  {{- label | escape -}}
-                </button>
-              {%- endfor -%}
-            </div>
-
-            {%- comment -%}
-              No style tag in here: the theme editor re-renders sections with scripting off, which
-              turns noscript content into live markup.
-            {%- endcomment -%}
-            {%- if shown_count > 1 -%}
-              <noscript>
-                <ul class="shop-ready__fallback" role="list">
-                  {%- for block in section.blocks -%}
-                    {%- if block.settings.collection.products_count > 0 -%}
-                      <li>
-                        <a href="{{ block.settings.collection.url }}">
-                          {{- block.settings.label | default: block.settings.collection.title | escape -}}
-                        </a>
-                      </li>
-                    {%- endif -%}
-                  {%- endfor -%}
-                </ul>
-              </noscript>
-            {%- endif -%}
+      {%- if section.blocks.size == 0 -%}
+        <p class="shop-ready__note">{{ 'sections.shop_ready.add_tab' | t }}</p>
+      {%- else -%}
+        <div class="shop-ready__nav">
+          {%- assign fallback = '' -%}
+          <div class="shop-ready__tabs" role="tablist" aria-label="{{ tabs_label | escape }}">
+            {%- assign tab_number = 0 -%}
+            {%- for block in section.blocks -%}
+              {%- liquid
+                unless block.settings.collection.products_count > 0 or request.design_mode
+                  continue
+                endunless
+                assign tab_number = tab_number | plus: 1
+                assign label = block.settings.label | strip
+                if label == blank
+                  assign label = block.settings.collection.title
+                endif
+                if label == blank
+                  assign label = 'sections.shop_ready.tab_fallback' | t: index: forloop.index
+                endif
+              -%}
+              <button
+                type="button"
+                class="shop-ready__tab {{ tab_class }}"
+                id="shop-ready-tab-{{ section.id }}-{{ block.id }}"
+                role="tab"
+                aria-controls="shop-ready-panel-{{ section.id }}-{{ block.id }}"
+                {% if tab_number == 1 %}
+                  aria-selected="true" tabindex="0"
+                {% else %}
+                  aria-selected="false" tabindex="-1"
+                {% endif %}
+                {{ block.shopify_attributes }}
+              >
+                <span>{{ label | escape }}</span>
+              </button>
+              {%- capture fallback_item -%}
+                <li>
+                  {%- if tab_number == 1 -%}
+                    <span class="shop-ready__tab {{ tab_class }}" data-selected><span>{{ label | escape }}</span></span>
+                  {%- elsif block.settings.collection != blank -%}
+                    <a href="{{ block.settings.collection.url }}">{{ label | escape }}</a>
+                  {%- endif -%}
+                </li>
+              {%- endcapture -%}
+              {%- assign fallback = fallback | append: fallback_item -%}
+            {%- endfor -%}
           </div>
 
-          {%- assign tab_number = 0 -%}
-          {%- for block in section.blocks -%}
-            {%- liquid
-              unless block.settings.collection.products_count > 0 or request.design_mode
-                continue
-              endunless
-              assign tab_number = tab_number | plus: 1
-              assign b = block.settings
-              assign collection = b.collection
-              assign count = 0
-              if collection != blank
-                assign count = collection.products.size | at_most: 3
-              endif
-              # The middle product starts active (the first of two).
-              assign default_index = count | minus: 1 | at_least: 0 | divided_by: 2
-              assign is_first = false
-              if tab_number == 1
-                assign is_first = true
-              endif
+          {%- comment -%}
+            Without JavaScript the tab buttons are hidden (CSS, scripting: none) and this list
+            shows the first tab's name and a link to each other collection. No style tag in here:
+            the theme editor's section re-render parses noscript content as live markup.
+          {%- endcomment -%}
+          <noscript>
+            <ul class="shop-ready__fallback" role="list">
+              {{- fallback -}}
+            </ul>
+          </noscript>
+        </div>
 
-              assign description = b.description | strip
-              if description == blank and collection != blank
-                assign description = collection.description | strip_html | strip | truncatewords: 40
-              endif
-              assign button_label = b.button_label | strip
-              if button_label == blank
-                assign button_label = 'sections.shop_ready.collection_button' | t
-              endif
-            -%}
-            <div
-              class="shop-ready__panel"
-              id="shop-ready-panel-{{ section.id }}-{{ block.id }}"
-              role="tabpanel"
-              aria-labelledby="shop-ready-tab-{{ section.id }}-{{ block.id }}"
-              data-default="{{ default_index }}"
-              data-active="{{ default_index }}"
-              {% unless is_first %}
-                hidden
-              {% endunless %}
-            >
+        {%- assign tab_number = 0 -%}
+        {%- for block in section.blocks -%}
+          {%- liquid
+            unless block.settings.collection.products_count > 0 or request.design_mode
+              continue
+            endunless
+            assign tab_number = tab_number | plus: 1
+            assign b = block.settings
+            assign collection = b.collection
+            assign limit = b.product_count | default: 8 | at_least: 1 | at_most: 50
+            assign count = 0
+            if collection != blank
+              assign count = collection.products.size | at_most: limit
+            endif
+
+            assign description = b.description | strip
+            if description == blank and collection != blank
+              assign description = collection.description | strip_html | strip | truncatewords: 40
+            endif
+            assign button_label = b.button_label | strip
+            if button_label == blank
+              assign button_label = 'sections.shop_ready.collection_button' | t
+            endif
+            assign strip_id = 'shop-ready-strip-' | append: section.id | append: '-' | append: block.id
+          -%}
+          <div
+            class="shop-ready__panel"
+            id="shop-ready-panel-{{ section.id }}-{{ block.id }}"
+            role="tabpanel"
+            aria-labelledby="shop-ready-tab-{{ section.id }}-{{ block.id }}"
+            {% if tab_number != 1 %}
+              hidden
+            {% endif %}
+          >
+            <div class="shop-ready__intro">
               {%- if count == 0 -%}
-                <div class="shop-ready__info">
-                  <p class="shop-ready__note">{{ 'sections.shop_ready.empty_tab' | t }}</p>
-                </div>
-                <div class="shop-ready__media">
-                  <div class="media ratio-{{ ratio }}">
+                <p class="shop-ready__note">{{ 'sections.shop_ready.empty_tab' | t }}</p>
+              {%- endif -%}
+              {%- if description != blank -%}
+                <p class="shop-ready__description text-{{ s.text_size }}">{{ description | escape }}</p>
+              {%- endif -%}
+              {%- if collection != blank -%}
+                <a href="{{ collection.url }}" class="shop-ready__button {{ button_class }}">
+                  <span>{{ button_label | escape }}</span>
+                </a>
+              {%- endif -%}
+            </div>
+
+            <div class="shop-ready__stage">
+              {%- if count == 0 -%}
+                <div class="shop-ready__look is-active">
+                  <div class="shop-ready__image media">
                     {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
                   </div>
                 </div>
               {%- else -%}
-                <div class="shop-ready__info">
-                  {%- for item in collection.products limit: 3 -%}
-                    {%- assign look = forloop.index0 -%}
-                    <article
-                      class="shop-ready__product"
-                      data-look-item="{{ look }}"
-                      {% if look != default_index %}
-                        hidden
-                      {% endif %}
-                    >
-                      <h3 class="shop-ready__title heading-s">{{ item.title | escape }}</h3>
-                      {% render 'price', product: item %}
-                      {%- if s.show_description and item.description != blank -%}
-                        <p class="shop-ready__description text-{{ s.text_size }}">
-                          {{- item.description | strip_html | strip | truncate: 160 -}}
-                        </p>
-                      {%- endif -%}
-                      <div class="shop-ready__actions">
-                        {%- if s.show_add_to_cart -%}
-                          {%- if item.available == false -%}
-                            <button type="button" class="button button--secondary" disabled>
-                              <span>{{ 'products.product.sold_out' | t }}</span>
-                            </button>
-                          {%- elsif item.has_only_default_variant -%}
-                            {%- assign form_id = 'shop-ready-form-' | append: section.id | append: '-' | append: block.id | append: '-' | append: look -%}
-                            {%- form 'product', item, id: form_id, class: 'shop-ready__form', data-shop-ready-form: '' -%}
-                              <input type="hidden" name="id" value="{{ item.selected_or_first_available_variant.id }}">
-                              <input type="hidden" name="quantity" value="1">
-                              <button type="submit" class="button">
-                                <span>{{ 'products.product.add_to_cart' | t }}</span>
-                              </button>
-                              <p class="shop-ready__error caption" hidden data-error></p>
-                            {%- endform -%}
-                          {%- else -%}
-                            <a href="{{ item.url }}" class="button button--secondary">
-                              <span>{{ 'products.card.choose_options' | t }}</span>
-                            </a>
-                          {%- endif -%}
+                <p class="visually-hidden" aria-live="polite" data-status></p>
+                {%- for item in collection.products limit: limit -%}
+                  {%- liquid
+                    assign priority = false
+                    if tab_number == 1 and forloop.first and section.index == 1
+                      assign priority = true
+                    endif
+                    assign image_alt = item.featured_image.alt | default: item.title
+                    assign position = 'sections.shop_ready.position' | t: index: forloop.index, count: count
+                    assign status = 'sections.shop_ready.status' | t: index: forloop.index, count: count, title: item.title
+                  -%}
+                  <div
+                    class="shop-ready__look{% if forloop.first %} is-active{% endif %}"
+                    role="group"
+                    aria-label="{{ position | escape }}"
+                    data-status-text="{{ status | escape }}"
+                  >
+                    <a href="{{ item.url }}" class="shop-ready__look-link">
+                      <span class="shop-ready__image media">
+                        {%- if item.featured_image -%}
+                          {% render 'responsive-image',
+                            image: item.featured_image,
+                            sizes: media_sizes,
+                            priority: priority,
+                            alt: image_alt
+                          %}
+                        {%- else -%}
+                          {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
                         {%- endif -%}
-                        <a href="{{ item.url }}" class="button-link">
-                          <span>{{ 'sections.shop_ready.shop_now' | t }}</span>
-                          <span class="visually-hidden">{{ item.title | escape }}</span>
-                        </a>
-                      </div>
-                    </article>
-                  {%- endfor -%}
-                </div>
-
-                <div class="shop-ready__media">
-                  {%- for item in collection.products limit: 3 -%}
-                    {%- liquid
-                      assign look = forloop.index0
-                      assign priority = false
-                      if is_first and look == default_index and section.index == 1
-                        assign priority = true
-                      endif
-                      assign image_alt = item.featured_image.alt | default: item.title
-                    -%}
-                    <a
-                      href="{{ item.url }}"
-                      class="shop-ready__image media ratio-{{ ratio }}"
-                      tabindex="-1"
-                      aria-hidden="true"
-                      data-look-item="{{ look }}"
-                      {% if look != default_index %}
-                        hidden
-                      {% endif %}
-                    >
-                      {%- if item.featured_image -%}
-                        {% render 'responsive-image',
-                          image: item.featured_image,
-                          sizes: media_sizes,
-                          priority: priority,
-                          alt: image_alt
-                        %}
-                      {%- else -%}
-                        {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
-                      {%- endif -%}
+                      </span>
+                      <span class="shop-ready__look-title text-s">{{ item.title | escape }}</span>
+                      {% render 'price', product: item, compact: true %}
                     </a>
-                  {%- endfor -%}
-                </div>
+                  </div>
+                {%- endfor -%}
+              {%- endif -%}
+            </div>
 
+            {%- if count > 0 -%}
+              <div class="shop-ready__thumbs">
                 {%- if count > 1 -%}
-                  <div class="shop-ready__thumbs">
-                    <button type="button" class="shop-ready__step shop-ready__step--prev" data-step="-1" aria-label="{{ 'sections.shop_ready.previous_product' | t }}">
-                      {%- render 'icon-arrow-chevron' -%}
+                  <div class="shop-ready__arrows">
+                    <button
+                      type="button"
+                      class="shop-ready__arrow"
+                      data-step="-1"
+                      aria-label="{{ 'sections.shop_ready.previous_product' | t }}"
+                      aria-controls="{{ strip_id }}"
+                      disabled
+                    >
+                      {%- render 'icon-arrow', direction: 'up', style: arrow_style, class: 'shop-ready__arrow-icon shop-ready__arrow-icon--vertical' -%}
+                      {%- render 'icon-arrow', direction: 'left', style: arrow_style, class: 'shop-ready__arrow-icon shop-ready__arrow-icon--horizontal' -%}
                     </button>
-                    <ul class="shop-ready__thumb-list" role="list" aria-label="{{ 'sections.shop_ready.thumbnails_label' | t }}">
-                      {%- for item in collection.products limit: 3 -%}
-                        <li class="shop-ready__thumb-item">
-                          <button
-                            type="button"
-                            class="shop-ready__thumb media ratio-{{ ratio }}"
-                            aria-label="{{ 'sections.shop_ready.show_product' | t: title: item.title | escape }}"
-                            aria-pressed="{% if forloop.index0 == default_index %}true{% else %}false{% endif %}"
-                            data-look="{{ forloop.index0 }}"
-                          >
+                    <button
+                      type="button"
+                      class="shop-ready__arrow"
+                      data-step="1"
+                      aria-label="{{ 'sections.shop_ready.next_product' | t }}"
+                      aria-controls="{{ strip_id }}"
+                    >
+                      {%- render 'icon-arrow', direction: 'down', style: arrow_style, class: 'shop-ready__arrow-icon shop-ready__arrow-icon--vertical' -%}
+                      {%- render 'icon-arrow', direction: 'right', style: arrow_style, class: 'shop-ready__arrow-icon shop-ready__arrow-icon--horizontal' -%}
+                    </button>
+                  </div>
+                {%- endif -%}
+
+                {%- comment -%}
+                  Three slots show: previous, active (middle) and next product. The empty slots
+                  at both ends let the first and last product sit in the middle.
+                {%- endcomment -%}
+                <div
+                  class="shop-ready__strip"
+                  id="{{ strip_id }}"
+                  role="group"
+                  aria-label="{{ 'sections.shop_ready.thumbnails_label' | t }}"
+                  tabindex="0"
+                >
+                  <ul class="shop-ready__track" role="list">
+                    <li class="shop-ready__slot shop-ready__slot--empty" aria-hidden="true"></li>
+                    {%- for item in collection.products limit: limit -%}
+                      <li class="shop-ready__slot">
+                        <button
+                          type="button"
+                          class="shop-ready__thumb"
+                          tabindex="-1"
+                          aria-label="{{ 'sections.shop_ready.show_product' | t: title: item.title | escape }}"
+                          {% if forloop.first %}
+                            aria-current="true"
+                          {% endif %}
+                          data-index="{{ forloop.index0 }}"
+                        >
+                          <span class="shop-ready__thumb-media media">
                             {%- if item.featured_image -%}
                               {% render 'responsive-image',
                                 image: item.featured_image,
@@ -261,32 +295,19 @@
                             {%- else -%}
                               {{ 'product-apparel-1' | placeholder_svg_tag: 'placeholder-svg' }}
                             {%- endif -%}
-                          </button>
-                        </li>
-                      {%- endfor -%}
-                    </ul>
-                    <button type="button" class="shop-ready__step shop-ready__step--next" data-step="1" aria-label="{{ 'sections.shop_ready.next_product' | t }}">
-                      {%- render 'icon-arrow-chevron' -%}
-                    </button>
-                  </div>
-                {%- endif -%}
-              {%- endif -%}
-
-              <div class="shop-ready__collection">
-                {%- if description != blank -%}
-                  <p class="shop-ready__collection-text text-{{ s.text_size }}">{{ description | escape }}</p>
-                {%- endif -%}
-                {%- if collection != blank -%}
-                  <a href="{{ collection.url }}" class="button button--secondary">
-                    <span>{{ button_label | escape }}</span>
-                  </a>
-                {%- endif -%}
+                          </span>
+                        </button>
+                      </li>
+                    {%- endfor -%}
+                    <li class="shop-ready__slot shop-ready__slot--empty" aria-hidden="true"></li>
+                  </ul>
+                </div>
               </div>
-            </div>
-          {%- endfor -%}
-        {%- endif -%}
-      </shop-ready>
-    </div>
+            {%- endif -%}
+          </div>
+        {%- endfor -%}
+      {%- endif -%}
+    </shop-ready>
   </div>
 {%- endif -%}
 
@@ -297,30 +318,26 @@
   "max_blocks": 2,
   "settings": [
     {
-      "type": "select",
-      "id": "image_ratio",
-      "label": "t:labels.image_ratio",
-      "info": "t:sections.shop_ready.settings.image_ratio.info",
-      "options": [
-        { "value": "portrait", "label": "t:options.ratio.portrait" },
-        { "value": "tall", "label": "t:options.ratio.tall" },
-        { "value": "square", "label": "t:options.ratio.square" }
-      ],
-      "default": "portrait"
+      "type": "range",
+      "id": "min_height",
+      "min": 400,
+      "max": 1000,
+      "step": 20,
+      "unit": "px",
+      "label": "t:sections.shop_ready.settings.min_height.label",
+      "info": "t:sections.shop_ready.settings.min_height.info",
+      "default": 660
     },
     {
-      "type": "checkbox",
-      "id": "show_description",
-      "label": "t:sections.shop_ready.settings.show_description.label",
-      "info": "t:sections.shop_ready.settings.show_description.info",
-      "default": true
-    },
-    {
-      "type": "checkbox",
-      "id": "show_add_to_cart",
-      "label": "t:sections.shop_ready.settings.show_add_to_cart.label",
-      "info": "t:sections.shop_ready.settings.show_add_to_cart.info",
-      "default": true
+      "type": "range",
+      "id": "image_height",
+      "min": 60,
+      "max": 95,
+      "step": 1,
+      "unit": "vh",
+      "label": "t:sections.shop_ready.settings.image_height.label",
+      "info": "t:sections.shop_ready.settings.image_height.info",
+      "default": 90
     },
     {
       "type": "header",
@@ -342,7 +359,7 @@
         { "value": "heading-l", "label": "t:options.size.l" },
         { "value": "heading-xl", "label": "t:options.size.xl" }
       ],
-      "default": "heading-m",
+      "default": "heading-l",
       "visible_if": "{{ section.settings.heading != blank }}"
     },
     {
@@ -351,9 +368,12 @@
       "label": "t:labels.heading_tag",
       "info": "t:labels.heading_tag_info",
       "options": [
+        { "value": "h1", "label": "t:options.heading_tag.h1" },
         { "value": "h2", "label": "t:options.heading_tag.h2" },
         { "value": "h3", "label": "t:options.heading_tag.h3" },
-        { "value": "p", "label": "t:options.heading_tag.p" }
+        { "value": "h4", "label": "t:options.heading_tag.h4" },
+        { "value": "h5", "label": "t:options.heading_tag.h5" },
+        { "value": "h6", "label": "t:options.heading_tag.h6" }
       ],
       "default": "h2",
       "visible_if": "{{ section.settings.heading != blank }}"
@@ -361,13 +381,13 @@
     {
       "type": "select",
       "id": "alignment",
-      "label": "t:labels.content_alignment",
+      "label": "t:sections.shop_ready.settings.alignment.label",
+      "info": "t:sections.shop_ready.settings.alignment.info",
       "options": [
         { "value": "start", "label": "t:options.alignment.left" },
         { "value": "center", "label": "t:options.alignment.center" }
       ],
-      "default": "start",
-      "visible_if": "{{ section.settings.heading != blank }}"
+      "default": "start"
     },
     {
       "type": "select",
@@ -392,6 +412,53 @@
       "default": "scheme-1"
     },
     {
+      "type": "select",
+      "id": "tab_style",
+      "label": "t:sections.shop_ready.settings.tab_style.label",
+      "info": "t:sections.shop_ready.settings.tab_style.info",
+      "options": [
+        { "value": "primary", "label": "t:options.button_style.primary" },
+        { "value": "secondary", "label": "t:options.button_style.secondary" },
+        { "value": "tertiary", "label": "t:options.button_style.tertiary" }
+      ],
+      "default": "tertiary"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "t:sections.shop_ready.settings.button_style.label",
+      "info": "t:labels.button_style_info",
+      "options": [
+        { "value": "primary", "label": "t:options.button_style.primary" },
+        { "value": "secondary", "label": "t:options.button_style.secondary" },
+        { "value": "tertiary", "label": "t:options.button_style.tertiary" }
+      ],
+      "default": "primary"
+    },
+    {
+      "type": "select",
+      "id": "arrow_style",
+      "label": "t:labels.arrow_style",
+      "options": [
+        { "value": "chevron", "label": "t:options.arrow_style.chevron" },
+        { "value": "long", "label": "t:options.arrow_style.long" },
+        { "value": "circle", "label": "t:options.arrow_style.circle" }
+      ],
+      "default": "chevron"
+    },
+    {
+      "type": "select",
+      "id": "arrow_size",
+      "label": "t:labels.arrow_size",
+      "info": "t:sections.shop_ready.settings.arrow_size.info",
+      "options": [
+        { "value": "small", "label": "t:options.size.s" },
+        { "value": "medium", "label": "t:options.size.m" },
+        { "value": "large", "label": "t:options.size.l" }
+      ],
+      "default": "medium"
+    },
+    {
       "type": "range",
       "id": "padding_top",
       "min": 0,
@@ -400,7 +467,7 @@
       "unit": "px",
       "label": "t:labels.spacing_top",
       "info": "t:labels.spacing_info",
-      "default": 64
+      "default": 40
     },
     {
       "type": "range",
@@ -410,7 +477,7 @@
       "step": 4,
       "unit": "px",
       "label": "t:labels.spacing_bottom",
-      "default": 64
+      "default": 40
     }
   ],
   "blocks": [
@@ -429,6 +496,16 @@
           "id": "collection",
           "label": "t:sections.shop_ready.blocks.tab.settings.collection.label",
           "info": "t:sections.shop_ready.blocks.tab.settings.collection.info"
+        },
+        {
+          "type": "range",
+          "id": "product_count",
+          "min": 1,
+          "max": 50,
+          "step": 1,
+          "label": "t:sections.shop_ready.blocks.tab.settings.product_count.label",
+          "info": "t:sections.shop_ready.blocks.tab.settings.product_count.info",
+          "default": 8
         },
         {
           "type": "textarea",

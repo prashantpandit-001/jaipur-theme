@@ -58,7 +58,9 @@ These rules apply to every change in this repository. Read them before editing.
   storefront events use the `theme:` namespace (`theme:cart-add`, `theme:cart-updated`,
   `theme:cart-open`, `theme:cart-close`, `theme:cart-refresh`, `theme:variant-change`);
   asset and snippet files follow the element names (`buy-form.js`, `option-picker.js`, `media-viewer.js`,
-  `poster-media.js`, `quantity-stepper.js`, `search-suggestions.js`, `viewed-products.js`, `shop-card.liquid`);
+  `poster-media.js`, `quantity-stepper.js`, `search-suggestions.js`, `viewed-products.js`, `shop-ready.js`, `shop-card.liquid`);
+  arrow icons come from `snippets/icon-arrow.liquid` (direction up, down, left or right; style chevron, long or
+  circle; 24 x 24, 1.5px round stroke in currentColor);
   component classes include `buy-actions`, `cart-line`, `shipping-goal`, `gallery-frame`, `stepper`;
   element ids are kebab-case; the main landmark is `#main-content`; the page container is `.site-width`.
   Before adding a name, check it does not match the private reports in ./reference/.

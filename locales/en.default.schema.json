@@ -98,6 +98,9 @@
       "h1": "H1",
       "h2": "H2",
       "h3": "H3",
+      "h4": "H4",
+      "h5": "H5",
+      "h6": "H6",
       "p": "Paragraph"
     },
     "height": {
@@ -158,7 +161,8 @@
     },
     "arrow_style": {
       "long": "Long arrow",
-      "chevron": "Chevron"
+      "chevron": "Chevron",
+      "circle": "Circled chevron"
     },
     "arrow_button_style": {
       "background": "Background",
@@ -2863,19 +2867,30 @@
     "shop_ready": {
       "name": "Shop ready",
       "settings": {
-        "image_ratio": {
-          "info": "Applies to the large image and the thumbnails."
+        "min_height": {
+          "label": "Minimum height",
+          "info": "On desktop the section fills the screen height and never gets shorter than this."
         },
-        "show_description": {
-          "label": "Show product description",
-          "info": "Shows the first 160 characters of the active product's description."
+        "image_height": {
+          "label": "Image height",
+          "info": "Height of the large image on desktop, as a share of the screen height."
         },
-        "show_add_to_cart": {
-          "label": "Show add to cart button",
-          "info": "Products with options show a choose options link instead. Sold out products show a disabled button."
+        "alignment": {
+          "label": "Text alignment",
+          "info": "Applies to the heading, tabs, description and button."
         },
         "text_size": {
-          "info": "Applies to the product and collection descriptions."
+          "info": "Applies to the tab description."
+        },
+        "tab_style": {
+          "label": "Tab style",
+          "info": "The selected tab shows the style's selected look."
+        },
+        "button_style": {
+          "label": "Shop now button style"
+        },
+        "arrow_size": {
+          "info": "Small is 20px, medium 24px and large 32px. Every size keeps a 44px tap area."
         }
       },
       "blocks": {
@@ -2888,14 +2903,18 @@
             },
             "collection": {
               "label": "Collection",
-              "info": "The first 3 products show as looks. Tabs without products are hidden from visitors."
+              "info": "Products show in the collection's own sort order. Tabs without products are hidden from visitors."
+            },
+            "product_count": {
+              "label": "Products to show",
+              "info": "Large numbers can slow the page down."
             },
             "description": {
               "label": "Description",
               "info": "Leave blank to use the collection description."
             },
             "button_label": {
-              "info": "Links to the collection."
+              "info": "Links to the collection. Leave blank to use Shop the collection."
             }
           }
         }

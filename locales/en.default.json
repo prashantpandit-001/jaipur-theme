@@ -304,11 +304,12 @@
       "tab_fallback": "Tab {{ index }}",
       "add_tab": "Add a tab and choose a collection to show products.",
       "empty_tab": "Visitors do not see this tab: choose a collection with products. This note shows only in the theme editor.",
-      "shop_now": "Shop now",
+      "position": "{{ index }} of {{ count }}",
+      "status": "Product {{ index }} of {{ count }}: {{ title }}",
       "show_product": "Show {{ title }}",
       "previous_product": "Previous product",
       "next_product": "Next product",
-      "thumbnails_label": "Products in this look",
+      "thumbnails_label": "Products in this tab",
       "collection_button": "Shop the collection"
     }
   },
