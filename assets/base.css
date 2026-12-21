@@ -1124,13 +1124,6 @@ a:focus-visible > .media--zoom img {
   justify-content: flex-start;
 }
 
-/* ---------- Dividers ---------- */
-.divider {
-  height: 1px;
-  border: 0;
-  background-color: var(--color-border);
-}
-
 /* ---------- Badges and prices ---------- */
 .badges {
   display: flex;

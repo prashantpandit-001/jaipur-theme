@@ -436,18 +436,6 @@ Blocks: app blocks
 
 Blocks: theme blocks (heading, text, button, group, custom Liquid)
 
-## Divider
-
-*Can be added from **Add section**. File: `sections/divider.liquid`.*
-
-| Setting | What it does | Values |
-|---|---|---|
-| Full width |  | Default: Off |
-| **Style** | | |
-| Color scheme |  | Default: scheme-1 |
-| Top spacing | Tablets and phones use three quarters of this space. | 0 to 80px. Default: 32 |
-| Bottom spacing |  | 0 to 80px. Default: 32 |
-
 ## Email signup
 
 *Can be added from **Add section**. File: `sections/newsletter.liquid`.*
