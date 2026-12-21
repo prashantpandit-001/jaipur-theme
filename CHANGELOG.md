@@ -25,6 +25,8 @@ First release.
 - Newsletter pop-up, back to top button, color schemes and right-to-left language support.
 
 ### Changed (pre-release audit)
+- Reverted the mobile pagination dots work (Shop ready phone dots and swipe, and the shared
+  `--pagination-dot-gap` token): the Shop ready phone strip and arrows and the earlier dot gaps are back.
 - Removed an unused announcement bar setting, unused import map entries, unused script strings
   and unused translation keys.
 - Event listeners on quick add buttons and deferred media are removed with their element.
