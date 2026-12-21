@@ -1,0 +1,71 @@
+{%- doc -%}
+  The theme's button in its two styles (assets/base.css):
+  - Primary: filled with the scheme's button color; the fill changes on hover.
+  - Secondary: no fill, a border, and a trailing arrow when Theme settings > Buttons > Show arrow
+    on secondary buttons is on. Hover never fills it: the arrow moves forward (without an arrow
+    the label is underlined).
+
+  Every button style setting offers Theme default, Primary and Secondary. Blank and 'default'
+  follow Theme settings > Buttons > Default button style. A select can only save one of its own
+  options, so any other saved value comes from a style the theme no longer has, and those were
+  all secondary-like (text or bordered): they show as Secondary.
+
+  @param {string} [style] - 'default' (or blank), 'primary' or 'secondary'
+  @param {string} [mode] - 'class': print only the class list, for controls with their own markup
+  @param {string} [label] - The visible label, escaped here
+  @param {string} [url] - Renders a link; without one the button is a link marked disabled
+  @param {string} [element] - 'span' renders a decorative copy (aria-hidden), for a card that is
+    one link as a whole
+  @param {string} [class] - More classes
+  @param {string} [attributes] - More attributes, printed as given
+  @param {string} [label_attributes] - Attributes for the label span (for scripts that change it)
+  @param {string} [hidden_label] - Visually hidden text after the label, for screen readers
+  @param {boolean} [arrow] - false leaves the arrow off a secondary button (actions, tabs)
+{%- enddoc -%}
+{%- liquid
+  assign button_style = style | default: 'default'
+  case button_style
+    when 'primary', 'secondary'
+      # Kept as saved.
+    when 'default'
+      assign button_style = settings.default_button_style
+    else
+      assign button_style = 'secondary'
+  endcase
+  unless button_style == 'secondary'
+    assign button_style = 'primary'
+  endunless
+
+  assign button_class = 'button'
+  if button_style == 'secondary'
+    assign button_class = 'button button--secondary'
+  endif
+  if class != blank
+    assign button_class = button_class | append: ' ' | append: class
+  endif
+
+  assign show_arrow = false
+  if button_style == 'secondary' and settings.secondary_button_arrow and arrow != false
+    assign show_arrow = true
+  endif
+-%}
+{%- if mode == 'class' -%}
+  {{- button_class -}}
+{%- else -%}
+  {%- capture button_inner -%}
+    <span {{ label_attributes }}>{{ label | escape }}</span>
+    {%- if hidden_label != blank -%}
+      <span class="visually-hidden">{{ hidden_label | escape }}</span>
+    {%- endif -%}
+    {%- if show_arrow -%}
+      <span class="button__arrow" aria-hidden="true">{% render 'icon-arrow-long' %}</span>
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- if element == 'span' -%}
+    <span class="{{ button_class }}" aria-hidden="true" {{ attributes }}>{{ button_inner }}</span>
+  {%- elsif url != blank -%}
+    <a href="{{ url }}" class="{{ button_class }}" {{ attributes }}>{{ button_inner }}</a>
+  {%- else -%}
+    <a role="link" aria-disabled="true" class="{{ button_class }}" {{ attributes }}>{{ button_inner }}</a>
+  {%- endif -%}
+{%- endif -%}

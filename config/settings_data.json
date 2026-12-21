@@ -133,7 +133,8 @@
       "card_swatches": "always",
       "card_info_alignment": "start",
       "card_gallery": true,
-      "card_swatch_size": "small"
+      "card_swatch_size": "small",
+      "default_button_style": "primary"
     },
     "Udaipur": {
       "logo_width": 150,
@@ -267,7 +268,8 @@
       "card_swatches": "always",
       "card_info_alignment": "start",
       "card_gallery": true,
-      "card_swatch_size": "small"
+      "card_swatch_size": "small",
+      "default_button_style": "secondary"
     }
   }
 }

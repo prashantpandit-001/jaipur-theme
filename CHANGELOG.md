@@ -57,6 +57,22 @@ First release.
   Variant picker style, Show description and Add to cart button style settings. Saved values of those settings are
   ignored; nothing else needs migrating.
 
+### Changed (button system)
+- Buttons come in two styles, drawn by `snippets/button.liquid`: Primary (filled; the fill changes on hover) and
+  Secondary (no fill at rest or on hover, a border and a trailing arrow that moves forward on hover; without the
+  arrow the label is underlined on hover). The other button looks the theme had are gone; saved values from them
+  show as Secondary.
+- Theme settings > Buttons: Default button style (Primary or Secondary), Button border width (1 or 2px) and Show
+  arrow on secondary buttons, beside Button height and Button corner radius.
+- Every button style setting offers Theme default, Primary and Secondary with shared labels: the button block,
+  View all (collection banner, collection list, featured collection, featured collection tabs), collection banner
+  buttons, collection pagination, Shop ready tabs and Shop now, and the split banner's two buttons.
+- Shop ready Secondary tabs no longer fill: the other tabs are muted and the selected one is underlined.
+- Secondary links that lead somewhere (blog View all, Continue shopping) carry the arrow; secondary action buttons
+  (form buttons, Clear filters, Retry, View in your space, Load more, Previous page) do not.
+- Presets: Jaipur uses Primary as the default button style, Udaipur Secondary. Templates now save Theme default
+  where they saved Primary, so each preset's choice applies.
+
 ### Changed (audit fixes)
 - Announcement bar: a pause and play button when messages take turns (a 14px icon at the end of the bar with a
   44px tap area; the bar's height and the centered message do not move). With reduced motion the messages start
@@ -93,8 +109,7 @@ First release.
   Sold out button. The variant's own image is shown when it has one.
 - Desktop uses four columns (details, image, tabs, thumbnails) with settings for column widths,
   gaps, padding and vertical alignment, plus separate tablet and mobile spacing.
-- New settings: Tab style, Shop now button style and Add to cart button style (primary,
-  secondary or tertiary), Image transition (none or quick), and Image ratio with a new Adapt to
+- New settings: Tab style and Shop now button style (Theme default, Primary or Secondary), Image transition (none or quick), and Image ratio with a new Adapt to
   image default that never crops.
 - Arrow style offers Chevron and Long arrow, using the theme's existing arrow icons. The circled
   chevron, Arrow size and Minimum height settings are removed.

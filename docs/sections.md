@@ -243,7 +243,7 @@ Blocks: app blocks
 | Image ratio | Adapt to image shows each image in its own shape, without cropping. Without an image, a 4:5 shape is used. | Options: Portrait, Square, Landscape, Adapt to image. Default: Portrait |
 | Show view all button | A button below the list. Featured collection links to its collection and shows the button when the collection has more products than the section shows. Tabs link to the open tab's collection. Collection list links to the all collections page. | Default: Off |
 | View all label | Leave blank for "View all" in the store's language. | Shown only when it applies |
-| Button style | Uses the button colors and corner radius from theme settings. | Options: Primary, Secondary, Outline. Default: Secondary. Shown only when it applies |
+| Button style | Theme default follows Theme settings > Buttons, where the colors, corner radius and border width are also set. | Options: Theme default, Primary, Secondary. Default: Secondary. Shown only when it applies |
 | Button alignment | Position of the button below the list. | Options: Left, Center. Default: Center. Shown only when it applies |
 | **Collection info** | | |
 | Card style | Hover reveal shows the title when a mouse is over the card, over the block's hover image or a darker image. Editorial puts the title on the left and the product count on the right. Touch screens always show the title. | Options: Hover reveal, Editorial, Simple. Default: Simple |
@@ -323,7 +323,7 @@ Blocks: app blocks
 | Info alignment |  | Options: Use theme setting, Left, Center. Default: Use theme setting |
 | Show view all button | A button below the list. Featured collection links to its collection and shows the button when the collection has more products than the section shows. Tabs link to the open tab's collection. Collection list links to the all collections page. | Default: On |
 | View all label | Leave blank for "View all" in the store's language. | Shown only when it applies |
-| Button style | Uses the button colors and corner radius from theme settings. | Options: Primary, Secondary, Outline. Default: Secondary. Shown only when it applies |
+| Button style | Theme default follows Theme settings > Buttons, where the colors, corner radius and border width are also set. | Options: Theme default, Primary, Secondary. Default: Secondary. Shown only when it applies |
 | Button alignment | Position of the button below the list. | Options: Left, Center. Default: Center. Shown only when it applies |
 | **Style** | | |
 | Color scheme |  | Default: scheme-1 |
@@ -350,7 +350,7 @@ Blocks: app blocks
 |---|---|---|
 | Label | Shows on the media. A button needs a label and a link; add up to 2. | Default: Shop now |
 | Link |  |  |
-| Button style | Uses the button colors and corner radius from theme settings. | Options: Primary, Secondary, Tertiary. Default: Primary |
+| Button style | Theme default follows Theme settings > Buttons, where the colors, corner radius and border width are also set. | Options: Theme default, Primary, Secondary. Default: Theme default |
 
 ## Collections list page
 
@@ -473,7 +473,7 @@ Blocks: theme blocks (heading, text, button, group, custom Liquid)
 | Info alignment |  | Options: Use theme setting, Left, Center. Default: Use theme setting |
 | Show view all button | A button below the list. Featured collection links to its collection and shows the button when the collection has more products than the section shows. Tabs link to the open tab's collection. Collection list links to the all collections page. | Default: On |
 | View all label | Leave blank for "View all" in the store's language. | Shown only when it applies |
-| Button style | Uses the button colors and corner radius from theme settings. | Options: Primary, Secondary, Outline. Default: Secondary. Shown only when it applies |
+| Button style | Theme default follows Theme settings > Buttons, where the colors, corner radius and border width are also set. | Options: Theme default, Primary, Secondary. Default: Secondary. Shown only when it applies |
 | Button alignment | Position of the button below the list. | Options: Left, Center. Default: Center. Shown only when it applies |
 | **Desktop carousel** | | |
 | Show arrows | Arrows show from 750px up. Phones swipe and use dots. | Default: On. Shown only when it applies |
@@ -508,7 +508,7 @@ Blocks: theme blocks (heading, text, button, group, custom Liquid)
 | Info alignment |  | Options: Use theme setting, Left, Center. Default: Use theme setting |
 | Show view all button | A button below the list. Featured collection links to its collection and shows the button when the collection has more products than the section shows. Tabs link to the open tab's collection. Collection list links to the all collections page. | Default: On |
 | View all label | Leave blank for "View all" in the store's language. | Shown only when it applies |
-| Button style | Uses the button colors and corner radius from theme settings. | Options: Primary, Secondary, Outline. Default: Secondary. Shown only when it applies |
+| Button style | Theme default follows Theme settings > Buttons, where the colors, corner radius and border width are also set. | Options: Theme default, Primary, Secondary. Default: Secondary. Shown only when it applies |
 | Button alignment | Position of the button below the list. | Options: Left, Center. Default: Center. Shown only when it applies |
 | **Desktop carousel** | | |
 | Show arrows | Arrows show from 750px up. Phones swipe and use dots. | Default: On. Shown only when it applies |
@@ -1005,7 +1005,7 @@ Blocks: app blocks
 | Columns on mobile |  | Options: One, Two. Default: Two |
 | Product image ratio | Use theme setting follows Theme settings > Product cards. Adapt to image shows each product's first image in its own shape. | Options: Use theme setting, Portrait, Tall, Square, Adapt to image. Default: Use theme setting |
 | Pagination style |  | Options: Page numbers, Load more button, Infinite scroll. Default: Page numbers |
-| Button style | Applies to the Load more, Load previous, Previous page and Next page buttons. With infinite scroll the button shows only if a page fails to load. | Options: Primary, Secondary, Tertiary. Default: Secondary |
+| Button style | Applies to the Load more, Load previous, Previous page and Next page buttons. With infinite scroll the button shows only if a page fails to load. | Options: Theme default, Primary, Secondary. Default: Secondary |
 | Space above pagination | Space between the products and the pagination buttons, on desktop. Smaller screens scale it down. | 0 to 120px. Default: 48 |
 | **Filtering and sorting** | | |
 | Show filters | Customize filters with the Search and Discovery app. | Default: On |
@@ -1234,8 +1234,8 @@ Blocks: app blocks
 | Content position |  | Options: Top, Middle. Default: Middle |
 | **Style** | | |
 | Color scheme |  | Default: scheme-1 |
-| Tab style | The selected tab shows the style's selected look. | Options: Primary, Secondary, Tertiary. Default: Tertiary |
-| Shop now button style |  | Options: Primary, Secondary, Tertiary. Default: Secondary |
+| Tab style | The selected tab shows the style's selected look. | Options: Theme default, Primary, Secondary. Default: Secondary |
+| Shop now button style |  | Options: Theme default, Primary, Secondary. Default: Secondary |
 | Arrow style |  | Options: Chevron, Long arrow. Default: Chevron |
 | Top spacing | Tablets and phones use three quarters of this space. | 0 to 80px. Default: 64 |
 | Bottom spacing |  | 0 to 80px. Default: 64 |
@@ -1344,10 +1344,10 @@ Blocks: app blocks
 | Link the whole block | Makes the whole block one link and hides the buttons. Mini cards keep their own links. |  |
 | First button label | Leave empty to hide the button. Shown only without a block link. | Shown only when it applies |
 | First button link | The button shows only with both a label and a link. | Shown only when it applies |
-| First button style | Uses the button colors and corner radius from theme settings. | Options: Primary, Secondary, Outline. Default: Primary. Shown only when it applies |
+| First button style | Theme default follows Theme settings > Buttons, where the colors, corner radius and border width are also set. | Options: Theme default, Primary, Secondary. Default: Theme default. Shown only when it applies |
 | Second button label | Leave empty to hide the button. Shown only without a block link. | Shown only when it applies |
 | Second button link | The button shows only with both a label and a link. | Shown only when it applies |
-| Second button style | Uses the button colors and corner radius from theme settings. | Options: Primary, Secondary, Outline. Default: Secondary. Shown only when it applies |
+| Second button style | Theme default follows Theme settings > Buttons, where the colors, corner radius and border width are also set. | Options: Theme default, Primary, Secondary. Default: Secondary. Shown only when it applies |
 | **Mini cards** | | |
 | Show mini cards | Up to three small linked cards below this block's text. Their look is set in the section settings. | Default: Off |
 | Product | A product sets the image, title and link. |  |
@@ -1455,7 +1455,7 @@ Blocks: app blocks
 |---|---|---|
 | Button label |  | Default: Shop now |
 | Link |  |  |
-| Style |  | Options: Primary, Secondary, Text link with arrow. Default: Primary |
+| Style |  | Options: Theme default, Primary, Secondary. Default: Theme default |
 
 ## Buy buttons
 

@@ -1,26 +1,14 @@
 {%- doc -%}
-  Button theme block. Renders nothing until a label is set.
+  Button theme block (snippets/button.liquid). Renders nothing until a label is set; without a
+  link it shows as a link marked disabled.
 {%- enddoc -%}
 {%- if block.settings.label != blank -%}
-  {%- liquid
-    case block.settings.style
-      when 'secondary'
-        assign button_class = 'button button--secondary'
-      when 'link'
-        assign button_class = 'button-link'
-      else
-        assign button_class = 'button'
-    endcase
+  {%- render 'button',
+    style: block.settings.style,
+    label: block.settings.label,
+    url: block.settings.link,
+    attributes: block.shopify_attributes
   -%}
-  {%- if block.settings.link != blank -%}
-    <a href="{{ block.settings.link }}" class="{{ button_class }}" {{ block.shopify_attributes }}>
-      {{- block.settings.label | escape -}}
-    </a>
-  {%- else -%}
-    <a role="link" aria-disabled="true" class="{{ button_class }}" {{ block.shopify_attributes }}>
-      {{- block.settings.label | escape -}}
-    </a>
-  {%- endif -%}
 {%- endif -%}
 
 {% schema %}
@@ -43,11 +31,11 @@
       "id": "style",
       "label": "t:blocks.button.settings.style.label",
       "options": [
-        { "value": "primary", "label": "t:blocks.button.settings.style.options__1.label" },
-        { "value": "secondary", "label": "t:blocks.button.settings.style.options__2.label" },
-        { "value": "link", "label": "t:blocks.button.settings.style.options__3.label" }
+        { "value": "default", "label": "t:options.button_style.default" },
+        { "value": "primary", "label": "t:options.button_style.primary" },
+        { "value": "secondary", "label": "t:options.button_style.secondary" }
       ],
-      "default": "primary"
+      "default": "default"
     }
   ],
   "presets": [

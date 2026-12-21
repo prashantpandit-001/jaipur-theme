@@ -29,22 +29,17 @@
     assign heading_tag = s.heading_tag
   endif
 
-  case s.tab_style
-    when 'primary'
-      assign tab_class = 'button shop-ready__tab--primary'
-    when 'secondary'
-      assign tab_class = 'button button--secondary shop-ready__tab--secondary'
-    else
-      assign tab_class = 'button-link button-link--plain shop-ready__tab--tertiary'
-  endcase
-  case s.shop_now_button_style
-    when 'secondary'
-      assign button_class = 'button button--secondary'
-    when 'tertiary'
-      assign button_class = 'button-link'
-    else
-      assign button_class = 'button'
-  endcase
+  # Tabs and Shop now use the theme's two button styles (snippets/button.liquid); tabs never carry
+  # the secondary arrow.
+  capture tab_class
+    render 'button', style: s.tab_style, mode: 'class'
+  endcapture
+  assign tab_class = tab_class | strip
+  if tab_class contains 'button--secondary'
+    assign tab_class = tab_class | append: ' shop-ready__tab--secondary'
+  else
+    assign tab_class = tab_class | append: ' shop-ready__tab--primary'
+  endif
 
   # Image shape: each image's own ratio (shown whole), or one fixed ratio (cropped to fill).
   case s.image_ratio
@@ -322,9 +317,12 @@
               <p class="shop-ready__collection-text text-m">{{ description | escape }}</p>
             {%- endif -%}
             {%- if collection != blank -%}
-              <a href="{{ collection.url }}" class="shop-ready__button {{ button_class }}">
-                <span>{{ button_label | escape }}</span>
-              </a>
+              {%- render 'button',
+                style: s.shop_now_button_style,
+                label: button_label,
+                url: collection.url,
+                class: 'shop-ready__button'
+              -%}
             {%- endif -%}
           </div>
         {%- endfor -%}
@@ -641,38 +639,20 @@
       "label": "t:sections.shop_ready.settings.tab_style.label",
       "info": "t:sections.shop_ready.settings.tab_style.info",
       "options": [
-        {
-          "value": "primary",
-          "label": "t:options.button_style.primary"
-        },
-        {
-          "value": "secondary",
-          "label": "t:options.button_style.secondary"
-        },
-        {
-          "value": "tertiary",
-          "label": "t:options.button_style.tertiary"
-        }
+        { "value": "default", "label": "t:options.button_style.default" },
+        { "value": "primary", "label": "t:options.button_style.primary" },
+        { "value": "secondary", "label": "t:options.button_style.secondary" }
       ],
-      "default": "tertiary"
+      "default": "secondary"
     },
     {
       "type": "select",
       "id": "shop_now_button_style",
       "label": "t:sections.shop_ready.settings.shop_now_button_style",
       "options": [
-        {
-          "value": "primary",
-          "label": "t:options.button_style.primary"
-        },
-        {
-          "value": "secondary",
-          "label": "t:options.button_style.secondary"
-        },
-        {
-          "value": "tertiary",
-          "label": "t:options.button_style.tertiary"
-        }
+        { "value": "default", "label": "t:options.button_style.default" },
+        { "value": "primary", "label": "t:options.button_style.primary" },
+        { "value": "secondary", "label": "t:options.button_style.secondary" }
       ],
       "default": "secondary"
     },

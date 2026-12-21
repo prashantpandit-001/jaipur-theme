@@ -426,16 +426,17 @@ a {
 }
 
 /* ---------- Buttons ----------
-   One height and one hover for every button (Theme settings > Buttons).
+   Two styles, one height (Theme settings > Buttons); snippets/button.liquid picks the style.
    Height: min-height is --button-height; the vertical padding only matters when a label wraps,
-   and the side padding scales with the height (2rem at Medium).
-   Colors: each variant names its rest colors (--button-bg|fg|border) and hover colors
-   (--button-hover-bg|fg|border); every hover is a solid pair the scheme keeps readable: a primary
-   button inverts (the label color behind the button color), secondary and outline buttons fill with
-   the scheme's text color and turn their label to its background color (a secondary label color may
-   be translucent, so it never becomes the fill). Every button sweeps its hover color in from the
-   start edge in 0.3s while the label color changes with it; keyboard focus shows the same fill plus
-   a 2px ring. Reduced motion keeps only a plain color change. */
+   and the side padding scales with the height (2rem at Medium). The border is
+   --button-border-width (Button border width, 1 or 2px).
+   Colors: each style names its rest colors (--button-bg|fg|border) and hover colors
+   (--button-hover-bg|fg|border).
+   - Primary is filled; on hover the label color sweeps in behind it from the start edge in 0.3s
+     while the label takes the button color (a solid pair the scheme keeps readable).
+   - Secondary has no fill at rest or on hover: a border, the secondary label color and a trailing
+     arrow that moves forward on hover (without the arrow, the label is underlined on hover).
+   Keyboard focus shows the hover look plus a 2px ring. Reduced motion keeps only color changes. */
 .button {
   --button-bg: var(--color-button);
   --button-fg: var(--color-button-text);
@@ -450,7 +451,7 @@ a {
   gap: 0.6rem;
   min-height: var(--button-height);
   padding: 0.25rem calc(var(--button-height) * 0.6667);
-  border: 1px solid var(--button-border);
+  border: var(--button-border-width, 1px) solid var(--button-border);
   border-radius: var(--radius-button);
   background-color: var(--button-bg);
   background-image: linear-gradient(var(--button-hover-bg) 0 0);
@@ -479,18 +480,63 @@ a {
   --button-bg: transparent;
   --button-fg: var(--color-secondary-button-text);
   --button-border: var(--color-secondary-button-text);
-  --button-hover-bg: var(--color-foreground);
-  --button-hover-fg: var(--color-background);
+  --button-hover-bg: transparent;
+  --button-hover-fg: var(--color-foreground);
   --button-hover-border: var(--color-foreground);
+  background-image: none;
 }
 
-.button--outline {
-  --button-bg: transparent;
-  --button-fg: var(--color-foreground);
-  --button-border: var(--color-border);
-  --button-hover-bg: var(--color-foreground);
-  --button-hover-fg: var(--color-background);
-  --button-hover-border: var(--color-foreground);
+/* The secondary button's trailing arrow (snippets/icon-arrow-long.liquid), mirrored in
+   right-to-left languages. */
+.button__arrow {
+  display: inline-flex;
+  flex: none;
+  margin-inline-end: -0.125rem;
+  transition: transform var(--hover-duration) var(--motion-ease);
+}
+
+.button__arrow svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+[dir='rtl'] .button__arrow svg {
+  transform: scaleX(-1);
+}
+
+/* The arrow moves forward on hover and keyboard focus, unless motion is reduced. */
+@media (prefers-reduced-motion: no-preference) {
+  .button--secondary:focus-visible .button__arrow {
+    transform: translateX(0.25rem);
+  }
+
+  [dir='rtl'] .button--secondary:focus-visible .button__arrow {
+    transform: translateX(-0.25rem);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .button--secondary:hover:not(:disabled, [aria-disabled='true']) .button__arrow {
+    transform: translateX(0.25rem);
+  }
+
+  [dir='rtl'] .button--secondary:hover:not(:disabled, [aria-disabled='true']) .button__arrow {
+    transform: translateX(-0.25rem);
+  }
+}
+
+.button--secondary:not(:has(.button__arrow)):focus-visible {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+}
+
+@media (hover: hover) {
+  .button--secondary:not(:has(.button__arrow)):hover:not(:disabled, [aria-disabled='true']) {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.3em;
+  }
 }
 
 /* Hover only where a pointer can hover: on touch screens a tap would leave it stuck. Keyboard focus

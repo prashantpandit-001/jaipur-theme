@@ -512,6 +512,33 @@
         "unit": "px",
         "label": "t:settings_schema.buttons.settings.button_radius.label",
         "default": 2
+      },
+      {
+        "type": "select",
+        "id": "default_button_style",
+        "label": "t:settings_schema.buttons.settings.default_button_style.label",
+        "info": "t:settings_schema.buttons.settings.default_button_style.info",
+        "options": [
+          { "value": "primary", "label": "t:options.button_style.primary" },
+          { "value": "secondary", "label": "t:options.button_style.secondary" }
+        ],
+        "default": "primary"
+      },
+      {
+        "type": "select",
+        "id": "button_border_width",
+        "label": "t:settings_schema.buttons.settings.button_border_width.label",
+        "options": [
+          { "value": "1", "label": "t:settings_schema.buttons.settings.button_border_width.options__1" },
+          { "value": "2", "label": "t:settings_schema.buttons.settings.button_border_width.options__2" }
+        ],
+        "default": "1"
+      },
+      {
+        "type": "checkbox",
+        "id": "secondary_button_arrow",
+        "label": "t:settings_schema.buttons.settings.secondary_button_arrow.label",
+        "default": true
       }
     ]
   },

@@ -8,33 +8,35 @@
 
   @param {object} paginate - The paginate object
   @param {string} [style] - numbers, next_previous, load_more or infinite. Default numbers.
-  @param {string} [button_style] - primary, secondary or tertiary, for every style but numbers. Default secondary.
+  @param {string} [button_style] - default, primary or secondary (snippets/button.liquid), for every style but
+    numbers. Default secondary. Only Next page carries the secondary arrow; the other buttons are actions.
   @param {string} [position] - before: render only the "Load previous products" button that goes above
     the grid, for load more and infinite scroll opened on page 2 or later. Default: the pagination under the grid.
 {%- enddoc -%}
 {%- if paginate.pages > 1 -%}
   {%- liquid
-    case button_style
-      when 'primary'
-        assign button_class = 'button'
-      when 'tertiary'
-        assign button_class = 'button-link button-link--plain'
-      else
-        assign button_class = 'button button--secondary'
-    endcase
+    assign pagination_button_style = button_style | default: 'secondary'
+    assign label_load_previous = 'general.pagination.load_previous' | t
+    assign label_load_more = 'general.pagination.load_more' | t
+    assign label_previous = 'general.pagination.previous' | t
+    assign label_next = 'general.pagination.next' | t
   -%}
   {%- if position == 'before' -%}
     {%- if style == 'load_more' or style == 'infinite' -%}
       {%- if paginate.previous -%}
         <div class="load-previous" data-previous>
-          <a
-            class="{{ button_class }} load-more__button"
-            href="{{ paginate.previous.url }}"
-            data-load-previous
-            data-label-loading="{{ 'general.pagination.loading' | t | escape }}"
-          >
-            <span data-load-label>{{ 'general.pagination.load_previous' | t }}</span>
-          </a>
+          {%- capture load_attributes -%}
+            data-load-previous data-label-loading="{{ 'general.pagination.loading' | t | escape }}"
+          {%- endcapture -%}
+          {%- render 'button',
+            style: pagination_button_style,
+            label: label_load_previous,
+            url: paginate.previous.url,
+            class: 'load-more__button',
+            attributes: load_attributes,
+            label_attributes: 'data-load-label',
+            arrow: false
+          -%}
           <p class="load-more__error caption" hidden data-load-error>{{ 'general.pagination.error' | t }}</p>
         </div>
       {%- endif -%}
@@ -47,22 +49,28 @@
           A real link to the next page. With infinite scroll it stays hidden while pages load on
           scroll and shows only after a failed load; the noscript copy serves visitors without JavaScript.
         {%- endcomment -%}
-        <a
-          class="{{ button_class }} load-more__button"
-          href="{{ paginate.next.url }}"
-          data-load-more
-          data-label-loading="{{ 'general.pagination.loading' | t | escape }}"
-          {% if style == 'infinite' %}
-            hidden
-          {% endif %}
-        >
-          <span data-load-label>{{ 'general.pagination.load_more' | t }}</span>
-        </a>
+        {%- capture load_attributes -%}
+          data-load-more data-label-loading="{{ 'general.pagination.loading' | t | escape }}"
+          {%- if style == 'infinite' %} hidden{% endif -%}
+        {%- endcapture -%}
+        {%- render 'button',
+          style: pagination_button_style,
+          label: label_load_more,
+          url: paginate.next.url,
+          class: 'load-more__button',
+          attributes: load_attributes,
+          label_attributes: 'data-load-label',
+          arrow: false
+        -%}
         {%- if style == 'infinite' -%}
           <noscript>
-            <a class="{{ button_class }} load-more__button" href="{{ paginate.next.url }}">
-              <span>{{ 'general.pagination.load_more' | t }}</span>
-            </a>
+            {%- render 'button',
+              style: pagination_button_style,
+              label: label_load_more,
+              url: paginate.next.url,
+              class: 'load-more__button',
+              arrow: false
+            -%}
           </noscript>
         {%- endif -%}
         <p class="load-more__error caption" hidden data-load-error>{{ 'general.pagination.error' | t }}</p>
@@ -71,14 +79,23 @@
   {%- elsif style == 'next_previous' -%}
     <nav class="pagination-nav pagination-steps" aria-label="{{ 'general.pagination.label' | t }}" data-pagination>
       {%- if paginate.previous -%}
-        <a class="{{ button_class }} pagination-steps__link" href="{{ paginate.previous.url }}" rel="prev">
-          <span>{{ 'general.pagination.previous' | t }}</span>
-        </a>
+        {%- render 'button',
+          style: pagination_button_style,
+          label: label_previous,
+          url: paginate.previous.url,
+          class: 'pagination-steps__link',
+          attributes: 'rel="prev"',
+          arrow: false
+        -%}
       {%- endif -%}
       {%- if paginate.next -%}
-        <a class="{{ button_class }} pagination-steps__link" href="{{ paginate.next.url }}" rel="next">
-          <span>{{ 'general.pagination.next' | t }}</span>
-        </a>
+        {%- render 'button',
+          style: pagination_button_style,
+          label: label_next,
+          url: paginate.next.url,
+          class: 'pagination-steps__link',
+          attributes: 'rel="next"'
+        -%}
       {%- endif -%}
     </nav>
   {%- else -%}

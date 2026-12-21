@@ -143,6 +143,7 @@
     --grid-row-gap: {{ settings.grid_row_gap | at_most: 24 }}px;
     --grid-column-gap: {{ settings.grid_column_gap | at_most: 12 }}px;
     --radius-button: {{ settings.button_radius }}px;
+    --button-border-width: {{ settings.button_border_width | default: 1 }}px;
     /* Button height (Theme settings > Buttons). --button-height is the active size; compact controls
        (quick add, sticky bar, pagination, toolbar) sit 0.25rem under it, never below 2rem. Touch
        screens keep a 44px hit area around anything shorter (base.css). */

@@ -353,9 +353,8 @@
                 </a>
               {%- else -%}
                 <p class="heading-s">{{ 'templates.collection.empty' | t }}</p>
-                <a href="{{ routes.all_products_collection_url }}" class="button button--secondary">
-                  <span>{{ 'general.continue_shopping' | t }}</span>
-                </a>
+                {%- assign continue_label = 'general.continue_shopping' | t -%}
+                {%- render 'button', style: 'secondary', label: continue_label, url: routes.all_products_collection_url -%}
               {%- endif -%}
             </div>
           {%- else -%}
@@ -694,9 +693,9 @@
       "label": "t:labels.button_style",
       "info": "t:sections.main_collection.settings.pagination_button_style.info",
       "options": [
+        { "value": "default", "label": "t:options.button_style.default" },
         { "value": "primary", "label": "t:options.button_style.primary" },
-        { "value": "secondary", "label": "t:options.button_style.secondary" },
-        { "value": "tertiary", "label": "t:options.button_style.tertiary" }
+        { "value": "secondary", "label": "t:options.button_style.secondary" }
       ],
       "default": "secondary"
     },

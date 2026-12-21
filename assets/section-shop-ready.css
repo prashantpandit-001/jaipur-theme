@@ -138,8 +138,9 @@
   }
 }
 
-/* The selected tab takes the chosen style's selected look: Primary is filled (the others show the
-   primary colors reversed), Secondary fills with the text color, Tertiary is underlined. */
+/* The selected tab takes the chosen style's selected look. Primary is filled (the others show the
+   primary colors reversed). Secondary never fills: the other tabs are muted, and the selected one
+   takes the text color with its label underlined, so it never relies on color alone. */
 .shop-ready__tab--primary:not([aria-selected='true'], [data-selected]) {
   --button-bg: var(--color-button-text);
   --button-fg: var(--color-button);
@@ -147,33 +148,17 @@
   --button-hover-fg: var(--color-button-text);
 }
 
+.shop-ready__tab--secondary:not([aria-selected='true'], [data-selected]) {
+  --button-fg: var(--color-muted);
+  --button-border: var(--color-muted);
+}
+
 .shop-ready__tab--secondary:is([aria-selected='true'], [data-selected]) {
-  --button-bg: var(--color-foreground);
-  --button-fg: var(--color-background);
+  --button-fg: var(--color-foreground);
   --button-border: var(--color-foreground);
-}
-
-.shop-ready__tab--tertiary {
-  min-block-size: 2.75rem;
-  color: var(--color-muted);
-  cursor: pointer;
-}
-
-.shop-ready__tab--tertiary > span {
-  background-size: 0 1px;
-  transition: background-size var(--hover-duration) var(--motion-ease);
-}
-
-[dir='rtl'] .shop-ready__tab--tertiary > span {
-  background-position: 100% 100%;
-}
-
-.shop-ready__tab--tertiary:is(:hover, [aria-selected='true'], [data-selected]) {
-  color: var(--color-foreground);
-}
-
-.shop-ready__tab--tertiary:is([aria-selected='true'], [data-selected]) > span {
-  background-size: 100% 1px;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
 }
 
 .shop-ready__intro {
@@ -584,7 +569,6 @@
 /* ---------- Motion ---------- */
 /* Images switch instantly. Reduced motion also drops the hover transitions. */
 @media (prefers-reduced-motion: reduce) {
-  .shop-ready__tab--tertiary > span,
   .shop-ready__arrow {
     transition: none;
   }

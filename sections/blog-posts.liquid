@@ -144,7 +144,7 @@
 
       {%- if s.view_all_label != blank -%}
         <div class="blog-posts__footer">
-          <a href="{{ blog.url }}" class="button button--secondary"><span>{{ s.view_all_label | escape }}</span></a>
+          {%- render 'button', style: 'secondary', label: s.view_all_label, url: blog.url -%}
         </div>
       {%- endif -%}
     </div>

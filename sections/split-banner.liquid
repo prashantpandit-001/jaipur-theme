@@ -174,17 +174,9 @@
                   assign k_label = 'button_' | append: i | append: '_label'
                   assign k_link = 'button_' | append: i | append: '_link'
                   assign k_style = 'button_' | append: i | append: '_style'
-                  case b[k_style]
-                    when 'secondary'
-                      assign button_class = 'button button--secondary'
-                    when 'outline'
-                      assign button_class = 'button button--outline'
-                    else
-                      assign button_class = 'button'
-                  endcase
                 -%}
                 {%- if b[k_label] != blank and b[k_link] != blank -%}
-                  <a href="{{ b[k_link] }}" class="{{ button_class }}">{{ b[k_label] | escape }}</a>
+                  {%- render 'button', style: b[k_style], label: b[k_label], url: b[k_link] -%}
                 {%- endif -%}
               {%- endfor -%}
             {%- endcapture -%}
@@ -737,20 +729,11 @@
           "label": "t:sections.split_banner.blocks.banner.settings.button_1_style.label",
           "info": "t:labels.button_style_info",
           "options": [
-            {
-              "value": "primary",
-              "label": "t:options.button_style.primary"
-            },
-            {
-              "value": "secondary",
-              "label": "t:options.button_style.secondary"
-            },
-            {
-              "value": "outline",
-              "label": "t:options.button_style.outline"
-            }
+            { "value": "default", "label": "t:options.button_style.default" },
+            { "value": "primary", "label": "t:options.button_style.primary" },
+            { "value": "secondary", "label": "t:options.button_style.secondary" }
           ],
-          "default": "primary",
+          "default": "default",
           "visible_if": "{{ block.settings.block_link == blank and block.settings.button_1_label != blank }}"
         },
         {
@@ -773,18 +756,9 @@
           "label": "t:sections.split_banner.blocks.banner.settings.button_2_style.label",
           "info": "t:labels.button_style_info",
           "options": [
-            {
-              "value": "primary",
-              "label": "t:options.button_style.primary"
-            },
-            {
-              "value": "secondary",
-              "label": "t:options.button_style.secondary"
-            },
-            {
-              "value": "outline",
-              "label": "t:options.button_style.outline"
-            }
+            { "value": "default", "label": "t:options.button_style.default" },
+            { "value": "primary", "label": "t:options.button_style.primary" },
+            { "value": "secondary", "label": "t:options.button_style.secondary" }
           ],
           "default": "secondary",
           "visible_if": "{{ block.settings.block_link == blank and block.settings.button_2_label != blank }}"

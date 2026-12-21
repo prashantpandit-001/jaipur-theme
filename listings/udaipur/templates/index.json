@@ -38,7 +38,7 @@
           "type": "button",
           "settings": {
             "label": "Explore the collection",
-            "style": "primary",
+            "style": "default",
             "link": "shopify://collections/all"
           }
         }
@@ -120,7 +120,7 @@
           "type": "button",
           "settings": {
             "label": "Read our story",
-            "style": "link"
+            "style": "secondary"
           }
         }
       },
@@ -301,8 +301,8 @@
         "heading_size": "heading-m",
         "color_scheme": "scheme-1",
         "arrow_style": "long",
-        "tab_style": "tertiary",
-        "shop_now_button_style": "tertiary",
+        "tab_style": "secondary",
+        "shop_now_button_style": "secondary",
         "column_gap": "large",
         "padding_top": 80,
         "padding_bottom": 80

@@ -67,7 +67,7 @@
     "view_all_label": "View all label",
     "view_all_label_info": "Leave blank for \"View all\" in the store's language.",
     "button_style": "Button style",
-    "button_style_info": "Uses the button colors and corner radius from theme settings.",
+    "button_style_info": "Theme default follows Theme settings > Buttons, where the colors, corner radius and border width are also set.",
     "button_alignment": "Button alignment",
     "button_alignment_info": "Position of the button below the list.",
     "arrow_look_info": "Arrow look is set in Theme settings, then Carousel arrows.",
@@ -173,10 +173,9 @@
     },
     "theme_setting": "Use theme setting",
     "button_style": {
+      "default": "Theme default",
       "primary": "Primary",
-      "secondary": "Secondary",
-      "outline": "Outline",
-      "tertiary": "Tertiary"
+      "secondary": "Secondary"
     },
     "layout_style": {
       "classic": "Classic",
@@ -433,6 +432,18 @@
         },
         "button_radius": {
           "label": "Button corner radius"
+        },
+        "default_button_style": {
+          "label": "Default button style",
+          "info": "Buttons set to Theme default use this style. Primary is filled; Secondary has a border and no fill."
+        },
+        "button_border_width": {
+          "label": "Button border width",
+          "options__1": "1px",
+          "options__2": "2px"
+        },
+        "secondary_button_arrow": {
+          "label": "Show arrow on secondary buttons"
         }
       }
     },
@@ -3015,16 +3026,7 @@
           "label": "Button label"
         },
         "style": {
-          "label": "Style",
-          "options__1": {
-            "label": "Primary"
-          },
-          "options__2": {
-            "label": "Secondary"
-          },
-          "options__3": {
-            "label": "Text link with arrow"
-          }
+          "label": "Style"
         }
       }
     },

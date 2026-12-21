@@ -210,22 +210,12 @@
       {%- capture buttons -%}
         {%- for block in section.blocks -%}
           {%- if block.type != 'button' -%}{%- continue -%}{%- endif -%}
-          {%- liquid
-            assign b = block.settings
-            case b.style
-              when 'secondary'
-                assign button_class = 'button button--secondary'
-              when 'tertiary'
-                assign button_class = 'button-link button-link--plain'
-              else
-                assign button_class = 'button'
-            endcase
-          -%}
+          {%- assign b = block.settings -%}
           {%- if b.label != blank and b.link != blank -%}
             {%- if media_link != blank -%}
-              <span class="{{ button_class }}" aria-hidden="true" {{ block.shopify_attributes }}><span>{{ b.label | escape }}</span></span>
+              {%- render 'button', style: b.style, label: b.label, element: 'span', attributes: block.shopify_attributes -%}
             {%- else -%}
-              <a href="{{ b.link }}" class="{{ button_class }}" {{ block.shopify_attributes }}><span>{{ b.label | escape }}</span></a>
+              {%- render 'button', style: b.style, label: b.label, url: b.link, attributes: block.shopify_attributes -%}
             {%- endif -%}
           {%- endif -%}
         {%- endfor -%}
@@ -741,18 +731,9 @@
       "label": "t:labels.button_style",
       "info": "t:labels.button_style_info",
       "options": [
-        {
-          "value": "primary",
-          "label": "t:options.button_style.primary"
-        },
-        {
-          "value": "secondary",
-          "label": "t:options.button_style.secondary"
-        },
-        {
-          "value": "outline",
-          "label": "t:options.button_style.outline"
-        }
+        { "value": "default", "label": "t:options.button_style.default" },
+        { "value": "primary", "label": "t:options.button_style.primary" },
+        { "value": "secondary", "label": "t:options.button_style.secondary" }
       ],
       "default": "secondary",
       "visible_if": "{{ section.settings.show_view_all }}"
@@ -947,20 +928,11 @@
           "label": "t:labels.button_style",
           "info": "t:labels.button_style_info",
           "options": [
-            {
-              "value": "primary",
-              "label": "t:options.button_style.primary"
-            },
-            {
-              "value": "secondary",
-              "label": "t:options.button_style.secondary"
-            },
-            {
-              "value": "tertiary",
-              "label": "t:options.button_style.tertiary"
-            }
+            { "value": "default", "label": "t:options.button_style.default" },
+            { "value": "primary", "label": "t:options.button_style.primary" },
+            { "value": "secondary", "label": "t:options.button_style.secondary" }
           ],
-          "default": "primary"
+          "default": "default"
         }
       ]
     }
