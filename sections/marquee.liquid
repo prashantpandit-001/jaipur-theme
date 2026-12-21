@@ -20,12 +20,6 @@
       style="--space-top: {{ section.settings.padding_top }}px; --space-bottom: {{ section.settings.padding_bottom }}px;"
     >
       {% render 'marquee-images', blocks: images, height: section.settings.image_height, speed: section.settings.speed, eager: eager %}
-      <input type="checkbox" id="marquee-pause-{{ section.id }}" class="visually-hidden marquee__pause-input">
-      <label for="marquee-pause-{{ section.id }}" class="icon-button marquee__pause">
-        <span class="marquee__icon-pause">{% render 'icon', icon: 'pause' %}</span>
-        <span class="marquee__icon-play">{% render 'icon', icon: 'play' %}</span>
-        <span class="visually-hidden">{{ 'accessibility.pause_marquee_images' | t }}</span>
-      </label>
     </div>
   {%- elsif request.design_mode -%}
     <div class="section site-width marquee__empty" style="--space-top: {{ section.settings.padding_top }}px; --space-bottom: {{ section.settings.padding_bottom }}px;">
@@ -59,12 +53,6 @@
         </ul>
       {%- endfor -%}
     </div>
-    <input type="checkbox" id="marquee-pause-{{ section.id }}" class="visually-hidden marquee__pause-input">
-    <label for="marquee-pause-{{ section.id }}" class="icon-button marquee__pause">
-      <span class="marquee__icon-pause">{% render 'icon', icon: 'pause' %}</span>
-      <span class="marquee__icon-play">{% render 'icon', icon: 'play' %}</span>
-      <span class="visually-hidden">{{ 'accessibility.pause_marquee' | t }}</span>
-    </label>
   </div>
 {%- endif -%}
 {%- endif -%}

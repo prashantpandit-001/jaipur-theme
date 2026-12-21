@@ -1,6 +1,6 @@
-/* Scrolling band: text (Classic) or images (Editorial, .marquee--images). CSS only; a checkbox
-   pauses it, hover pauses it (.marquee--hover-pause) and reduced motion stops it: the text centers,
-   and the images become a row that scrolls by hand. */
+/* Scrolling band: text (Classic) or images (Editorial, .marquee--images). CSS only; hover
+   (.marquee--hover-pause) and keyboard focus pause it, and reduced motion stops it: the text
+   centers, and the images become a row that scrolls by hand. */
 .marquee {
   position: relative;
   display: flex;
@@ -56,30 +56,9 @@
   transform: rotate(45deg);
 }
 
-.marquee__pause {
-  position: absolute;
-  inset-inline-end: var(--page-margin);
-  background: var(--color-background);
-}
-
-.marquee__icon-play,
-.marquee__pause-input:checked + .marquee__pause .marquee__icon-pause {
-  display: none;
-}
-
-.marquee__pause-input:checked + .marquee__pause .marquee__icon-play {
-  display: inline-flex;
-}
-
-.marquee:has(.marquee__pause-input:checked) .marquee__track,
 .marquee--hover-pause:hover .marquee__track,
-.marquee--images:focus-within .marquee__track {
+.marquee:focus-within .marquee__track {
   animation-play-state: paused;
-}
-
-.marquee__pause-input:focus-visible + .marquee__pause {
-  outline: 2px solid var(--color-foreground);
-  outline-offset: 2px;
 }
 
 @keyframes marquee-scroll {
@@ -96,8 +75,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .marquee__track { animation: none; }
-  .marquee__track[aria-hidden='true'],
-  .marquee__pause { display: none; }
+  .marquee__track[aria-hidden='true'] { display: none; }
   .marquee__viewport { justify-content: center; }
 }
 

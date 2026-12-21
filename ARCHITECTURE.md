@@ -151,7 +151,7 @@ Other tokens: `--line-height-heading|body|tight`, `--heading-letter-spacing`,
   240 or 320px; 62.5% on phones) and their own shapes, repeated until a track is wider than 4000px, plus an aria-hidden
   copy, moving with the existing `marquee-scroll` keyframes (reversed for Right). Scroll duration is scaled by the
   track's length so the pace stays the same. Only the first set is read and focusable; hover (setting) and focus pause
-  it, and the pause checkbox stays. Reduced motion: the first set as a centered row that scrolls by hand. Fewer than two
+  it. Neither style has a pause button. Reduced motion: the first set as a centered row that scrolls by hand. Fewer than two
   image blocks: an editor-only note.
 - **Image with text Content position** (`content_position`): Automatic (default, no class: middle, or bottom with
   Offset), Top, Middle or Bottom set the copy's `align-self` from 990px; Content alignment stays the horizontal part.

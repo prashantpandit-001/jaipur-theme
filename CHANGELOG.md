@@ -49,6 +49,7 @@ First release.
 
 ### Removed (final section changes)
 - Slideshow slow zoom: slides change with a plain fade.
+- Scrolling text pause and play button (both styles); hover and keyboard focus still pause it.
 - Image scroll zoom no longer applies to the hero.
 - Divider section (it was not used in any template).
 - Shop ready product form: product title list, variant picker, swatches, price, Add to cart and its errors, with the
