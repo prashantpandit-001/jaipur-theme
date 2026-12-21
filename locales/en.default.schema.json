@@ -98,9 +98,6 @@
       "h1": "H1",
       "h2": "H2",
       "h3": "H3",
-      "h4": "H4",
-      "h5": "H5",
-      "h6": "H6",
       "p": "Paragraph"
     },
     "height": {
@@ -2866,92 +2863,43 @@
     "shop_ready": {
       "name": "Shop ready",
       "settings": {
-        "alignment": {
-          "label": "Text alignment",
-          "info": "Applies to the heading, product details, tabs and the tab's text."
-        },
-        "text_size": {
-          "info": "Applies to the product and tab descriptions."
-        },
         "header_product": "Product",
-        "picker_style": {
+        "variant_picker_style": {
           "label": "Variant picker style",
-          "info": "Products with a single variant show no picker. Sold-out values are crossed out.",
-          "buttons": "Buttons",
-          "dropdown": "Dropdown"
+          "info": "Color options always show as swatches.",
+          "options__buttons": "Buttons",
+          "options__dropdown": "Dropdown"
         },
         "show_description": {
           "label": "Show description",
           "info": "Shows the first 160 characters of the product description."
         },
         "image_ratio": {
-          "info": "Adapt to image shows each image whole in its own shape. The other ratios crop the image to fill.",
-          "adapt": "Adapt to image",
-          "portrait": "Portrait 2:3",
-          "standard": "Portrait 3:4",
-          "square": "Square 1:1"
+          "info": "Adapt to image shows each image whole. The other ratios crop it to fill.",
+          "options__portrait": "Portrait 2:3",
+          "options__standard": "Portrait 3:4"
         },
         "image_height": {
           "label": "Image height",
-          "info": "Share of the screen height on desktop. The image never gets taller than the screen below the header, wider than its column or larger than the image itself."
+          "info": "Share of the screen height on desktop."
         },
-        "image_transition": {
-          "label": "Image transition",
-          "info": "Off when visitors ask for reduced motion.",
-          "none": "None",
-          "quick": "Quick (120ms)"
+        "full_width_image_mobile": "Full-width image on mobile",
+        "image_column_width": "Image column width",
+        "column_gap": {
+          "label": "Column gap",
+          "info": "Tablets and phones use it between stacked rows."
+        },
+        "content_position": {
+          "label": "Content position",
+          "options__top": "Top",
+          "options__middle": "Middle"
         },
         "tab_style": {
           "label": "Tab style",
           "info": "The selected tab shows the style's selected look."
         },
-        "button_style": {
-          "label": "Shop now button style"
-        },
-        "cart_button_style": {
-          "label": "Add to cart button style"
-        },
-        "header_desktop": "Desktop layout",
-        "header_desktop_info": "Screens 1200px and wider.",
-        "col1_width": "Column 1 width (details)",
-        "col2_width": "Column 2 width (image)",
-        "col3_width": "Column 3 width (tabs)",
-        "col4_width": "Column 4 width (thumbnails)",
-        "col_width_info": "Relative weights: each column gets its share of the total, so the columns always fit.",
-        "gap_1": "Gap between column 1 and 2",
-        "gap_2": "Gap between column 2 and 3",
-        "gap_3": "Gap between column 3 and 4",
-        "row_gap": {
-          "label": "Row gap",
-          "info": "Vertical spacing inside each column, on every screen size."
-        },
-        "thumb_gap": {
-          "label": "Gap between thumbnails",
-          "info": "On every screen size."
-        },
-        "arrow_strip_gap": "Gap between arrows and strip",
-        "padding_left": "Left padding",
-        "padding_right": "Right padding",
-        "col1_align": "Column 1 alignment",
-        "col2_align": "Column 2 alignment",
-        "col3_align": "Column 3 alignment",
-        "col4_align": "Column 4 alignment",
-        "align": {
-          "top": "Top",
-          "center": "Center",
-          "bottom": "Bottom"
-        },
-        "header_tablet": "Tablet layout (768 to 1199px)",
-        "header_mobile": "Mobile layout (under 768px)",
-        "stack_gap": "Gap between rows",
-        "padding_block": "Top and bottom padding",
-        "padding_inline": "Left and right padding",
-        "mobile_image_width": {
-          "label": "Mobile image width",
-          "info": "Full width runs the main image from edge to edge of the screen. Text and buttons keep the page margins.",
-          "options__full": "Full width",
-          "options__inside": "Inside page margins"
-        }
+        "shop_now_button_style": "Shop now button style",
+        "add_to_cart_button_style": "Add to cart button style"
       },
       "blocks": {
         "tab": {

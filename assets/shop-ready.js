@@ -24,8 +24,6 @@ import { announce, config, postJSON, prefersReducedMotion, t, wait } from '@them
 const SETTLE_MS = 120;
 /** Longest wait for a product image before it shows anyway. */
 const IMAGE_WAIT_MS = 800;
-/** Fallback for the Quick transition cleanup when animationend does not fire. */
-const FADE_MS = 200;
 
 /**
  * @typedef {{ src: string, srcset: string, width: number, height: number, ratio: number, alt: string }} VariantImage
@@ -242,12 +240,6 @@ class ShopReady extends HTMLElement {
       if (this.imageTokens.get(stage) !== token) return;
     }
     for (const look of looks) look.classList.toggle('is-active', look === target);
-    if (this.closest('.shop-ready--fade') && !prefersReducedMotion()) {
-      target.classList.add('is-entering');
-      const done = () => target.classList.remove('is-entering');
-      target.addEventListener('animationend', done, { once: true });
-      window.setTimeout(done, FADE_MS);
-    }
   }
 
   /** Starts loading the previous and next product images. @param {string} id @param {number} index */

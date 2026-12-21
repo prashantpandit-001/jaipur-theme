@@ -1,23 +1,34 @@
 /* Shop ready (sections/shop-ready.liquid).
    Phones (under 768px) and tablets (768 to 1199px) stack the columns: heading and product details,
    tabs with the tab's text and button, the image, and a horizontal thumbnail strip with arrows on
-   its edges. Desktop (1200px and up) is a grid of four columns with a fixed gap track between each
-   pair: details | image | tabs | thumbnails.
-   Every size, gap and alignment comes from the section's settings through the custom properties
-   set on .shop-ready (see the section's style attribute). */
+   its edges. Desktop (1200px and up) is a grid of four columns: details | image | tabs | thumbnails.
+   Top and bottom spacing come from .section (base.css) and the side space from .site-width, as in
+   every section. The settings only pick modifier classes (image column width, column gap, content
+   position, alignment); the section's style attribute sets the spacing and the image height. */
 .shop-ready {
   --shop-ready-marker: 0.8125rem;
   --shop-ready-arrow-size: 1.5rem;
-  --shop-ready-viewport: 100vh;
   --shop-ready-arrow-box: max(2.75rem, calc(var(--shop-ready-arrow-size) + 0.75rem));
+  --shop-ready-row-gap: 1.5rem;
+  --shop-ready-thumb-gap: 0.75rem;
+  --shop-ready-arrow-strip-gap: 0.5rem;
+  --shop-ready-gap: 2rem;
+  --shop-ready-viewport: 100vh;
+  /* The section's own top and bottom spacing, as .section applies it. */
+  --shop-ready-space: calc((var(--space-top) + var(--space-bottom)) * var(--space-scale));
   --shop-ready-stage-height: max(
     12rem,
-    min(
-      24rem,
-      calc(var(--shop-ready-viewport) - var(--header-height, 0px) - 2 * var(--shop-ready-mobile-padding-block))
-    )
+    min(24rem, calc(var(--shop-ready-viewport) - var(--header-height, 0px) - var(--shop-ready-space)))
   );
-  padding: var(--shop-ready-mobile-padding-block) var(--shop-ready-mobile-padding-inline);
+}
+
+/* Column gap on desktop and tablets, and between the stacked rows; phones use three quarters. */
+.shop-ready--gap-small {
+  --shop-ready-gap: 1rem;
+}
+
+.shop-ready--gap-large {
+  --shop-ready-gap: 3rem;
 }
 
 @supports (height: 100dvh) {
@@ -30,7 +41,7 @@
 .shop-ready__layout {
   display: flex;
   flex-direction: column;
-  gap: var(--shop-ready-mobile-gap);
+  gap: calc(var(--shop-ready-gap) * 0.75);
 }
 
 .shop-ready__col,
@@ -407,12 +418,12 @@
   opacity: 0.18;
 }
 
-/* Phones, Mobile image width Full width: the image runs edge to edge (the column takes back the
-   section's side padding). Its height follows the image's ratio, up to the screen less the header;
+/* Phones, Full-width image on mobile: the image runs edge to edge (the column takes back the page
+   margin). Its height follows the image's ratio, up to the screen less the header;
    with Adapt to image a taller image is shown whole inside that height. */
 @media (max-width: 767px) {
   .shop-ready--mobile-full .shop-ready__col--media {
-    margin-inline: calc(-1 * var(--shop-ready-mobile-padding-inline));
+    margin-inline: calc(-1 * var(--page-margin));
   }
 
   .shop-ready--mobile-full .shop-ready__stage {
@@ -593,14 +604,13 @@
       min(
         38rem,
         calc(var(--shop-ready-viewport) * var(--shop-ready-image-share)),
-        calc(var(--shop-ready-viewport) - var(--header-height, 0px) - 2 * var(--shop-ready-tablet-padding-block))
+        calc(var(--shop-ready-viewport) - var(--header-height, 0px) - var(--shop-ready-space))
       )
     );
-    padding: var(--shop-ready-tablet-padding-block) var(--shop-ready-tablet-padding-inline);
   }
 
   .shop-ready__layout {
-    gap: var(--shop-ready-tablet-gap);
+    gap: var(--shop-ready-gap);
   }
 
   .shop-ready__arrow::before {
@@ -624,20 +634,25 @@
       16rem,
       min(
         calc(var(--shop-ready-viewport) * var(--shop-ready-image-share)),
-        calc(
-          var(--shop-ready-viewport) - var(--header-height, 0px) - var(--shop-ready-padding-top) -
-            var(--shop-ready-padding-bottom)
-        )
+        calc(var(--shop-ready-viewport) - var(--header-height, 0px) - var(--shop-ready-space))
       )
     );
-    padding: var(--shop-ready-padding-top) var(--shop-ready-padding-right) var(--shop-ready-padding-bottom)
-      var(--shop-ready-padding-left);
   }
 
+  /* Details, image, tabs and thumbnails take 24, 40, 24 and 12 parts; Narrow and Wide change only
+     the image's share. */
   .shop-ready__layout {
     display: grid;
-    grid-template-columns: var(--shop-ready-columns);
-    gap: 0;
+    grid-template-columns: minmax(0, 24fr) minmax(0, 40fr) minmax(0, 24fr) minmax(0, 12fr);
+    column-gap: var(--shop-ready-gap);
+  }
+
+  .shop-ready--image-narrow .shop-ready__layout {
+    grid-template-columns: minmax(0, 24fr) minmax(0, 32fr) minmax(0, 24fr) minmax(0, 12fr);
+  }
+
+  .shop-ready--image-wide .shop-ready__layout {
+    grid-template-columns: minmax(0, 24fr) minmax(0, 52fr) minmax(0, 24fr) minmax(0, 12fr);
   }
 
   .shop-ready__col {
@@ -646,22 +661,31 @@
 
   .shop-ready__col--info {
     grid-column: 1;
-    align-self: var(--shop-ready-align-1);
   }
 
   .shop-ready__col--media {
-    grid-column: 3;
-    align-self: var(--shop-ready-align-2);
+    grid-column: 2;
   }
 
   .shop-ready__col--nav {
-    grid-column: 5;
-    align-self: var(--shop-ready-align-3);
+    grid-column: 3;
   }
 
   .shop-ready__col--thumbs {
-    grid-column: 7;
-    align-self: var(--shop-ready-align-4);
+    grid-column: 4;
+  }
+
+  /* Content position Middle centers the details, image and thumbnails on the row; the tabs stay at
+     the top. Top puts every column at the top. */
+  .shop-ready__col--info,
+  .shop-ready__col--media,
+  .shop-ready__col--thumbs {
+    align-self: center;
+  }
+
+  .shop-ready--content-top .shop-ready__col,
+  .shop-ready__col--nav {
+    align-self: start;
   }
 
   /* Arrows to the start side of the strip, stacked and centered on the middle image. The slot is
@@ -727,20 +751,7 @@
 }
 
 /* ---------- Motion ---------- */
-/* Image transition Quick: the new image fades in over 120ms. None (the default) and reduced
-   motion switch instantly. */
-@media (prefers-reduced-motion: no-preference) {
-  .shop-ready--fade .shop-ready__look.is-entering {
-    animation: shop-ready-fade-in 120ms linear;
-  }
-
-  @keyframes shop-ready-fade-in {
-    from {
-      opacity: 0;
-    }
-  }
-}
-
+/* Images switch instantly. Reduced motion also drops the hover transitions. */
 @media (prefers-reduced-motion: reduce) {
   .shop-ready__tab--tertiary > span,
   .shop-ready__value,

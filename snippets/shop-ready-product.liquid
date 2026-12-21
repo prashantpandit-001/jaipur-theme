@@ -16,7 +16,6 @@
   @param {string} picker_style - buttons or dropdown
   @param {string} button_class - Classes for the Add to cart button
   @param {boolean} show_description - Show the first 160 characters of the description
-  @param {string} text_size - s, m or l
 {%- enddoc -%}
 {%- liquid
   assign current = product.selected_or_first_available_variant
@@ -241,7 +240,7 @@
   {%- endform -%}
 
   {%- if show_description and product.description != blank -%}
-    <p class="shop-ready__description text-{{ text_size }}">
+    <p class="shop-ready__description text-m">
       {{- product.description | strip_html | strip | truncate: 160 -}}
     </p>
   {%- endif -%}

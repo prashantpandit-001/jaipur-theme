@@ -35,7 +35,8 @@ These rules apply to every change in this repository. Read them before editing.
 - Typography is fully token driven: never hard-code font-size, font-family or line-height.
   Use `--text-xs|s|m|l`, `--heading-s|m|l|xl|2xl`, `--line-height-*`, `--label-*` from
   `snippets/css-variables.liquid`. Sections with text expose heading size (S/M/L/XL),
-  text size (S/M/L), alignment and heading tag.
+  text size (S/M/L), alignment and heading tag. Exception (owner decision 2026-12-22): Shop ready has no
+  text size setting; its product and tab text is fixed at `text-m`.
 
 ## Research material
 - `reference/` holds private market research. It is git-ignored and Shopify-ignored.

@@ -330,12 +330,9 @@
         "color_scheme": "scheme-1",
         "arrow_style": "chevron",
         "tab_style": "primary",
-        "button_style": "primary",
-        "cart_button_style": "primary",
-        "col1_width": 22,
-        "col2_width": 46,
-        "col3_width": 20,
-        "col4_width": 12
+        "shop_now_button_style": "primary",
+        "add_to_cart_button_style": "primary",
+        "image_column_width": "wide"
       }
     }
   },

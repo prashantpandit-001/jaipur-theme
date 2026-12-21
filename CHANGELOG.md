@@ -57,6 +57,18 @@ First release.
   Inside page margins), and the thumbnail arrows are plain icons with no circle behind them.
 - The Gap between arrows setting is removed (the section is at the 40-setting limit); each arrow
   keeps its 44px tap area.
+- Simpler theme editor: 19 settings instead of 40, using the same headings, labels and spacing
+  settings as the other sections. New: Image column width (Narrow, Medium, Wide), Column gap
+  (Small, Medium, Large), Content position (Top, Middle) and Full-width image on mobile.
+  Renamed: Variant picker style (`variant_picker_style`), Shop now button style
+  (`shop_now_button_style`), Add to cart button style (`add_to_cart_button_style`).
+  Removed: Text size, Image transition, the four column widths, the three column gaps, Row gap,
+  Gap between thumbnails, Gap between arrows and strip, Left and right padding, the four column
+  alignments, every Tablet layout and Mobile layout setting, Mobile image width, and the H1, H4,
+  H5 and H6 heading tags (H2, H3 or Paragraph, as in other sections). Values saved for removed or
+  renamed settings are ignored; a store that changed them sees the defaults again.
+- Side space now follows the theme's page margin, and Top and Bottom spacing work as in every
+  other section (0 to 80px, three quarters on tablets and phones).
 - Both presets include the section: Jaipur with chevrons and primary buttons, Udaipur with long
   arrows, text-style buttons and more space.
 
