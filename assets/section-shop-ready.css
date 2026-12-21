@@ -404,7 +404,6 @@
   color: var(--color-foreground);
   cursor: pointer;
   pointer-events: auto;
-  isolation: isolate;
   transition: opacity var(--hover-duration) var(--motion-ease);
 }
 
@@ -431,9 +430,9 @@
   transform: none;
 }
 
-/* Phones: the plain icon sits over product photos, which can be as dark as the icon. A soft halo
-   in the scheme's background color keeps it readable on any photo, without a shape behind it. */
-@media (max-width: 767px) {
+/* Phones and tablets: the plain icon sits over product photos, which can be as dark as the icon. A
+   soft halo in the scheme's background color keeps it readable on any photo, without a shape behind it. */
+@media (max-width: 1199px) {
   .shop-ready__arrow svg {
     filter: drop-shadow(0 0 2px rgb(var(--color-background-rgb) / 0.9));
   }
@@ -457,19 +456,6 @@
 
   .shop-ready__layout {
     gap: var(--shop-ready-gap);
-  }
-
-  .shop-ready__arrow::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    margin: auto;
-    inline-size: calc(var(--shop-ready-arrow-size) + 0.75rem);
-    block-size: calc(var(--shop-ready-arrow-size) + 0.75rem);
-    border-radius: 50%;
-    background-color: rgb(var(--color-background-rgb) / 0.7);
-    backdrop-filter: blur(6px);
   }
 }
 
@@ -582,10 +568,6 @@
     inline-size: auto;
     margin: 0;
     transform: translateY(calc(var(--shop-ready-marker) / -2));
-  }
-
-  .shop-ready__arrow::before {
-    display: none;
   }
 
   .shop-ready__arrow--prev svg,

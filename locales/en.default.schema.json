@@ -395,7 +395,7 @@
         },
         "image_zoom_amount": {
           "label": "Image zoom amount",
-          "info": "How far images zoom with Image scroll zoom and in the slideshow. 0% turns zoom off."
+          "info": "How far images zoom with Image scroll zoom. 0% turns zoom off."
         },
         "smooth_scroll": {
           "label": "Smooth scrolling",

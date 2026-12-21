@@ -57,7 +57,7 @@ Open them in the theme editor under **Theme settings** (the gear icon).
 | Setting | What it does | Values |
 |---|---|---|
 | Motion | Image scroll zoom: images show at full size when their section is at the center of the screen, and zoom in as it moves away. Smooth reveal: labels, headings, text and buttons fade up as they appear, menus unfold and drawers slide. None turns motion off. Visitors who prefer reduced motion never see it. | Options: Image scroll zoom, Smooth reveal, None. Default: Image scroll zoom |
-| Image zoom amount | How far images zoom with Image scroll zoom and in the slideshow. 0% turns zoom off. | 0 to 15%. Default: 8. Shown only when it applies |
+| Image zoom amount | How far images zoom with Image scroll zoom. 0% turns zoom off. | 0 to 15%. Default: 8. Shown only when it applies |
 | Smooth scrolling | Anchor links and back to top glide to their place. Scrolling with a mouse, trackpad or touch is unchanged. | Default: On |
 | Input corner radius |  | 0 to 12px. Default: 2 |
 | Signup form style |  | Options: Bordered field and filled button, Underlined field and text button. Default: Bordered field and filled button |
