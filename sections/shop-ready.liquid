@@ -246,6 +246,57 @@
               {%- endfor -%}
             {%- endif -%}
           </div>
+
+          {%- comment -%}
+            Phones (under 768px): one dot per product below the image, in place of the thumbnail
+            strip. At most seven show at a time (assets/shop-ready.js slides the window with the
+            active product); from eight products a "3 / 12" counter sits beside them. Without
+            JavaScript the first tab lists its products as links instead.
+          {%- endcomment -%}
+          {%- if count > 1 -%}
+            <div
+              class="shop-ready__dots"
+              role="group"
+              aria-label="{{ 'sections.shop_ready.dots_label' | t | escape }}"
+              data-tab-group="{{ block.id }}"
+              {% if tab_number != 1 %}
+                hidden
+              {% endif %}
+            >
+              <div class="shop-ready__dot-row">
+                {%- for item in collection.products limit: limit -%}
+                  <button
+                    type="button"
+                    class="carousel-dot"
+                    aria-label="{{ 'sections.shop_ready.dot_label' | t: index: forloop.index, count: count, title: item.title }}"
+                    data-dot="{{ forloop.index0 }}"
+                    {% if forloop.first %}
+                      aria-current="true" tabindex="0"
+                    {% else %}
+                      tabindex="-1"
+                    {% endif %}
+                    {% if forloop.index > 7 %}
+                      hidden
+                    {% endif %}
+                  ></button>
+                {%- endfor -%}
+              </div>
+              {%- if count > 7 -%}
+                <p class="shop-ready__counter caption" aria-hidden="true">
+                  <span data-dot-current>1</span> / {{ count }}
+                </p>
+              {%- endif -%}
+            </div>
+            {%- if tab_number == 1 -%}
+              <noscript>
+                <ul class="shop-ready__links" role="list" aria-label="{{ 'sections.shop_ready.thumbnails_label' | t | escape }}">
+                  {%- for item in collection.products limit: limit -%}
+                    <li><a href="{{ item.url }}">{{ item.title | escape }}</a></li>
+                  {%- endfor -%}
+                </ul>
+              </noscript>
+            {%- endif -%}
+          {%- endif -%}
         {%- endfor -%}
       </div>
 

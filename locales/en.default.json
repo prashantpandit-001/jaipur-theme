@@ -310,6 +310,8 @@
       "previous_product": "Previous product",
       "next_product": "Next product",
       "thumbnails_label": "Products in this tab",
+      "dots_label": "Choose a product",
+      "dot_label": "Show product {{ index }} of {{ count }}: {{ title }}",
       "collection_button": "Shop the collection",
       "variant_label": "Variant",
       "option_selected": "{{ option }}: {{ value }}",

@@ -142,6 +142,8 @@
     {%- comment -%} Row and column spacing of every product, collection and content grid: exactly the settings on tablets and desktops (below); phones use 24px and 12px at most. {%- endcomment %}
     --grid-row-gap: {{ settings.grid_row_gap | at_most: 24 }}px;
     --grid-column-gap: {{ settings.grid_column_gap | at_most: 12 }}px;
+    /* Space between the visible pagination dots of every carousel, slideshow and gallery. */
+    --pagination-dot-gap: 0.375rem;
     --radius-button: {{ settings.button_radius }}px;
     /* Button height (Theme settings > Buttons). --button-height is the active size; compact controls
        (quick add, sticky bar, pagination, toolbar) sit 0.25rem under it, never below 2rem. Touch

@@ -1,7 +1,8 @@
 /* Shop ready (sections/shop-ready.liquid).
    Phones (under 768px) and tablets (768 to 1199px) stack the columns: heading and product details,
-   tabs with the tab's text and button, the image, and a horizontal thumbnail strip with arrows on
-   its edges. Desktop (1200px and up) is a grid of four columns: details | image | tabs | thumbnails.
+   tabs with the tab's text and button, and the image. Tablets add a horizontal thumbnail strip with
+   arrows on its edges; phones show pagination dots under the image and swipe the image instead.
+   Desktop (1200px and up) is a grid of four columns: details | image | tabs | thumbnails.
    Top and bottom spacing come from .section (base.css) and the side space from .site-width, as in
    every section. The settings only pick modifier classes (image column width, column gap, content
    position, alignment); the section's style attribute sets the spacing and the image height. */
@@ -437,8 +438,8 @@
 }
 
 /* ---------- Thumbnail strip ---------- */
-/* The strip scrolls natively and snaps one slot at a time; it shows three slots. Phones and
-   tablets: a third of the width each, at most a 190px tall slot. */
+/* The strip scrolls natively and snaps one slot at a time; it shows three slots. Tablets: a third
+   of the width each, at most a 190px tall slot. Phones have no strip (see Phones below). */
 .shop-ready__thumbs {
   position: relative;
   container-type: inline-size;
@@ -533,9 +534,9 @@
 }
 
 /* ---------- Arrows ---------- */
-/* Phones and tablets: buttons over the strip's start and end edges, centered on the images. Every
-   button keeps a 44px tap area. The icons point right and are turned here. Phones show the plain
-   icon; tablets add a small blurred circle behind it. */
+/* Tablets: buttons over the strip's start and end edges, centered on the images, with a small
+   blurred circle behind each icon. Every button keeps a 44px tap area. The icons point right and
+   are turned here. */
 .shop-ready__arrows {
   position: absolute;
   inset-block: 0 var(--shop-ready-marker);
@@ -588,11 +589,74 @@
   transform: none;
 }
 
-/* Phones: the plain icon sits over product photos, which can be as dark as the icon. A soft halo
-   in the scheme's background color keeps it readable on any photo, without a shape behind it. */
+/* ---------- Phones: dots instead of the strip ---------- */
+/* Under 768px the thumbnail column is not shown (assets/shop-ready.js leaves the strip alone);
+   a row of the theme's pagination dots (.carousel-dot, base.css) sits under the image, inside the
+   page margins, and the image itself takes horizontal swipes (vertical scrolling stays with the
+   page). Without JavaScript the first tab's products show as a list of links instead. */
+.shop-ready__dots,
+.shop-ready__links {
+  display: none;
+}
+
 @media (max-width: 767px) {
-  .shop-ready__arrow svg {
-    filter: drop-shadow(0 0 2px rgb(var(--color-background-rgb) / 0.9));
+  .shop-ready__col--thumbs {
+    display: none;
+  }
+
+  .shop-ready__stage {
+    touch-action: pan-y;
+  }
+
+  .shop-ready__dots:not([hidden]) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0 0.75rem;
+    margin-block-start: calc(0.75rem - var(--shop-ready-row-gap));
+    padding-inline: var(--page-margin);
+  }
+
+  .shop-ready__dot-row {
+    display: flex;
+    justify-content: center;
+    isolation: isolate;
+  }
+
+  .shop-ready__dot-row > [hidden] {
+    display: none;
+  }
+
+  /* A fixed width, so the dots do not shift when the count gains a digit. */
+  .shop-ready__counter {
+    min-inline-size: 7ch;
+    margin: 0;
+    color: var(--color-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .shop-ready__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0 var(--page-margin);
+    list-style: none;
+  }
+}
+
+/* The dots need JavaScript, the link list only shows without it (the theme editor turns noscript
+   content into live markup, with scripting on). */
+@media (scripting: none) {
+  .shop-ready__dots:not([hidden]) {
+    display: none;
+  }
+}
+
+@media (scripting: enabled) {
+  .shop-ready__links {
+    display: none;
   }
 }
 

@@ -25,6 +25,12 @@ First release.
 - Newsletter pop-up, back to top button, color schemes and right-to-left language support.
 
 ### Changed (pre-release audit)
+- One token for the space between pagination dots, `--pagination-dot-gap` (6px), used by every
+  dot set: carousels (was 18px), slideshow dots style (was 28px), product gallery (was 24 to 38px)
+  and product cards (already 6px). Dot size, colors, active style and position are unchanged; each
+  dot keeps a 44px tap area without adding visual space.
+- Shop ready on phones: dots under the main image and swipe on the image replace the thumbnail strip
+  and its arrows; a "3 / 12" counter appears from 8 products. Tablet and desktop are unchanged.
 - Removed an unused announcement bar setting, unused import map entries, unused script strings
   and unused translation keys.
 - Event listeners on quick add buttons and deferred media are removed with their element.
