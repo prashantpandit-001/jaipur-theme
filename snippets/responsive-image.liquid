@@ -24,6 +24,7 @@
   assign focal = image.presentation.focal_point | default: 'center'
   assign style = 'object-position: ' | append: focal
 -%}
+{%- capture image_markup -%}
 {{
   image
   | image_url: width: 2048
@@ -36,3 +37,13 @@
     class: class,
     style: style
 }}
+{%- endcapture -%}
+{%- comment -%}
+  image_tag leaves out the alt attribute when there is no alt text (Files images): the image is
+  then marked decorative with alt="".
+{%- endcomment -%}
+{%- unless image_markup contains ' alt="' -%}
+  {{- image_markup | replace_first: '<img ', '<img alt="" ' -}}
+{%- else -%}
+  {{- image_markup -}}
+{%- endunless -%}

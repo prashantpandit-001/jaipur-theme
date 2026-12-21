@@ -71,6 +71,7 @@
               <a href="{{ block.settings.link }}" class="marquee__link"{% unless shown %} tabindex="-1"{% endunless %}>
             {%- endif -%}
             {%- if image != blank -%}
+              {%- capture image_markup -%}
               {{
                 image
                 | image_url: width: 1280
@@ -81,6 +82,13 @@
                   alt: image.alt,
                   class: 'marquee__img'
               }}
+              {%- endcapture -%}
+              {%- comment -%} image_tag leaves out an empty alt: mark the image decorative. {%- endcomment -%}
+              {%- unless image_markup contains ' alt="' -%}
+                {{- image_markup | replace_first: '<img ', '<img alt="" ' -}}
+              {%- else -%}
+                {{- image_markup -}}
+              {%- endunless -%}
             {%- else -%}
               {%- assign placeholder = forloop.index0 | modulo: 4 | plus: 1 | prepend: 'product-apparel-' -%}
               {{ placeholder | placeholder_svg_tag: 'marquee__img placeholder-svg' }}
