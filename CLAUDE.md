@@ -37,6 +37,9 @@ These rules apply to every change in this repository. Read them before editing.
   `snippets/css-variables.liquid`. Sections with text expose heading size (S/M/L/XL),
   text size (S/M/L), alignment and heading tag. Exception (owner decision 2026-12-22): Shop ready has no
   text size setting; its product and tab text is fixed at `text-m`.
+- Two-layout sections: setting id `layout_style`, values `classic` (default, the original look) and `editorial`, with the
+  shared keys `t:labels.layout_style` and `t:options.layout_style.*` (main product, hero, rich text, scrolling text).
+- No zoom animations: the slideshow fades only, and Image scroll zoom skips the hero.
 - Section settings: Theme Check allows at most 40 per section (`ExcessiveSettingsCount`). Main product has 37; its
   gallery arrows follow Theme settings, then Carousel arrows (owner decision 2026-12-22).
 
@@ -62,7 +65,8 @@ These rules apply to every change in this repository. Read them before editing.
   storefront events use the `theme:` namespace (`theme:cart-add`, `theme:cart-updated`,
   `theme:cart-open`, `theme:cart-close`, `theme:cart-refresh`, `theme:variant-change`);
   asset and snippet files follow the element names (`buy-form.js`, `option-picker.js`, `media-viewer.js`,
-  `poster-media.js`, `quantity-stepper.js`, `search-suggestions.js`, `viewed-products.js`, `shop-ready.js`, `shop-ready-product.liquid`, `shop-card.liquid`, `product-editorial.js`);
+  `poster-media.js`, `quantity-stepper.js`, `search-suggestions.js`, `viewed-products.js`, `shop-ready.js`, `shop-card.liquid`, `product-editorial.js`, `marquee-images.liquid`,
+  `hero-pair-ratio.liquid`);
   product gallery parts live in `gallery-frame.liquid` with `gallery-pager.liquid`, `gallery-dots.liquid` and `gallery-shape.liquid`;
   collapsible and drawer rows share `product-row-content.liquid`; drawers reuse `<dialog class="drawer">` and theme.js;
   arrow icons come from the existing `snippets/icon-arrow-chevron.liquid` and `snippets/icon-arrow-long.liquid`

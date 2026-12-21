@@ -45,7 +45,7 @@ Art direction is driven by theme settings, not by duplicated code. Media has squ
   `product-editorial.js` (main product, Editorial layout only: moves the description and the collapsible and drawer rows,
   marked `data-editorial-place`, into the area under the gallery; a MutationObserver repeats it for blocks the editor adds;
   without JavaScript they stay in the details column),
-  `quick-add.js`, `shop-card.js` (product card: gallery, swatches, size list toggle, size quick add), `facets.js` (filtering, sorting, load more and the toolbar's View column numbers, kept for the visit), `carousel.js`, `viewed-products.js`, `recommendations.js`, `lookbook.js`, `slider.js`, `marquee.js`, `poster-media.js`, `video-stage.js` (video section: autoplay, play/pause and sound buttons for uploaded, YouTube and Vimeo videos), `faq-accordion.js` (FAQ section: smooth opening and closing of the native question rows), `form-guard.js` (contact form: a clear message under each field before sending, including required dropdowns, radio buttons and checkboxes), `page-top.js` (back to top button, Theme settings; rises above fixed bars and chat buttons), `signup-dialog.js` (newsletter pop-up, Theme settings; delay, days before showing again, never after signup), `read-more.js`, `shop-ready.js` (Shop ready section: a four-column layout (heading and product details, main image, tabs with description and Shop now, thumbnail strip with arrows) that stacks to heading, details, tabs, image, strip below 1200px. Each tab renders one group per column (`data-tab-group`); the details group is the tab panel. A three-slot strip (previous, active, next) scrolls natively with snapping; arrows, thumbnail clicks, swipes and arrow keys move one product without looping. The main image switches only after the new image has decoded, with no transition. Layout settings are presets, not numbers: image column width (Narrow, Medium, Wide), column gap (Small, Medium, Large) and content position pick modifier classes; side space is the theme's page margin (`.site-width`) and top and bottom spacing come from `.section` like every other section. Product details come from `snippets/shop-ready-product.liquid`: title, variant picker (color options as the theme's swatches through `snippets/swatch.liquid` in the Swatch style theme setting, with a "Color: value" label; other options as buttons or a dropdown) driven by a small JSON of the shown product's variants, price and an Add to cart form that posts to `/cart/add.js` and sends `theme:cart-add` and `theme:cart-updated`; without JavaScript the form posts to `/cart/add` with a plain variant list). Its arrows use the existing `icon-arrow-chevron` and `icon-arrow-long` snippets.
+  `quick-add.js`, `shop-card.js` (product card: gallery, swatches, size list toggle, size quick add), `facets.js` (filtering, sorting, load more and the toolbar's View column numbers, kept for the visit), `carousel.js`, `viewed-products.js`, `recommendations.js`, `lookbook.js`, `slider.js`, `marquee.js`, `poster-media.js`, `video-stage.js` (video section: autoplay, play/pause and sound buttons for uploaded, YouTube and Vimeo videos), `faq-accordion.js` (FAQ section: smooth opening and closing of the native question rows), `form-guard.js` (contact form: a clear message under each field before sending, including required dropdowns, radio buttons and checkboxes), `page-top.js` (back to top button, Theme settings; rises above fixed bars and chat buttons), `signup-dialog.js` (newsletter pop-up, Theme settings; delay, days before showing again, never after signup), `read-more.js`, `shop-ready.js` (Shop ready section: a four-column layout (heading and text, main image, tabs with description and Shop now, thumbnail strip with arrows; 20, 40, 24 and 12 parts) that stacks to heading and text, tabs, image, strip below 1200px. Each tab renders one group per column (`data-tab-group`); the tab text group (description and Shop now) is the tab panel and the image group keeps the active product. A three-slot strip (previous, active, next) scrolls natively with snapping; arrows, thumbnail clicks, swipes and arrow keys move one product without looping. The main image switches only after the new image has decoded, with no transition. Layout settings are presets, not numbers: image column width (Narrow, Medium, Wide), column gap (Small, Medium, Large) and content position pick modifier classes; side space is the theme's page margin (`.site-width`) and top and bottom spacing come from `.section` like every other section.) The section has no product form: the main image links to the product. Its arrows use the existing `icon-arrow-chevron` and `icon-arrow-long` snippets.
 - Below-the-fold features start on `IntersectionObserver` (recommendations, recently viewed) or user interaction (quick add, search).
 - Budget: < 50 KB JS on first load of any template (uncompressed source).
 
@@ -95,7 +95,7 @@ Other tokens: `--line-height-heading|body|tight`, `--heading-letter-spacing`,
 | Area | Jaipur | Udaipur |
 | --- | --- | --- |
 | Header | Logo top center, mega menu with image tiles below, marquee announcement | Logo left, menu centered, static announcement |
-| Home order | Marquee → full-width hero → collection list (grid) → featured collection (4 col) → lookbook → testimonials → image with text → newsletter | Full-bleed hero → rich text (large whitespace) → asymmetric image with text → featured collection (3 col) → video → multicolumn → lookbook → newsletter |
+| Home order | Marquee → full-width hero → collection list (grid) → featured collection (4 col) → lookbook → testimonials → image with text → newsletter | Full-bleed hero (Editorial, two images) → rich text (Editorial) → asymmetric image with text → scrolling images (Editorial) → featured collection (3 col) → shop ready → video → multicolumn → lookbook → newsletter |
 | Product card | Image swap on hover, badges overlaid, quick add button | Text below, no overlay, available sizes revealed on hover |
 | Product page | Layout style Classic, Page width: gallery with thumbnails left, dense info stack | Layout style Editorial, Full width (24px side padding), 1 image row, Adapt to image: two images per view, sticky details, description and rows below |
 | Collection | Banner header, filter drawer, 4 columns, page numbers | Editorial header, filter drawer, 3 columns, load more |
@@ -128,3 +128,31 @@ Other tokens: `--line-height-heading|body|tight`, `--heading-letter-spacing`,
   Smooth reveal). Content comes from `snippets/product-row-content.liquid`, shared with the collapsible row. Without
   JavaScript the content shows under the row.
 
+## 8. Layout style naming and the final section changes
+
+- **Naming.** Every section with two layouts has a `layout_style` select, values `classic` (default, the original look,
+  so older saved sections stay as they were) and `editorial`, labeled with the shared keys `t:labels.layout_style` and
+  `t:options.layout_style.classic|editorial`; the info sentence is the section's own
+  (`sections.<name>.settings.layout_style.info`). Settings for one style only use `visible_if`. Sections with it: main
+  product, hero, rich text and scrolling text. Other "style" settings (card style, button and tab styles, the header's
+  menu style) pick a look, not a layout, and keep their names.
+- **No zoom.** The slideshow changes slides with an opacity fade only (`slide-fade`; none under reduced motion). The hero
+  is skipped by Image scroll zoom (`ZOOM_SKIP` in `assets/theme-motion.js`); the setting still zooms other images.
+- **Hero Editorial** (`hero--editorial`): `.hero__pair` holds two `.hero__half` frames, each a `snippets/hero-media.liquid`
+  with the overlay, and `--hero-gap` (Gap between images) between them; phones stack them in the hero's height. With one
+  image (`hero--single`) the other half shows the color scheme (hidden on phones) and the copy keeps to one half: a
+  center position moves to the empty half, and copy over the empty half takes the scheme's colors
+  (`hero__overlay--plain`). Adapt to image uses `snippets/hero-pair-ratio.liquid`.
+- **Rich text Editorial** (`rich-text__inner--editorial`): from 990px a two-track grid (30rem and 36rem at most); the first
+  heading block spans the rows on the left (found with `:has()`, as theme blocks report no type in Liquid), the other
+  blocks fill the right in order, `--rows` comes from the block count and a last `1fr` row takes extra height. Column
+  spacing sets `justify-content` (space between or around). One column of 44rem below 990px.
+- **Scrolling text Editorial** (`marquee--images`, `snippets/marquee-images.liquid`): image blocks in one height (160,
+  240 or 320px; 62.5% on phones) and their own shapes, repeated until a track is wider than 4000px, plus an aria-hidden
+  copy, moving with the existing `marquee-scroll` keyframes (reversed for Right). Scroll duration is scaled by the
+  track's length so the pace stays the same. Only the first set is read and focusable; hover (setting) and focus pause
+  it, and the pause checkbox stays. Reduced motion: the first set as a centered row that scrolls by hand. Fewer than two
+  image blocks: an editor-only note.
+- **Image with text Content position** (`content_position`): Automatic (default, no class: middle, or bottom with
+  Offset), Top, Middle or Bottom set the copy's `align-self` from 990px; Content alignment stays the horizontal part.
+- **Removed:** the divider section, and the Shop ready product form (see section 3).

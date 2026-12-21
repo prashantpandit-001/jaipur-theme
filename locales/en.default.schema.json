@@ -1943,10 +1943,7 @@
       "settings": {
         "header_layout": "Layout",
         "layout_style": {
-          "label": "Layout style",
-          "info": "Editorial shows two images side by side, with the description and rows under them.",
-          "options__classic": "Classic",
-          "options__editorial": "Editorial"
+          "info": "Editorial shows two images side by side, with the description and rows under them."
         },
         "section_width": {
           "label": "Section width",

@@ -565,7 +565,7 @@ Blocks: theme blocks (heading, text, button, group, custom Liquid)
 | Gallery width |  | Options: 50%, 55%, 60%. Default: 50% |
 | Image ratio |  | Options: Portrait, Square, Adapt to image. Default: Portrait |
 | **Gallery arrows** | | |
-| Show arrows | Arrows show on the main image with the thumbnail rail, and on the mobile swipe gallery. | Default: Off. Shown only when it applies |
+| Show arrows | Shown with the thumbnail rail and on the mobile swipe gallery; their look comes from Theme settings, then Carousel arrows. | Default: Off. Shown only when it applies |
 | Show arrows on hover only |  | Default: Off. Shown only when it applies |
 | Loop images |  | Default: Off. Shown only when it applies |
 | Arrow style |  | Options: Long arrow, Chevron. Default: Chevron. Shown only when it applies |
@@ -765,9 +765,13 @@ Blocks: app blocks
 
 | Setting | What it does | Values |
 |---|---|---|
-| Image | 2400 x 1600px .jpg recommended |  |
-| Mobile image | Optional. Shown on screens under 750px. Without a desktop image it is used on all screens. |  |
-| Background video | Optional. Plays muted and looped behind the content. The image shows until the video starts and when motion is reduced. Keep it short and under 10 MB. |  |
+| Layout style | Editorial shows two images side by side. | Options: Classic, Editorial. Default: Classic |
+| Image | 2400 x 1600px .jpg recommended | Shown only when it applies |
+| Mobile image | Optional. Shown on screens under 750px. Without a desktop image it is used on all screens. | Shown only when it applies |
+| Background video | Optional. Plays muted and looped behind the content. The image shows until the video starts and when motion is reduced. Keep it short and under 10 MB. | Shown only when it applies |
+| Left image | On phones the images stack, left on top. | Shown only when it applies |
+| Right image |  | Shown only when it applies |
+| Gap between images |  | 0 to 80px. Default: 0. Shown only when it applies |
 | Height | Adapt to image gives the section the image's own shape, and the mobile image's on phones. Long content makes it taller. | Options: Medium, Large, Full screen, Adapt to image. Default: Large |
 | Content position | Text alignment follows the position. | Options: Middle left, Middle center, Middle right, Bottom left, Bottom center, Bottom right. Default: Bottom left |
 | Image overlay |  | 0 to 80%. Default: 30 |
@@ -797,6 +801,7 @@ Blocks: app blocks
 | Layout |  | Options: Image first, Image last. Default: Image first |
 | Image ratio | Adapt to image shows each image in its own shape, without cropping. Without an image, a 4:5 shape is used. | Options: Portrait, Square, Landscape, Adapt to image. Default: Portrait |
 | Content alignment |  | Options: Left, Center. Default: Left |
+| Content position | Desktop only. Automatic centers the text, or places it at the bottom with Offset. | Options: Automatic, Top, Middle, Bottom. Default: Automatic |
 | **Style** | | |
 | Color scheme |  | Default: scheme-1 |
 | Top spacing | Tablets and phones use three quarters of this space. | 0 to 80px. Default: 64 |
@@ -1034,16 +1039,23 @@ Blocks: app blocks
 
 | Setting | What it does | Values |
 |---|---|---|
+| **Layout** | | |
+| Layout style | Editorial shows two images side by side, with the description and rows under them. | Options: Classic, Editorial. Default: Classic |
+| Section width |  | Options: Page width, Full width. Default: Page width |
+| Side padding | Tablets and phones use three quarters of this space. | 0 to 80px. Default: 24. Shown only when it applies |
 | **Gallery** | | |
-| Gallery layout |  | Options: Thumbnail rail, Stacked. Default: Thumbnail rail |
+| Gallery layout |  | Options: Thumbnail rail, Stacked. Default: Thumbnail rail. Shown only when it applies |
 | Thumbnail position |  | Options: Left of the image, Right of the image, Below the image. Default: Left of the image. Shown only when it applies |
 | Columns on desktop |  | Options: 1, 2. Default: 1. Shown only when it applies |
-| Gallery position | On desktop. On mobile the gallery is always above the product information. | Options: Left, Right. Default: Left |
-| Gallery width |  | Options: 50%, 55%, 60%. Default: 60% |
+| Gallery position | On desktop. On mobile the gallery is always above the product information. | Options: Left, Right. Default: Left. Shown only when it applies |
+| Gallery width |  | Options: 50%, 55%, 60%. Default: 60%. Shown only when it applies |
 | Gap between gallery and info | Side by side layout, on screens 990px and wider. Scales down a little below 1200px. | 0 to 120px. Default: 72 |
 | Gap on mobile | Space between the gallery and the info when they stack, below 990px. | 0 to 48px. Default: 32 |
-| Image ratio |  | Options: Natural, Portrait (4:5), Square. Default: Portrait (4:5) |
-| Show dots instead of thumbnails on mobile | On mobile the thumbnails sit in a row below the image, and the stacked layout shows a counter. Dots take their place. | Default: Off |
+| Image ratio |  | Options: Natural, Portrait (4:5), Square. Default: Portrait (4:5). Shown only when it applies |
+| Show dots instead of thumbnails on mobile | On mobile the thumbnails sit in a row below the image, and the stacked layout shows a counter. Dots take their place. | Default: Off. Shown only when it applies |
+| Image rows | 2 rows shows four images per slide on tablets and desktops. | Options: 1 row, 2 rows. Default: 1 row. Shown only when it applies |
+| Image ratio | Adapt to image shows each image whole; the other ratios crop to fill. | Options: Adapt to image, Portrait (3:4), Portrait (2:3), Square. Default: Adapt to image. Shown only when it applies |
+| Show thumbnails | Shown on tablets and desktops; phones show dots. | Default: On. Shown only when it applies |
 | Image zoom | Hover zoom works with a mouse. On touch screens, a tap opens the full-screen viewer when it is on. | Options: None, Hover zoom. Default: Hover zoom |
 | Zoom level |  | 1.5 to 3x. Default: 2. Shown only when it applies |
 | Open images in full screen |  | Default: On |
@@ -1055,23 +1067,15 @@ Blocks: app blocks
 | Color option names | Separate names with commas. Add the option name in each language your store uses, for example "Color, Colour, Couleur". | Default: Color, Colour. Shown only when it applies |
 | Show shared media with every color | Shared media has no color in its alt text and is not the image of any variant, such as a detail or packaging shot. | Default: On. Shown only when it applies |
 | **Gallery arrows** | | |
-| Show arrows | Arrows show on the main image with the thumbnail rail, and on the mobile swipe gallery. | Default: Off |
+| Show arrows | Shown with the thumbnail rail and on the mobile swipe gallery; their look comes from Theme settings, then Carousel arrows. | Default: Off. Shown only when it applies |
 | Show arrows on hover only |  | Default: Off. Shown only when it applies |
 | Loop images |  | Default: Off. Shown only when it applies |
-| Arrow style |  | Options: Long arrow, Chevron. Default: Chevron. Shown only when it applies |
-| Arrow button style | Icon only shows the arrow without a background or border. | Options: Background, Border, Background and border, Icon only. Default: Background. Shown only when it applies |
-| Arrow shape |  | Options: Square, Round. Default: Square. Shown only when it applies |
-| Arrow size | Every size keeps a 44px tap area. | Options: Small, Medium, Large. Default: Medium. Shown only when it applies |
-| Arrow icon color | Leave empty to use the color scheme text color. | Shown only when it applies |
-| Arrow background color | Leave empty for a light, semi-transparent background from the color scheme. | Shown only when it applies |
-| Border width |  | 1 to 3px. Default: 1. Shown only when it applies |
-| Border color | Leave empty to use the arrow icon color. | Shown only when it applies |
 | **Collapsible rows** | | |
 | Only one row open at a time |  | Default: Off |
 | Row icon |  | Options: Plus and minus, Chevron. Default: Plus and minus |
 | Show dividers |  | Default: On |
 | **Page** | | |
-| Keep product information visible while scrolling |  | Default: On |
+| Keep product information visible while scrolling |  | Default: On. Shown only when it applies |
 | Show sticky add to cart bar | Appears after the add to cart button scrolls out of view. | Default: On |
 | Sticky bar devices |  | Options: Mobile only, Desktop and mobile. Default: Mobile only. Shown only when it applies |
 | Desktop position |  | Options: Bottom, Top. Default: Bottom. Shown only when it applies |
@@ -1142,7 +1146,9 @@ Blocks: app blocks
 
 | Setting | What it does | Values |
 |---|---|---|
-| Content width |  | Options: Narrow, Wide. Default: Narrow |
+| Layout style | Editorial places the heading beside the text and buttons on desktop. | Options: Classic, Editorial. Default: Classic |
+| Column spacing |  | Options: Space between, Space around. Default: Space between. Shown only when it applies |
+| Content width |  | Options: Narrow, Wide. Default: Narrow. Shown only when it applies |
 | Content alignment |  | Options: Left, Center. Default: Center |
 | **Style** | | |
 | Color scheme |  | Default: scheme-1 |
@@ -1159,8 +1165,12 @@ Blocks: app blocks
 
 | Setting | What it does | Values |
 |---|---|---|
-| Text size |  | Options: Small, Medium, Large. Default: Medium |
+| Layout style | Editorial scrolls the image blocks. Classic scrolls the text blocks. | Options: Classic, Editorial. Default: Classic |
+| Text size |  | Options: Small, Medium, Large. Default: Medium. Shown only when it applies |
 | Scroll duration |  | 20 to 80s. Default: 45 |
+| Direction |  | Options: Left, Right. Default: Left. Shown only when it applies |
+| Image height |  | Options: Small, Medium, Large. Default: Medium. Shown only when it applies |
+| Pause on hover |  | Default: On. Shown only when it applies |
 | **Style** | | |
 | Color scheme |  | Default: scheme-2 |
 | Top spacing | Tablets and phones use three quarters of this space. | 0 to 80px. Default: 0 |
@@ -1171,6 +1181,13 @@ Blocks: app blocks
 | Setting | What it does | Values |
 |---|---|---|
 | Text |  | Default: Handcrafted in small batches |
+| Link |  |  |
+
+### Block: Image
+
+| Setting | What it does | Values |
+|---|---|---|
+| Image |  |  |
 | Link |  |  |
 
 ## Search results
@@ -1194,6 +1211,44 @@ Blocks: app blocks
 | Color scheme |  | Default: scheme-1 |
 | Top spacing | Tablets and phones use three quarters of this space. | 0 to 80px. Default: 32 |
 | Bottom spacing |  | 0 to 80px. Default: 64 |
+
+## Shop ready
+
+*Can be added from **Add section**. File: `sections/shop-ready.liquid`.*
+
+| Setting | What it does | Values |
+|---|---|---|
+| **Introduction** | | |
+| Heading |  |  |
+| Text |  |  |
+| Heading size |  | Options: Small, Medium, Large, Extra large. Default: Medium |
+| Heading tag |  | Options: H2, H3, Paragraph. Default: H2 |
+| Content alignment |  | Options: Left, Center. Default: Left |
+| **Image** | | |
+| Image ratio | Adapt to image shows each image whole. The other ratios crop it to fill. | Options: Adapt to image, Portrait 2:3, Portrait 3:4, Square. Default: Adapt to image |
+| Image height | Share of the screen height on desktop. | 60 to 95%. Default: 85 |
+| Full-width image on mobile |  | Default: On |
+| **Layout on desktop** | | |
+| Image column width |  | Options: Narrow, Medium, Wide. Default: Medium |
+| Column gap | Tablets and phones use it between stacked rows. | Options: Small, Medium, Large. Default: Medium |
+| Content position |  | Options: Top, Middle. Default: Middle |
+| **Style** | | |
+| Color scheme |  | Default: scheme-1 |
+| Tab style | The selected tab shows the style's selected look. | Options: Primary, Secondary, Tertiary. Default: Tertiary |
+| Shop now button style |  | Options: Primary, Secondary, Tertiary. Default: Secondary |
+| Arrow style |  | Options: Chevron, Long arrow. Default: Chevron |
+| Top spacing | Tablets and phones use three quarters of this space. | 0 to 80px. Default: 64 |
+| Bottom spacing |  | 0 to 80px. Default: 64 |
+
+### Block: Tab
+
+| Setting | What it does | Values |
+|---|---|---|
+| Label | Leave blank to use the collection title. |  |
+| Collection | Products show in the collection's own sort order. Tabs without products are hidden from visitors. |  |
+| Products to show | Large numbers can slow the page down. | 1 to 50. Default: 8 |
+| Description | Leave blank to use the collection description. |  |
+| Button label | Links to the collection. Leave blank to use Shop the collection. | Default: Shop the collection |
 
 ## Sign in
 
@@ -1457,6 +1512,20 @@ Blocks: app blocks
 | Setting | What it does | Values |
 |---|---|---|
 | Text size |  | Options: Small, Medium, Large. Default: Medium |
+
+## Drawer row
+
+*File: `blocks/_product-drawer-row.liquid`.*
+
+| Setting | What it does | Values |
+|---|---|---|
+| Heading |  | Default: Shipping and returns |
+| Icon |  | Options: None, Check mark, Truck, Store, Ruler, Globe. Default: None |
+| Content |  | Options: Text, Product description, Page, Product metafield. Default: Text |
+| Metafield | Namespace and key, such as custom.care_instructions. Supported types: rich text, single or multi line text and page reference. When it is empty, the text below is shown; with no text either, the row hides. | Shown only when it applies |
+| Text | Connect a metafield to show product-specific content. | Shown only when it applies |
+| Page | Used when the content is set to page. |  |
+| Text size |  | Options: Small, Medium, Large. Default: Small |
 
 ## Group
 

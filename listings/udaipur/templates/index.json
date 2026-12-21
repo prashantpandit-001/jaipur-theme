@@ -3,6 +3,7 @@
     "hero": {
       "type": "hero",
       "settings": {
+        "layout_style": "editorial",
         "height": "full",
         "content_position": "middle_center",
         "overlay_opacity": 20,
@@ -52,11 +53,11 @@
     "intro": {
       "type": "rich-text",
       "settings": {
+        "layout_style": "editorial",
+        "column_spacing": "between",
         "width": "narrow",
-        "content_alignment": "center",
-        "color_scheme": "scheme-1",
-        "spacing_top": "1.4",
-        "spacing_bottom": "1.4"
+        "content_alignment": "start",
+        "color_scheme": "scheme-1"
       },
       "blocks": {
         "heading": {
@@ -129,6 +130,43 @@
         "text",
         "button"
       ]
+    },
+    "gallery": {
+      "type": "marquee",
+      "blocks": {
+        "image_1": {
+          "type": "image",
+          "settings": {}
+        },
+        "image_2": {
+          "type": "image",
+          "settings": {}
+        },
+        "image_3": {
+          "type": "image",
+          "settings": {}
+        },
+        "image_4": {
+          "type": "image",
+          "settings": {}
+        }
+      },
+      "block_order": [
+        "image_1",
+        "image_2",
+        "image_3",
+        "image_4"
+      ],
+      "settings": {
+        "layout_style": "editorial",
+        "image_height": "m",
+        "direction": "left",
+        "pause_on_hover": true,
+        "speed": 60,
+        "color_scheme": "scheme-1",
+        "padding_top": 32,
+        "padding_bottom": 32
+      }
     },
     "featured": {
       "type": "featured-collection",
@@ -275,6 +313,7 @@
     "hero",
     "intro",
     "story",
+    "gallery",
     "featured",
     "shop_ready",
     "film",

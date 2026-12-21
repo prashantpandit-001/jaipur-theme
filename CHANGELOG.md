@@ -12,7 +12,7 @@ First release.
 ### Added
 - Two presets: Jaipur (bold and editorial) and Udaipur (calm, airy and luxurious).
 - Home page sections: hero, slideshow, split banner, collection list, featured collection,
-  featured collection tabs, shop ready (featured looks with tabs, a thumbnail strip and add to cart), featured product, image with text, lookbook, multicolumn, testimonials,
+  featured collection tabs, shop ready (featured looks with tabs and a thumbnail strip), featured product, image with text, lookbook, multicolumn, testimonials,
   scrolling text, video, rich text, collapsible content, email signup, blog posts,
   custom section, custom Liquid and apps.
 - Product page: variant picker with swatches, buy buttons, size chart, pickup availability,
@@ -32,6 +32,28 @@ First release.
 - Main product Section width: Page width or Full width with Side padding (0 to 80px).
 - Drawer row block: a collapsible row that opens its content in a drawer from the side.
 - Presets: Jaipur uses Classic with Page width; Udaipur uses Editorial with Full width, 1 image row, Adapt to image.
+
+### Added (final section changes)
+- Shared Layout style setting (`layout_style`: Classic, the default and the original look, or Editorial) with shared
+  translation keys; main product now uses them too.
+- Hero Editorial: Left image and Right image side by side (stacked on phones, left on top) with the same overlay,
+  content positions and link; Gap between images. With one image the other half shows the color scheme.
+- Rich text Editorial: the heading on the left and the other blocks on the right from 990px, with Column spacing
+  (Space between or Space around).
+- Scrolling text Editorial: Image blocks (image and link, up to 12 blocks in all) scroll in one height with
+  Direction, Image height and Pause on hover; reduced motion shows a row that scrolls by hand.
+- Image with text: Content position (Automatic, Top, Middle, Bottom). Automatic keeps the old placement.
+- Shop ready: a Text setting under the heading.
+- Presets: Jaipur keeps Classic everywhere; Udaipur uses Editorial for the hero, the rich text intro and a new
+  scrolling images section.
+
+### Removed (final section changes)
+- Slideshow slow zoom: slides change with a plain fade.
+- Image scroll zoom no longer applies to the hero.
+- Divider section (it was not used in any template).
+- Shop ready product form: product title list, variant picker, swatches, price, Add to cart and its errors, with the
+  Variant picker style, Show description and Add to cart button style settings. Saved values of those settings are
+  ignored; nothing else needs migrating.
 
 ### Changed (pre-release audit)
 - Main product gallery arrows follow Theme settings, then Carousel arrows; the section's own eight arrow look settings
