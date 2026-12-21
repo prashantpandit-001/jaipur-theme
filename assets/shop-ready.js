@@ -5,16 +5,11 @@
  * data-tab-group; the details group is the tab panel and keeps the active product in data-active.
  * - Tabs follow the ARIA tabs pattern (aria-selected, roving tabindex, automatic activation;
  *   Left/Right swapped in right-to-left, Home and End). A tab opens at its first product.
- * - Tablets and desktops: the thumbnail strip shows three slots: previous, active (middle) and next product. It scrolls
+ * - The thumbnail strip shows three slots: previous, active (middle) and next product. It scrolls
  *   natively and snaps one slot at a time, so a swipe or scroll picks the product that settles in
  *   the middle. Arrows, thumbnail clicks and arrow keys (strip focused) move one product, without
  *   looping. The details change at once; the image changes once it has loaded (the neighbours
  *   load ahead), so it never flashes empty. A live region announces "Product 3 of 12: title".
- * - Phones (under 768px): no strip (it is hidden and never scrolled or centered there). Dots
- *   under the image pick a product (Left/Right, Home and End move between them, roving
- *   tabindex); at most seven show, in a window that follows the active product. A horizontal
- *   swipe on the image moves one product (mirrored in right-to-left). Crossing 768px needs no
- *   reload: the strip is centered again when it comes back.
  * - Variant picker: the chosen options pick the variant, sold-out values are disabled, and the
  *   price, the form's variant, the Add to cart button and the variant's image follow. Swatch
  *   options also update their "Color: value" label and their sold-out tooltips.
@@ -29,12 +24,6 @@ import { announce, config, postJSON, prefersReducedMotion, t, wait } from '@them
 const SETTLE_MS = 120;
 /** Longest wait for a product image before it shows anyway. */
 const IMAGE_WAIT_MS = 800;
-/** Most dots shown at once on phones. */
-const DOT_WINDOW = 7;
-/** Shortest horizontal finger movement that counts as a swipe on the image. */
-const SWIPE_PX = 40;
-/** Phones: dots and swipe instead of the thumbnail strip. */
-const phone = window.matchMedia('(max-width: 767px)');
 
 /**
  * @typedef {{ src: string, srcset: string, width: number, height: number, ratio: number, alt: string }} VariantImage
@@ -51,10 +40,6 @@ class ShopReady extends HTMLElement {
     this.variantCache = new WeakMap();
     /** @type {WeakMap<HTMLElement, number>} */
     this.imageTokens = new WeakMap();
-    /** Where a touch on the image started (phones). @type {{ x: number, y: number, id: string } | null} */
-    this.swipe = null;
-    /** True for a moment after a swipe, so the image link does not open. */
-    this.swiped = false;
 
     this.addEventListener('click', (event) => this.onClick(event), { signal });
     this.addEventListener('keydown', (event) => this.onKey(event), { signal });
@@ -62,22 +47,6 @@ class ShopReady extends HTMLElement {
     this.addEventListener('submit', (event) => this.onSubmit(event), { signal });
     // Scroll does not bubble: listen in the capture phase for every strip.
     this.addEventListener('scroll', (event) => this.onScroll(event), { signal, capture: true });
-    this.addEventListener('pointerdown', (event) => this.onPointerDown(event), { signal });
-    this.addEventListener('pointerup', (event) => this.onPointerUp(event), { signal });
-    this.addEventListener('pointercancel', () => (this.swipe = null), { signal });
-    // A swipe that ends on the image link must not open the product.
-    this.addEventListener(
-      'click',
-      (event) => {
-        if (!this.swiped) return;
-        this.swiped = false;
-        event.preventDefault();
-        event.stopPropagation();
-      },
-      { signal, capture: true }
-    );
-    // Back above the phone width, the strip is shown again: center it on the active product.
-    phone.addEventListener('change', () => (phone.matches ? null : this.recenter()), { signal });
 
     document.addEventListener('shopify:block:select', (event) => this.onBlockSelect(event), { signal });
     document.addEventListener('shopify:block:deselect', () => this.recenter(), { signal });
@@ -148,7 +117,7 @@ class ShopReady extends HTMLElement {
 
   /** @param {MouseEvent} event */
   onClick(event) {
-    const target = /** @type {HTMLElement} */ (event.target).closest('[role="tab"], [data-step], .shop-ready__thumb, [data-dot]');
+    const target = /** @type {HTMLElement} */ (event.target).closest('[role="tab"], [data-step], .shop-ready__thumb');
     if (!(target instanceof HTMLElement) || !this.contains(target)) return;
     if (target.getAttribute('role') === 'tab') {
       this.selectTab(target);
@@ -156,7 +125,6 @@ class ShopReady extends HTMLElement {
     }
     const id = this.tabIdOf(target);
     if (target.hasAttribute('data-step')) this.show(id, this.activeIndex(id) + Number(target.dataset.step));
-    else if (target.hasAttribute('data-dot')) this.show(id, Number(target.dataset.dot));
     else this.show(id, Number(target.dataset.index));
   }
 
@@ -195,67 +163,7 @@ class ShopReady extends HTMLElement {
       if (!(event.key in moves)) return;
       event.preventDefault();
       this.show(id, moves[event.key]);
-      return;
     }
-
-    if (target.hasAttribute('data-dot')) {
-      const id = this.tabIdOf(target);
-      const current = this.activeIndex(id);
-      /** @type {Record<string, number>} */
-      const moves = { [back]: current - 1, [forward]: current + 1, Home: 0, End: this.productCount(id) - 1 };
-      if (!(event.key in moves)) return;
-      event.preventDefault();
-      this.show(id, moves[event.key]);
-      /** @type {HTMLElement | null} */ (this.group(id, 'dots')?.querySelector('[aria-current="true"]'))?.focus();
-    }
-  }
-
-  /* ---------- Phones: swipe on the image ---------- */
-
-  /** @param {PointerEvent} event */
-  onPointerDown(event) {
-    this.swipe = null;
-    if (!phone.matches || event.pointerType === 'mouse' || !event.isPrimary) return;
-    const stage = /** @type {HTMLElement} */ (event.target).closest('.shop-ready__stage');
-    if (stage instanceof HTMLElement) this.swipe = { x: event.clientX, y: event.clientY, id: this.tabIdOf(stage) };
-  }
-
-  /** @param {PointerEvent} event */
-  onPointerUp(event) {
-    const start = this.swipe;
-    this.swipe = null;
-    if (!start) return;
-    const dx = event.clientX - start.x;
-    const dy = event.clientY - start.y;
-    if (Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-    // Left-to-right pages: a swipe to the left shows the next product; mirrored in right-to-left.
-    const rtl = getComputedStyle(this).direction === 'rtl';
-    const step = (dx < 0) !== rtl ? 1 : -1;
-    this.swiped = true;
-    window.setTimeout(() => (this.swiped = false), 400);
-    this.show(start.id, this.activeIndex(start.id) + step);
-  }
-
-  /**
-   * Marks the active dot and shows a window of at most seven dots around it, so a tab with many
-   * products never runs off the screen.
-   * @param {string} id
-   * @param {number} index
-   */
-  updateDots(id, index) {
-    const group = this.group(id, 'dots');
-    if (!group) return;
-    const dots = /** @type {HTMLElement[]} */ ([...group.querySelectorAll('[data-dot]')]);
-    const first = Math.min(Math.max(index - Math.floor(DOT_WINDOW / 2), 0), Math.max(dots.length - DOT_WINDOW, 0));
-    dots.forEach((dot, i) => {
-      const active = i === index;
-      dot.hidden = i < first || i >= first + DOT_WINDOW;
-      dot.tabIndex = active ? 0 : -1;
-      if (active) dot.setAttribute('aria-current', 'true');
-      else dot.removeAttribute('aria-current');
-    });
-    const current = group.querySelector('[data-dot-current]');
-    if (current) current.textContent = String(index + 1);
   }
 
   /** Opens a tab at its first product. @param {HTMLElement} tab */
@@ -302,8 +210,6 @@ class ShopReady extends HTMLElement {
       const step = Number(/** @type {HTMLElement} */ (arrow).dataset.step);
       /** @type {HTMLButtonElement} */ (arrow).disabled = step < 0 ? next === 0 : next === count - 1;
     }
-
-    this.updateDots(id, next);
 
     const status = this.group(id, 'stage')?.querySelector('[data-status]');
     if (status && announce) status.textContent = this.looks(id)[next]?.dataset.statusText || '';
@@ -357,7 +263,6 @@ class ShopReady extends HTMLElement {
    * @param {boolean} smooth
    */
   center(strip, smooth) {
-    if (phone.matches) return;
     const id = this.tabIdOf(strip);
     const group = this.group(id, 'thumbs');
     if (!group || group.hidden) return;

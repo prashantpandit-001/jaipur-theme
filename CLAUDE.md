@@ -63,8 +63,6 @@ These rules apply to every change in this repository. Read them before editing.
   arrow icons come from the existing `snippets/icon-arrow-chevron.liquid` and `snippets/icon-arrow-long.liquid`
   (24 x 24, 1.5px stroke in currentColor; rotate them with CSS for other directions);
   swatches always come from `snippets/swatch.liquid` and `.swatch` in base.css, shaped by the Swatch style theme setting;
-  pagination dots use `.carousel-dot` in base.css (or keep their own size) and space themselves only with the
-  `--pagination-dot-gap` token from `snippets/css-variables.liquid`: no extra margins or gaps around dots;
   component classes include `buy-actions`, `cart-line`, `shipping-goal`, `gallery-frame`, `stepper`;
   element ids are kebab-case; the main landmark is `#main-content`; the page container is `.site-width`.
   Before adding a name, check it does not match the private reports in ./reference/.

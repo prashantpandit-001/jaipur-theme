@@ -298,37 +298,9 @@
   box-shadow: none;
 }
 
-.slideshow__pagination--lines .slideshow__dot {
-  min-inline-size: 2.25rem;
-}
-
-/* Dots: each button is the 8px dot plus the theme's dot gap wide, so the dots sit
-   --pagination-dot-gap apart; a transparent ::after keeps a 44px tap area behind the neighbours. */
-.slideshow__pagination--dots {
-  isolation: isolate;
-}
-
+.slideshow__pagination--lines .slideshow__dot,
 .slideshow__pagination--dots .slideshow__dot {
-  position: relative;
-  min-inline-size: 0;
-  inline-size: calc(0.5rem + var(--pagination-dot-gap));
-}
-
-.slideshow__pagination--dots .slideshow__dot::after {
-  content: '';
-  position: absolute;
-  inset-block: 0;
-  inset-inline: calc(50% - 1.375rem);
-  z-index: -1;
-}
-
-.slideshow__pagination--dots .slideshow__dot:focus-visible {
-  outline: none;
-}
-
-.slideshow__pagination--dots .slideshow__dot:focus-visible::before {
-  outline: 1px solid currentColor;
-  outline-offset: 3px;
+  min-inline-size: 2.25rem;
 }
 
 .slideshow__pagination--lines .slideshow__dot::before,
