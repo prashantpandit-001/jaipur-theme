@@ -67,6 +67,11 @@
   .image-with-text--layered.image-with-text--image_end .image-with-text__inset { grid-column: 6 / span 2; }
   .image-with-text--layered.image-with-text--image_end .image-with-text__content { grid-column: 1 / span 4; }
 
+  /* Content position (Automatic adds no class): the copy's place beside the image. */
+  .image-with-text--content-top .image-with-text__content { align-self: start; }
+  .image-with-text--content-middle .image-with-text__content { align-self: center; }
+  .image-with-text--content-bottom .image-with-text__content { align-self: end; }
+
   /* The inset covers the bottom end corner of a start-side video: its pause button moves to the start corner. */
   .image-with-text--layered.image-with-text--image_start .card-video__toggle {
     inset-inline: 0.75rem auto;

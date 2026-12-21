@@ -1670,6 +1670,14 @@
         },
         "video_loop": {
           "label": "Loop video"
+        },
+        "content_position": {
+          "label": "Content position",
+          "info": "Desktop only. Automatic centers the text, or places it at the bottom with Offset.",
+          "options__auto": "Automatic",
+          "options__top": "Top",
+          "options__middle": "Middle",
+          "options__bottom": "Bottom"
         }
       },
       "presets": {

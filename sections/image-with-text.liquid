@@ -25,6 +25,13 @@
     else
       assign text_padding = 'medium'
   endcase
+  # Content position: the copy's place beside the image from 990px. Automatic keeps each
+  # composition's own place (middle, or bottom with Offset).
+  assign position_class = ''
+  case section.settings.content_position
+    when 'top', 'middle', 'bottom'
+      assign position_class = ' image-with-text--content-' | append: section.settings.content_position
+  endcase
   assign image_sizes = '(min-width: 990px) 50vw, 100vw'
   if full_width and section.settings.composition == 'offset'
     assign image_sizes = '(min-width: 990px) 60vw, 100vw'
@@ -42,7 +49,7 @@
 -%}
 
 <div
-  class="section image-with-text image-with-text--{{ section.settings.layout }} image-with-text--{{ section.settings.composition }}{% if full_width %} image-with-text--full image-with-text--pad-{{ text_padding }}{% endif %} color-{{ section.settings.color_scheme }}"
+  class="section image-with-text image-with-text--{{ section.settings.layout }} image-with-text--{{ section.settings.composition }}{{ position_class }}{% if full_width %} image-with-text--full image-with-text--pad-{{ text_padding }}{% endif %} color-{{ section.settings.color_scheme }}"
   style="--space-top: {{ section.settings.padding_top }}px; --space-bottom: {{ section.settings.padding_bottom }}px;"
 >
   <div class="{% unless full_width %}site-width {% endunless %}image-with-text__grid">
@@ -217,6 +224,31 @@
         }
       ],
       "default": "start"
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "t:sections.image_with_text.settings.content_position.label",
+      "info": "t:sections.image_with_text.settings.content_position.info",
+      "options": [
+        {
+          "value": "auto",
+          "label": "t:sections.image_with_text.settings.content_position.options__auto"
+        },
+        {
+          "value": "top",
+          "label": "t:sections.image_with_text.settings.content_position.options__top"
+        },
+        {
+          "value": "middle",
+          "label": "t:sections.image_with_text.settings.content_position.options__middle"
+        },
+        {
+          "value": "bottom",
+          "label": "t:sections.image_with_text.settings.content_position.options__bottom"
+        }
+      ],
+      "default": "auto"
     },
     {
       "type": "header",
