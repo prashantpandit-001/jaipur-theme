@@ -206,6 +206,7 @@
     "next_slide": "Next slide",
     "previous_slide": "Previous slide",
     "pause_marquee": "Pause scrolling text",
+    "pause_marquee_images": "Pause scrolling images",
     "cart_label_one": "Cart, 1 item",
     "cart_label_other": "Cart, {{ count }} items",
     "go_to_item": "Go to item {{ index }} of {{ count }}",
@@ -314,6 +315,10 @@
       "variant_label": "Variant",
       "option_selected": "{{ option }}: {{ value }}",
       "swatch_sold_out": "{{ value }}, sold out"
+    },
+    "marquee": {
+      "images_label": "Scrolling images",
+      "images_note": "Add at least two image blocks to show the scrolling images. This message shows in the theme editor only."
     }
   },
   "localization": {

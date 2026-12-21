@@ -1,4 +1,6 @@
-/* Scrolling text band. CSS only; a checkbox pauses it and reduced motion stops it. */
+/* Scrolling band: text (Classic) or images (Editorial, .marquee--images). CSS only; a checkbox
+   pauses it, hover pauses it (.marquee--hover-pause) and reduced motion stops it: the text centers,
+   and the images become a row that scrolls by hand. */
 .marquee {
   position: relative;
   display: flex;
@@ -70,7 +72,8 @@
 }
 
 .marquee:has(.marquee__pause-input:checked) .marquee__track,
-.marquee:hover .marquee__track {
+.marquee--hover-pause:hover .marquee__track,
+.marquee--images:focus-within .marquee__track {
   animation-play-state: paused;
 }
 
@@ -96,4 +99,82 @@
   .marquee__track[aria-hidden='true'],
   .marquee__pause { display: none; }
   .marquee__viewport { justify-content: center; }
+}
+
+/* ---------- Editorial: images ----------
+   One height for every image (--marquee-image; phones at 62.5%, as snippets/marquee-images.liquid
+   assumes), each in its own shape; placeholders are 4:5. The gap trails each image, so the loop
+   keeps it where the two copies meet. Right reverses the movement. */
+.marquee--images {
+  --marquee-image: 240px;
+  border-block: 0;
+}
+
+.marquee--image-s {
+  --marquee-image: 160px;
+}
+
+.marquee--image-l {
+  --marquee-image: 320px;
+}
+
+@media (max-width: 749px) {
+  .marquee--images {
+    --marquee-image: 150px;
+  }
+
+  .marquee--image-s {
+    --marquee-image: 100px;
+  }
+
+  .marquee--image-l {
+    --marquee-image: 200px;
+  }
+}
+
+.marquee--right .marquee__track {
+  animation-direction: reverse;
+}
+
+.marquee__image {
+  flex: none;
+  padding-inline-end: var(--grid-column-gap);
+}
+
+.marquee__link {
+  display: block;
+}
+
+.marquee__img {
+  display: block;
+  width: auto;
+  max-width: none;
+  height: var(--marquee-image);
+  background-color: var(--color-surface);
+}
+
+.marquee__image svg.marquee__img {
+  aspect-ratio: 4 / 5;
+  fill: currentColor;
+}
+
+.marquee__viewport:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: -2px;
+}
+
+.marquee__empty p {
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee--images .marquee__viewport {
+    justify-content: safe center;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .marquee--images .marquee__image[aria-hidden='true'] {
+    display: none;
+  }
 }

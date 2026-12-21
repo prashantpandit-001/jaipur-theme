@@ -1541,13 +1541,28 @@
     "marquee": {
       "name": "Scrolling text",
       "settings": {
+        "layout_style": {
+          "info": "Editorial scrolls the image blocks. Classic scrolls the text blocks."
+        },
         "speed": {
           "label": "Scroll duration"
+        },
+        "direction": {
+          "label": "Direction"
+        },
+        "image_height": {
+          "label": "Image height"
+        },
+        "pause_on_hover": {
+          "label": "Pause on hover"
         }
       },
       "blocks": {
         "item": {
           "name": "Text"
+        },
+        "image": {
+          "name": "Image"
         }
       },
       "presets": {

@@ -1,0 +1,96 @@
+{%- doc -%}
+  The Editorial track of the scrolling band (sections/marquee.liquid): images of one height in their
+  own shapes, moving in a loop with CSS only (section-marquee.css). Each track repeats the images
+  until it is wider than the widest screens, and a second copy follows it (aria-hidden), so the loop
+  never shows a gap. Only the first set of images is read and reached by keyboard; repeats are
+  hidden from assistive technology. The duration scales with the track's length, so Scroll duration
+  keeps one pace whatever the number and shape of the images. An image block without an image
+  shows a placeholder.
+
+  @param {object[]} blocks - The image blocks
+  @param {string} height - Image height: s, m or l
+  @param {number} speed - Scroll duration in seconds for a 4000px track
+  @param {boolean} [eager] - Load the first set at once (the section is near the top of the page)
+{%- enddoc -%}
+{%- liquid
+  # Image heights in px: desktop, and phones at 62.5% (section-marquee.css keeps the same values).
+  case height
+    when 's'
+      assign image_height = 160
+    when 'l'
+      assign image_height = 320
+    else
+      assign image_height = 240
+  endcase
+  assign mobile_height = image_height | times: 0.625
+
+  # The set's width at the desktop height, with a 24px gap estimate; placeholders are 4:5.
+  assign set_width = 0
+  for block in blocks
+    assign ratio = block.settings.image.aspect_ratio | default: 0.8
+    assign set_width = image_height | times: ratio | plus: 24 | plus: set_width
+  endfor
+  assign repeats = 4000.0 | divided_by: set_width | ceil | at_least: 1
+  assign duration = repeats | times: set_width | times: speed | divided_by: 4000.0 | round: 1
+
+  assign loading = 'lazy'
+  if eager
+    assign loading = 'eager'
+  endif
+-%}
+<div
+  class="marquee__viewport"
+  style="--marquee-speed: {{ duration }}s;"
+  role="region"
+  aria-label="{{ 'sections.marquee.images_label' | t }}"
+  tabindex="0"
+>
+  {%- for copy in (1..2) -%}
+    <ul class="marquee__track marquee__track--images" role="list"{% if forloop.last %} aria-hidden="true"{% endif %}>
+      {%- for repeat in (1..repeats) -%}
+        {%- liquid
+          assign shown = false
+          if forloop.parentloop.first and forloop.first
+            assign shown = true
+          endif
+        -%}
+        {%- for block in blocks -%}
+          {%- liquid
+            assign image = block.settings.image
+            assign ratio = image.aspect_ratio | default: 0.8
+            assign desktop_width = image_height | times: ratio | round
+            assign mobile_width = mobile_height | times: ratio | round
+            assign sizes = '(min-width: 750px) ' | append: desktop_width | append: 'px, ' | append: mobile_width | append: 'px'
+            assign image_loading = 'lazy'
+            if shown
+              assign image_loading = loading
+            endif
+          -%}
+          <li class="marquee__image"{% if shown %} {{ block.shopify_attributes }}{% elsif forloop.parentloop.parentloop.first %} aria-hidden="true"{% endif %}>
+            {%- if block.settings.link != blank -%}
+              <a href="{{ block.settings.link }}" class="marquee__link"{% unless shown %} tabindex="-1"{% endunless %}>
+            {%- endif -%}
+            {%- if image != blank -%}
+              {{
+                image
+                | image_url: width: 1280
+                | image_tag:
+                  widths: '160, 240, 320, 400, 480, 640, 960, 1280',
+                  sizes: sizes,
+                  loading: image_loading,
+                  alt: image.alt,
+                  class: 'marquee__img'
+              }}
+            {%- else -%}
+              {%- assign placeholder = forloop.index0 | modulo: 4 | plus: 1 | prepend: 'product-apparel-' -%}
+              {{ placeholder | placeholder_svg_tag: 'marquee__img placeholder-svg' }}
+            {%- endif -%}
+            {%- if block.settings.link != blank -%}
+              </a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      {%- endfor -%}
+    </ul>
+  {%- endfor -%}
+</div>
