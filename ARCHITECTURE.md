@@ -38,6 +38,7 @@ Art direction is driven by theme settings, not by duplicated code. Media has squ
 ## 3. JS strategy
 
 - No dependencies. Custom elements in ES modules, wired through one import map in `theme.liquid`.
+- `assets/announcement.js` (announcement bar, loaded only when it rotates or shows a timer): `announcement-rotator` (one message at a time; holds on hover, focus, hidden tab, theme editor and its pause and play button; starts paused with reduced motion) and `bar-timer` (time-left text with `aria-live="off"`, one status announcement when the countdown ends).
 - `assets/theme.js` (global, ~4 KB): `window.Theme` config, `<dialog>` helpers (`modal-opener`, `theme-dialog`), cart count live region.
 - `assets/utils.js`: `debounce`, `fetchSections` (Section Rendering API), `trapFocus` fallback, `announce`.
 - Each section loads only its own module via `<script src="…" type="module" defer>`:

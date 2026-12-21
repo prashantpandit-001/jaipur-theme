@@ -40,7 +40,7 @@
     endif
   endif
 
-  # Button: per announcement, only with a link, always in the tertiary style (text with an arrow);
+  # Button: per announcement, only with a link, always as text with an arrow;
   # bars saved with the removed primary or secondary style show it too. A rotating bar shows the
   # button of the shown message.
   assign button_count = 0
@@ -71,7 +71,7 @@
   {%- endif -%}
 
   <aside
-    class="announcement{% if rotating %} announcement--{{ direction }}{% endif %}{% if has_sides %} announcement--sides{% endif %} color-{{ ss.color_scheme }}"
+    class="announcement{% if rotating %} announcement--rotating announcement--{{ direction }}{% endif %}{% if has_sides %} announcement--sides{% endif %} color-{{ ss.color_scheme }}"
     style="--announcement-height: {{ bar_height }}px;"
     aria-label="{{ 'sections.announcement.label' | t }}"
   >
@@ -124,6 +124,29 @@
             </li>
           {%- endfor -%}
         </ul>
+      {%- endif -%}
+
+      {%- comment -%}
+        Pause and play for the rotation. The script shows it once the messages can take turns, so
+        without the script nothing shows. Its label changes with its state.
+      {%- endcomment -%}
+      {%- if rotating -%}
+        {%- liquid
+          assign pause_label = 'sections.announcement.pause' | t
+          assign play_label = 'sections.announcement.play' | t
+        -%}
+        <button
+          type="button"
+          class="announcement__toggle"
+          aria-label="{{ pause_label | escape }}"
+          data-rotation-toggle
+          data-label-pause="{{ pause_label | escape }}"
+          data-label-play="{{ play_label | escape }}"
+          hidden
+        >
+          <span class="announcement__toggle-icon announcement__toggle-icon--pause">{% render 'icon', icon: 'pause' %}</span>
+          <span class="announcement__toggle-icon announcement__toggle-icon--play">{% render 'icon', icon: 'play' %}</span>
+        </button>
       {%- endif -%}
     </{{ inner_tag }}>
   </aside>

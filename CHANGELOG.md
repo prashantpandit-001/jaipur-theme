@@ -57,6 +57,19 @@ First release.
   Variant picker style, Show description and Add to cart button style settings. Saved values of those settings are
   ignored; nothing else needs migrating.
 
+### Changed (audit fixes)
+- Announcement bar: a pause and play button when messages take turns (a 14px icon at the end of the bar with a
+  44px tap area; the bar's height and the centered message do not move). With reduced motion the messages start
+  paused and the button can still play them; turning that preference on pauses them.
+- Announcement bar timer: the time-left text is no longer a live region (`aria-live="off"`); a separate status
+  region announces once, "The countdown has ended", when the countdown ends while the page is open.
+- Announcement bar contrast checked: the text passes in every color scheme of both presets (5.89:1 or more); the
+  earlier 2.99:1 reading was a message caught halfway through its fade, so no colors changed.
+- Shop ready: the arrows have no background circle on tablets; on phones and tablets a soft halo on the icon keeps it
+  readable over photos. Every arrow keeps a 44px tap area.
+- Image zoom amount info no longer mentions the slideshow.
+- Removed the unused storefront string `accessibility.filters_updated`.
+
 ### Changed (pre-release audit)
 - Main product gallery arrows follow Theme settings, then Carousel arrows; the section's own eight arrow look settings
   were removed to stay within 40 settings.

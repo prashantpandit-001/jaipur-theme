@@ -192,7 +192,6 @@
   "accessibility": {
     "skip_to_content": "Skip to content",
     "close": "Close",
-    "filters_updated": "Filters updated",
     "variant_updated": "Product details updated",
     "pause": "Pause",
     "play": "Play",
@@ -219,6 +218,9 @@
       "free_shipping": "Free shipping on orders over {{ amount }}",
       "shop_now": "Shop now",
       "time_left": "Time left: {{ time }}",
+      "timer_ended": "The countdown has ended",
+      "pause": "Pause announcements",
+      "play": "Play announcements",
       "timer": {
         "days": "d",
         "hours": "h",

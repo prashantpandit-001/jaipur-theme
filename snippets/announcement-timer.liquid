@@ -3,8 +3,9 @@
   optional seconds to a set end, with a ":" between the units that show, in tabular numbers so
   the width never changes. The numbers are rendered from the server time and kept current by
   the script, which changes the numbers only, so the separators never disappear on a tick.
-  Screen readers skip the visible digits and get one sentence of time left from a visually
-  hidden live region, at most once a minute.
+  Screen readers skip the visible digits and read one sentence of time left from visually hidden
+  text that is not live, so it is never announced on its own. A separate live region announces
+  once, when the countdown ends while the page is open.
 
   @param {number} end - End time, seconds since 1970
   @param {number} left - Seconds left when the page was rendered (0 or less once ended)
@@ -37,5 +38,6 @@
       <span class="announcement__unit"><span data-part="seconds">{{ secs | prepend: '0' | slice: -2, 2 }}</span>{{ 'sections.announcement.timer.seconds' | t }}</span>
     {%- endif -%}
   </span>
-  <span class="visually-hidden" aria-live="polite" aria-atomic="true" data-timer-status></span>
+  <span class="visually-hidden" aria-live="off" data-timer-status></span>
+  <span class="visually-hidden" role="status" data-timer-alert></span>
 </bar-timer>

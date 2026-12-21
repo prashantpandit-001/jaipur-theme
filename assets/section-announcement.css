@@ -1,5 +1,5 @@
 /* Announcement bar: messages take turns (sliding up, or in from the left), with an optional timer
-   and a tertiary button. Height: --announcement-height (the section's Height, 10 to 40px) is a
+   a text button with an arrow, and a pause and play button when messages take turns. Height: --announcement-height (the section's Height, 10 to 40px) is a
    minimum; the bar grows to fit its text, which stays centered, so nothing is ever cut off on
    desktop or mobile. Border, case and spacing come from preset tokens. */
 .announcement {
@@ -182,7 +182,7 @@ a.announcement__message,
   justify-content: flex-end;
 }
 
-/* The button: the theme's tertiary style (text with an arrow), as tall as its text so it never
+/* The button: text with an arrow, as tall as its text so it never
    sets the bar's height; the ::before keeps a 44px tap area for every pointer. */
 .announcement__button {
   position: relative;
@@ -194,6 +194,84 @@ a.announcement__message,
   content: '';
   position: absolute;
   inset: min(0px, calc((100% - 2.75rem) / 2)) 0;
+}
+
+/* ----- Pause and play (rotating bars) -----
+   A plain icon at the end of the bar, as tall as the text so it never sets the bar's height; the
+   ::before keeps a 44px tap area. Without a timer or button the messages stay centered between
+   two equal side columns, and the icon sits at the end of the last one. */
+.announcement__toggle {
+  position: relative;
+  display: grid;
+  place-items: center;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  grid-area: toggle;
+  justify-self: end;
+}
+
+.announcement__toggle[hidden] {
+  display: none;
+}
+
+.announcement__toggle::before {
+  content: '';
+  position: absolute;
+  inset: -0.9375rem;
+}
+
+.announcement__toggle svg {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+.announcement__toggle-icon {
+  display: grid;
+}
+
+.announcement__toggle[data-paused] .announcement__toggle-icon--pause,
+.announcement__toggle:not([data-paused]) .announcement__toggle-icon--play {
+  display: none;
+}
+
+.announcement--rotating:not(.announcement--sides) .announcement__inner:has(> .announcement__toggle:not([hidden])) {
+  display: grid;
+  grid-template-columns: minmax(0.875rem, 1fr) minmax(0, 44rem) minmax(0.875rem, 1fr);
+  grid-template-areas: '. messages toggle';
+  align-items: center;
+  column-gap: 0.75rem;
+}
+
+.announcement--rotating:not(.announcement--sides) .announcement__messages {
+  grid-area: messages;
+}
+
+/* With a timer or button, the icon shares the end column with the button, which moves in to make
+   room, so the two side columns stay equal and the messages stay centered. On phones the icon
+   follows the timer and button in the wrapped row. */
+.announcement--sides .announcement__toggle {
+  grid-area: action;
+}
+
+@media (min-width: 750px) {
+  .announcement--sides .announcement__inner:has(> .announcement__toggle:not([hidden])) .announcement__actions {
+    margin-inline-end: 1.625rem;
+  }
+}
+
+/* A countdown that has just ended keeps only its visually hidden announcement. */
+.announcement__timer.is-ended {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Phones: the message on top, the timer and the button side by side below it. */
