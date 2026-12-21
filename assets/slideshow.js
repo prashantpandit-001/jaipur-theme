@@ -3,7 +3,7 @@
  * auto-rotate.
  * - The slides share one place. The shown slide (is-active) fades in over the one it replaces
  *   (is-leaving), which stays visible beneath until the change ends, so the fade never passes
- *   through the background. The fade and the slow zoom are CSS (assets/section-slideshow.css);
+ *   through the background. The fade is CSS (assets/section-slideshow.css), opacity only;
  *   data-still makes a slide appear without fading (first paint, theme editor selection).
  * - A change starts only when the incoming slide is ready: its images are loaded and decoded
  *   (lazy images are switched to eager first). After the page has loaded, and after every

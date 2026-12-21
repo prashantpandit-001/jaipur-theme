@@ -1,13 +1,13 @@
-/* Slideshow: full-width slides with square corners that crossfade over one another, each image
-   zooming slowly while it shows. Each slide places its label, heading, text and button together
+/* Slideshow: full-width slides with square corners that crossfade over one another (an opacity
+   fade only; images never scale). Each slide places its label, heading, text and button together
    at one of the banner's six positions (section-hero.css); the section aligns their lines left or
    center (blocks/_slide.liquid). Root classes
    (sections/slideshow.liquid):
    - slideshow--arrows-{sides|cursor}, slideshow--arrows-mobile (sides on phones)
    - slideshow--controls, slideshow--controls-{bottom_left|bottom_center|bottom_right}
    - is-cursor-ready (set by slideshow.js once the cursor arrow works)
-   Variables: --arrow-inset (distance from the edges), --arrow-box (button size), --zoom-time
-   (length of the slow zoom). Slide states (slideshow.js): is-active, is-leaving, data-still. */
+   Variables: --arrow-inset (distance from the edges), --arrow-box (button size). Slide states
+   (slideshow.js): is-active, is-leaving, data-still. */
 .slideshow {
   --edge: max(var(--page-margin), (100% - var(--site-width)) / 2);
   --controls-inset: 1.25rem;
@@ -97,17 +97,9 @@
   .slideshow .slideshow__slide.is-active:not([data-still]) {
     animation: slide-fade var(--slide-time) var(--slide-ease) both;
   }
-
-  /* Slow zoom from 1 to the Image zoom amount (--image-zoom, 1.08 by default; 1 with Motion
-     None) while the slide shows. The leaving slide keeps the same animation,
-     so it never snaps back while it fades out. */
-  .slideshow .slideshow__slide:is(.is-active, .is-leaving) .hero__media :is(img, .hero__video, .placeholder-svg),
-  .slideshow__track:not(:has(.is-active)) > :first-child .hero__media :is(img, .hero__video, .placeholder-svg) {
-    animation: slide-zoom var(--zoom-time) cubic-bezier(0.33, 0, 0.67, 1) both;
-  }
 }
 
-/* Reduced motion: the slide changes at once, without zoom (base.css stops every animation). */
+/* Reduced motion: the slide changes at once, without the fade (base.css stops every animation). */
 @media (prefers-reduced-motion: reduce) {
   .slideshow {
     --slide-time: 0s;
@@ -117,16 +109,6 @@
 @keyframes slide-fade {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes slide-zoom {
-  from {
-    transform: scale(1);
-  }
-
-  to {
-    transform: scale(var(--image-zoom, 1));
   }
 }
 
