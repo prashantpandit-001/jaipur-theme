@@ -356,6 +356,195 @@
   grid-auto-columns: 100%;
 }
 
+/* ---------- Editorial layout ----------
+   Phones: one image per view, native swipe with snapping, dots under it (at most seven, around
+   the shown image; media-viewer.js moves the window). From 768px: two images per view, or two by
+   two with gallery--rows-2, a thumbnail row and the arrows with the page counter under it.
+   Every frame has the same shape (--slide-ratio), so nothing jumps, and is never taller than the
+   screen. gallery--contain (Adapt to image) shows each image whole and never larger than its
+   file; gallery--cover crops to fill. --gallery-per-page tells the script how many images a page
+   holds. */
+.gallery--editorial {
+  --gallery-per-page: 1;
+  --slide-max: calc(100dvh - var(--header-height, 0px) - 4rem);
+}
+
+.gallery--editorial .gallery__media {
+  aspect-ratio: var(--slide-ratio, 4 / 5);
+  max-block-size: var(--slide-max);
+  margin-inline: auto;
+}
+
+.gallery--contain .gallery__media {
+  background: none;
+}
+
+.gallery--contain .gallery__media > img {
+  position: absolute;
+  inset: 0;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: min(100%, var(--media-max, 100%));
+  max-block-size: 100%;
+  margin: auto;
+  object-fit: contain;
+}
+
+.gallery__dot.is-out {
+  display: none;
+}
+
+.gallery__dots-count {
+  align-self: center;
+  margin: 0;
+  margin-inline-start: 0.5rem;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.gallery__bar {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  min-inline-size: 0;
+}
+
+.gallery__bar .gallery__thumbs {
+  flex: 1;
+  order: 0;
+  min-inline-size: 0;
+}
+
+.gallery__nav {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.gallery__pages {
+  min-inline-size: 5ch;
+  margin: 0;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The active thumbnail: a 1px line, 56% of its width, centered under it (as in Shop ready). */
+.gallery--editorial .gallery__thumbs > li {
+  position: relative;
+  padding-block-end: 0.75rem;
+}
+
+.gallery--editorial .gallery__thumbs > li::after {
+  content: '';
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 22%;
+  inline-size: 56%;
+  block-size: 1px;
+  background-color: currentColor;
+  opacity: 0;
+}
+
+.gallery--editorial .gallery__thumbs > li:has(> [aria-current='true'])::after {
+  opacity: 1;
+}
+
+.gallery--editorial .gallery__thumb,
+.gallery--editorial .gallery__thumb[aria-current='true'] {
+  opacity: 1;
+  box-shadow: none;
+}
+
+@media (max-width: 767px) {
+  .gallery--editorial .gallery__bar {
+    display: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .gallery--editorial {
+    --gallery-per-page: 2;
+  }
+
+  .gallery--editorial .gallery__track {
+    grid-auto-columns: calc((100% - 0.75rem) / 2);
+  }
+
+  /* A frame narrowed by the screen height leans toward its page partner, so the two keep the
+     12px gap and the pair stays centered. */
+  .gallery--rows-1 .gallery__slide:nth-child(2n + 1 of :not([hidden])) .gallery__media,
+  .gallery--rows-2 .gallery__slide:nth-child(4n + 1 of :not([hidden])) .gallery__media,
+  .gallery--rows-2 .gallery__slide:nth-child(4n + 3 of :not([hidden])) .gallery__media {
+    margin-inline: auto 0;
+  }
+
+  .gallery--rows-1 .gallery__slide:nth-child(2n of :not([hidden])) .gallery__media,
+  .gallery--rows-2 .gallery__slide:nth-child(4n + 2 of :not([hidden])) .gallery__media,
+  .gallery--rows-2 .gallery__slide:nth-child(4n of :not([hidden])) .gallery__media {
+    margin-inline: 0 auto;
+  }
+
+  /* One image (or one left by the color filter) takes the whole column, centered. */
+  .gallery--editorial .gallery__track:not(:has(> :not([hidden]) ~ :not([hidden]))) {
+    grid-auto-columns: 100%;
+  }
+
+  .gallery--editorial .gallery__track:not(:has(> :not([hidden]) ~ :not([hidden]))) .gallery__media {
+    margin-inline: auto;
+  }
+
+  /* Snap to page starts only, so a trackpad swipe never stops between two pages. */
+  .gallery--editorial .gallery__slide {
+    scroll-snap-align: none;
+  }
+
+  .gallery--rows-1 .gallery__slide:nth-child(2n + 1 of :not([hidden])) {
+    scroll-snap-align: start;
+  }
+
+  /* Two rows: images fill each page row by row (1 2 / 3 4), then the next page. */
+  .gallery--editorial.gallery--rows-2 {
+    --gallery-per-page: 4;
+    --slide-max: calc((100dvh - var(--header-height, 0px) - 4.75rem) / 2);
+  }
+
+  .gallery--rows-2 .gallery__track {
+    grid-template-rows: repeat(2, auto);
+    grid-auto-flow: column dense;
+  }
+
+  .gallery--rows-2 .gallery__slide {
+    grid-row: 1;
+  }
+
+  .gallery--rows-2 .gallery__slide:nth-child(4n + 3 of :not([hidden])),
+  .gallery--rows-2 .gallery__slide:nth-child(4n + 4 of :not([hidden])) {
+    grid-row: 2;
+  }
+
+  .gallery--rows-2 .gallery__slide:nth-child(4n + 1 of :not([hidden])) {
+    scroll-snap-align: start;
+  }
+
+  .gallery--editorial .gallery__dots {
+    display: none;
+  }
+
+  /* The phone dots hide the thumbnails below 990px in the other layouts; not here. */
+  .gallery--editorial.gallery--dots .gallery__thumbs {
+    display: grid;
+  }
+}
+
+/* Without JavaScript the track still scrolls; the controls that need the script hide. */
+@media (scripting: none) {
+  .gallery--editorial .gallery__dots,
+  .gallery--editorial .gallery__nav {
+    display: none;
+  }
+}
+
 /* Deferred video and 3D */
 .product-media__deferred {
   position: absolute;

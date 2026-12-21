@@ -1,0 +1,31 @@
+{%- doc -%}
+  Content of a collapsible row or drawer row: custom text, the product description, a page, or a
+  product metafield (falls back to the custom text). Outputs nothing when every source is empty,
+  so the block can hide. See snippets/metafield-content.liquid for the metafield formats.
+
+  @param {object} settings - The row block's settings: source, content, page, metafield
+  @param {product} product - The product
+{%- enddoc -%}
+{%- liquid
+  case settings.source
+    when 'description'
+      assign content = product.description
+    when 'page'
+      assign content = settings.page.content
+    when 'metafield'
+      assign key_parts = settings.metafield | strip | split: '.'
+      if key_parts.size == 2
+        assign namespace = key_parts.first
+        assign key = key_parts.last
+        capture content
+          render 'metafield-content', metafield: product.metafields[namespace][key]
+        endcapture
+      endif
+      if content == blank
+        assign content = settings.content
+      endif
+    else
+      assign content = settings.content
+  endcase
+  echo content
+-%}

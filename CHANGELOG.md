@@ -24,7 +24,18 @@ First release.
 - Header with mega menu blocks, predictive search and a cart drawer or cart page.
 - Newsletter pop-up, back to top button, color schemes and right-to-left language support.
 
+### Added (product page)
+- Main product Layout style: Classic (unchanged) or Editorial: a slider of two images side by side (or two by two),
+  thumbnails and arrows with a page counter, sticky details, and the description and rows under them at 50/50; one
+  image per view with dots on phones. Settings: Image rows, Image ratio (Adapt to image, Portrait 3:4, Portrait 2:3,
+  Square) and Show thumbnails.
+- Main product Section width: Page width or Full width with Side padding (0 to 80px).
+- Drawer row block: a collapsible row that opens its content in a drawer from the side.
+- Presets: Jaipur uses Classic with Page width; Udaipur uses Editorial with Full width, 1 image row, Adapt to image.
+
 ### Changed (pre-release audit)
+- Main product gallery arrows follow Theme settings, then Carousel arrows; the section's own eight arrow look settings
+  were removed to stay within 40 settings.
 - Reverted the mobile pagination dots work (Shop ready phone dots and swipe, and the shared
   `--pagination-dot-gap` token): the Shop ready phone strip and arrows and the earlier dot gaps are back.
 - Removed an unused announcement bar setting, unused import map entries, unused script strings

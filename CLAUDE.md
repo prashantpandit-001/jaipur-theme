@@ -37,6 +37,8 @@ These rules apply to every change in this repository. Read them before editing.
   `snippets/css-variables.liquid`. Sections with text expose heading size (S/M/L/XL),
   text size (S/M/L), alignment and heading tag. Exception (owner decision 2026-12-22): Shop ready has no
   text size setting; its product and tab text is fixed at `text-m`.
+- Section settings: Theme Check allows at most 40 per section (`ExcessiveSettingsCount`). Main product has 37; its
+  gallery arrows follow Theme settings, then Carousel arrows (owner decision 2026-12-22).
 
 ## Research material
 - `reference/` holds private market research. It is git-ignored and Shopify-ignored.
@@ -55,11 +57,14 @@ These rules apply to every change in this repository. Read them before editing.
 - Naming (set by the originality audits of 2026-12-08 and 2026-12-12; keep it): custom elements use our own names
   (`buy-form`, `option-picker`, `media-viewer`, `cart-panel`, `cart-lines`, `slide-rail`,
   `search-suggestions`, `quantity-stepper`, `collection-tabs`, `poster-media`, `recommended-products`, `viewed-products`,
-  `shop-card`, `ambient-video`, `video-stage`, `faq-accordion`, `form-guard`, `page-top`, `signup-dialog`, `shop-ready`);
+  `shop-card`, `ambient-video`, `video-stage`, `faq-accordion`, `form-guard`, `page-top`, `signup-dialog`, `shop-ready`,
+  `product-editorial`);
   storefront events use the `theme:` namespace (`theme:cart-add`, `theme:cart-updated`,
   `theme:cart-open`, `theme:cart-close`, `theme:cart-refresh`, `theme:variant-change`);
   asset and snippet files follow the element names (`buy-form.js`, `option-picker.js`, `media-viewer.js`,
-  `poster-media.js`, `quantity-stepper.js`, `search-suggestions.js`, `viewed-products.js`, `shop-ready.js`, `shop-ready-product.liquid`, `shop-card.liquid`);
+  `poster-media.js`, `quantity-stepper.js`, `search-suggestions.js`, `viewed-products.js`, `shop-ready.js`, `shop-ready-product.liquid`, `shop-card.liquid`, `product-editorial.js`);
+  product gallery parts live in `gallery-frame.liquid` with `gallery-pager.liquid`, `gallery-dots.liquid` and `gallery-shape.liquid`;
+  collapsible and drawer rows share `product-row-content.liquid`; drawers reuse `<dialog class="drawer">` and theme.js;
   arrow icons come from the existing `snippets/icon-arrow-chevron.liquid` and `snippets/icon-arrow-long.liquid`
   (24 x 24, 1.5px stroke in currentColor; rotate them with CSS for other directions);
   swatches always come from `snippets/swatch.liquid` and `.swatch` in base.css, shaped by the Swatch style theme setting;

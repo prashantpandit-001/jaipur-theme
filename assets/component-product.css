@@ -780,6 +780,42 @@
   }
 }
 
+/* Drawer row (blocks/_product-drawer-row.liquid): a button with the collapsible row's summary look
+   and a chevron at its end that opens a drawer. Without JavaScript the content shows below. */
+.product-drawer-row__open {
+  inline-size: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.product-drawer-row__chevron {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.product-drawer-row__chevron svg {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+[dir='rtl'] .product-drawer-row__chevron svg {
+  transform: scaleX(-1);
+}
+
+@media (scripting: none) {
+  .product-drawer-row__chevron {
+    display: none;
+  }
+}
+
 /* Description */
 .product-description > :first-child {
   margin-block-start: 0;

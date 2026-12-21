@@ -150,3 +150,20 @@ document.addEventListener('shopify:block:select', (event) => {
   const row = target?.matches('details.accordion') ? target : target?.querySelector(':scope > details.accordion');
   if (row instanceof HTMLDetailsElement) row.open = true;
 });
+
+// Theme editor: a selected drawer row opens its drawer, and closes it again when deselected.
+/** @param {Event} event */
+const drawerRowOf = (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const button = target?.querySelector('.product-drawer-row__open');
+  return button instanceof HTMLElement ? button : null;
+};
+document.addEventListener('shopify:block:select', (event) => {
+  const button = drawerRowOf(event);
+  if (button) openDialog(button.dataset.dialogOpen || '', button);
+});
+document.addEventListener('shopify:block:deselect', (event) => {
+  const button = drawerRowOf(event);
+  const dialog = button ? document.getElementById(button.dataset.dialogOpen || '') : null;
+  if (dialog instanceof HTMLDialogElement) closeDialog(dialog);
+});

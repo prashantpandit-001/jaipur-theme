@@ -121,6 +121,12 @@
         "share"
       ],
       "settings": {
+        "layout_style": "editorial",
+        "section_width": "full",
+        "full_width_padding": 24,
+        "image_rows": "1",
+        "image_ratio": "adapt",
+        "show_thumbnails": true,
         "gallery_layout": "stacked",
         "media_ratio": "portrait",
         "media_width": "large",

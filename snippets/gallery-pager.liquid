@@ -1,0 +1,36 @@
+{%- doc -%}
+  Editorial gallery bar under the slider (snippets/gallery-frame.liquid): the thumbnail row, then
+  the previous and next arrows around a "1 / 6" page counter. The arrows have no background (the
+  arrow-button defaults: icon only) and the theme's arrow icon. The status line tells screen
+  readers the page after a change; it starts empty, so nothing is read on load. media-viewer.js
+  runs it.
+
+  @param {number} media_count - Media of the product; nothing renders below two
+  @param {string} track_id - Id of the slide list the arrows control
+  @param {number} visible_count - Media shown now (after the color filter)
+  @param {number} per_page - Images per page from 768px (2, or 4 with two rows); the script counts
+    again per screen size, as phones show one per view
+  @param {string} [thumbs] - Thumbnail list markup
+  @param {boolean} [show_thumbs] - Show the thumbnail list
+  @param {string} [arrow_style] - 'long' or 'chevron' (Theme settings, Carousel arrows)
+{%- enddoc -%}
+{%- liquid
+  assign page_count = visible_count | plus: per_page | minus: 1 | divided_by: per_page
+  assign prev_attributes = 'data-gallery-prev disabled aria-controls="' | append: track_id | append: '"'
+  assign next_attributes = 'data-gallery-next aria-controls="' | append: track_id | append: '"'
+-%}
+{%- if media_count > 1 -%}
+<div class="gallery__bar">
+  {%- if show_thumbs -%}
+    {{- thumbs -}}
+  {%- endif -%}
+  <div class="gallery__nav"{% if page_count < 2 %} hidden{% endif %}>
+    {% render 'arrow-button', direction: 'prev', icon: arrow_style, attributes: prev_attributes %}
+    <p class="gallery__pages caption">
+      <span aria-hidden="true"><span data-gallery-page>1</span> / <span data-gallery-pages>{{ page_count }}</span></span>
+      <span class="visually-hidden" aria-live="polite" aria-atomic="true" data-gallery-status></span>
+    </p>
+    {% render 'arrow-button', direction: 'next', icon: arrow_style, attributes: next_attributes %}
+  </div>
+</div>
+{%- endif -%}

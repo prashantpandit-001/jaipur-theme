@@ -1,0 +1,17 @@
+{%- doc -%}
+  Frame shape of the editorial product gallery (snippets/gallery-frame.liquid), output as
+  "<aspect ratio>,<fit>": every slide has the same frame, so nothing jumps. Adapt to image (and
+  unknown values) keeps each image whole inside a 4:5 frame; the other ratios crop to fill it.
+
+  @param {string} ratio - adapt, portrait_3_4, portrait_2_3 or square
+{%- enddoc -%}
+{%- case ratio -%}
+  {%- when 'portrait_3_4' -%}
+    3 / 4,cover
+  {%- when 'portrait_2_3' -%}
+    2 / 3,cover
+  {%- when 'square' -%}
+    1 / 1,cover
+  {%- else -%}
+    4 / 5,contain
+{%- endcase -%}

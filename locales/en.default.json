@@ -403,7 +403,8 @@
         "play_video": "Play video",
         "view_model": "View in 3D",
         "view_in_space": "View in your space",
-        "show_all": "Show all {{ count }} images"
+        "show_all": "Show all {{ count }} images",
+        "page_status": "Slide {{ index }} of {{ count }}"
       },
       "volume_pricing": {
         "title": "Volume pricing available",
@@ -433,7 +434,8 @@
       },
       "sticky_bar": "Buy {{ title }}",
       "select_options": "Select options",
-      "sku": "SKU: {{ sku }}"
+      "sku": "SKU: {{ sku }}",
+      "description_label": "Description"
     },
     "badges": {
       "sale": "Sale",

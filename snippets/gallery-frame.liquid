@@ -3,6 +3,9 @@
   - rail: the main image with thumbnails on its left, right or below (desktop); below on mobile
   - stacked: every image in one or two columns on desktop, a swipe gallery on mobile
   - swipe: compact swipe gallery (quick view)
+  - editorial: a slider of two images side by side (or two by two with editorial_rows 2) from
+    768px, one image per view on phones; previous and next arrows with a "1 / 6" page counter and
+    a thumbnail row under it (desktop and tablet), dots on phones. See media-viewer.js.
   On mobile, dots can replace the thumbnails (rail) or the counter (stacked). A rail without
   thumbnails shows dots on every screen size, so every image stays reachable.
 
@@ -20,7 +23,9 @@
   @param {string} [layout] - rail, stacked or swipe. Default rail.
   @param {boolean} [priority] - Load the first image as the LCP image
   @param {boolean} [lightbox] - Allow opening media full screen. Default true.
-  @param {string} [ratio] - portrait, square or adapt. Default portrait.
+  @param {string} [ratio] - portrait, square or adapt. Default portrait. Editorial: adapt (whole images
+    in a 4:5 frame), portrait_3_4, portrait_2_3 or square (cropped to fill).
+  @param {string} [editorial_rows] - Editorial layout: '1' or '2' rows of images per slide. Default 1.
   @param {string} [thumb_position] - Rail layout: left, right or below. Default left.
   @param {string} [columns] - Stacked layout: '1' or '2' columns on desktop. Default 1.
   @param {boolean} [mobile_dots] - Dots in place of the thumbnails or counter on mobile
@@ -32,33 +37,69 @@
   @param {boolean} [arrows] - Previous and next arrows on the main image (rail layout, and the mobile swipe gallery)
   @param {string} [color_names] - Comma-separated option names that count as color; empty turns the color filter off
   @param {boolean} [show_shared] - With the color filter, also show media that belongs to no color
-  @param {object} [settings] - Section settings: arrow_style, arrow_button_style, arrow_shape, arrow_size, arrows_on_hover, gallery_loop, lightbox_background, lightbox_thumbnails, lightbox_expand_button
+  @param {object} [settings] - Section settings: arrows_on_hover, gallery_loop, lightbox_background, lightbox_thumbnails, lightbox_expand_button, and the arrow look unless arrow_settings is given
+  @param {object} [arrow_settings] - Settings with the arrow look (arrow_style, arrow_button_style, arrow_shape, arrow_size and colors). Default: settings.
 {%- enddoc -%}
 {%- liquid
   assign layout = layout | default: 'rail'
   assign ratio = ratio | default: 'portrait'
+  assign requested_ratio = ratio
   unless ratio == 'square' or ratio == 'adapt'
     assign ratio = 'portrait'
   endunless
   unless thumb_position == 'right' or thumb_position == 'below'
     assign thumb_position = 'left'
   endunless
+  assign thumb_layout = layout
+  # Editorial: one frame shape for every slide (snippets/gallery-shape.liquid); 1 or 2 rows.
+  assign editorial = false
+  if layout == 'editorial'
+    assign editorial = true
+    capture shape
+      render 'gallery-shape', ratio: requested_ratio
+    endcapture
+    assign shape = shape | strip | split: ','
+    assign editorial_ratio = shape.first
+    assign editorial_fit = shape.last
+    assign rows = editorial_rows | default: '1' | append: '' | strip
+    assign editorial_rows = 1
+    if rows == '2'
+      assign editorial_rows = 2
+    endif
+    assign ratio = 'editorial'
+    assign thumb_layout = 'rail'
+    assign thumb_position = 'editorial'
+    assign per_page = 2 | times: editorial_rows
+    assign editorial_class = ' gallery--rows-' | append: editorial_rows | append: ' gallery--' | append: editorial_fit
+    assign editorial_style = ' --slide-ratio: ' | append: editorial_ratio | append: ';'
+    capture editorial_attributes
+      echo 'role="region" aria-roledescription="'
+      echo 'accessibility.carousel' | t | escape
+      echo '" aria-label="'
+      echo 'products.product.media.gallery' | t: title: product.title
+      echo '" data-page-label="'
+      echo 'products.product.media.page_status' | t: index: '[index]', count: '[count]'
+      echo '"'
+    endcapture
+  endif
+  assign arrow_settings = arrow_settings | default: settings
   assign column_count = 1
   if columns == '2' and layout == 'stacked'
     assign column_count = 2
   endif
   assign width = width | default: 60
   assign show_thumbs = true
-  if thumbnails == false or layout != 'rail' or product.media.size < 2
+  if thumbnails == false or thumb_layout != 'rail' or product.media.size < 2
     assign show_thumbs = false
   endif
   assign thumbs_visible = thumbs_visible | default: 0 | at_least: 0 | at_most: 8
   if thumbs_visible < 3
     assign thumbs_visible = 0
   endif
-  # Dots when asked for on mobile, and on every screen for a rail without thumbnails.
+  # Dots when asked for on mobile, on every screen for a rail without thumbnails, and on phones in
+  # the editorial layout (at most seven at a time there).
   assign dots = false
-  if mobile_dots or layout == 'rail' and show_thumbs == false
+  if mobile_dots or editorial or layout == 'rail' and show_thumbs == false
     assign dots = true
   endif
   if lightbox == false
@@ -173,16 +214,20 @@
   case layout
     when 'swipe'
       assign sizes = '(min-width: 750px) 40vw, 90vw'
+    when 'editorial'
+      assign sizes = '(min-width: 1200px) 31vw, (min-width: 768px) 50vw, 100vw'
     else
       assign sizes = '(min-width: 990px) ' | append: desktop_vw | append: 'vw, 100vw'
   endcase
 -%}
 {%- capture gallery_style -%}
   {%- if show_thumbs and thumbs_visible > 0 %} --thumbs-visible: {{ thumbs_visible }};{% if ratio == 'square' %} --thumb-ratio: 1;{% endif %}{% endif -%}
-  {%- if show_arrows %}{% render 'arrow-button-style', settings: settings %}{% endif -%}
+  {%- if show_arrows or editorial %}{% render 'arrow-button-style', settings: arrow_settings %}{% endif -%}
+  {{- editorial_style -}}
 {%- endcapture -%}
 <media-viewer
-  class="gallery gallery--{{ layout }}{% if show_thumbs %} gallery--thumbs-{{ thumb_position }}{% endif %}{% if column_count == 2 %} gallery--columns-2{% endif %}{% if dots and product.media.size > 1 %} gallery--dots{% unless show_thumbs or layout != 'rail' %} gallery--dots-always{% endunless %}{% endif %}{% if show_arrows and settings.arrows_on_hover %} gallery--arrows-hover{% endif %}{% if stack_limit > 0 %} gallery--limit-{{ stack_limit }}{% endif %}"
+  class="gallery gallery--{{ layout }}{% if show_thumbs %} gallery--thumbs-{{ thumb_position }}{% endif %}{% if column_count == 2 %} gallery--columns-2{% endif %}{% if dots and product.media.size > 1 %} gallery--dots{% unless show_thumbs or layout != 'rail' %} gallery--dots-always{% endunless %}{% endif %}{% if show_arrows and settings.arrows_on_hover %} gallery--arrows-hover{% endif %}{% if stack_limit > 0 %} gallery--limit-{{ stack_limit }}{% endif %}{{ editorial_class }}"
+  {{ editorial_attributes }}
   {% if gallery_style != blank %}style="{{ gallery_style | strip }}"{% endif %}
   {% if zoom > 1 %}data-zoom-level="{{ zoom }}"{% endif %}
   {% if loop %}data-loop{% endif %}
@@ -276,7 +321,7 @@
           >
             <div
               class="gallery__media media ratio-{{ ratio }}"
-              {% if ratio == 'adapt' %}style="--ratio: {{ media.aspect_ratio | default: 0.8 }};"{% endif %}
+              {% if ratio == 'adapt' %}style="--ratio: {{ media.aspect_ratio | default: 0.8 }};"{% else %}style="--media-max: {{ media.preview_image.width | default: 2048 }}px;"{% endif %}
             >
               {% render 'product-media', media: media, sizes: sizes, priority: is_priority, label: media_label %}
             </div>
@@ -316,10 +361,13 @@
       {%- endfor -%}
     {%- endfor -%}
 
-    {%- if show_thumbs and product.media.size > 1 -%}
+    {%- capture thumbs_list -%}
       <ul class="gallery__thumbs{% if thumbs_visible > 0 %} gallery__thumbs--count{% endif %}" role="list" data-thumbs aria-label="{{ 'products.product.media.thumbnails' | t }}"{% if visible_count < 2 %} hidden{% endif %}>
         {{- thumbs_html -}}
       </ul>
+    {%- endcapture -%}
+    {%- if show_thumbs and editorial == false -%}
+      {{ thumbs_list }}
     {%- endif -%}
 
     <div class="gallery__viewport">
@@ -342,8 +390,8 @@
           assign next_attributes = 'data-gallery-next aria-controls="' | append: track_id | append: '"'
         -%}
         <div class="gallery__arrows">
-          {% render 'arrow-button', direction: 'prev', settings: settings, icon: settings.arrow_style, attributes: prev_attributes %}
-          {% render 'arrow-button', direction: 'next', settings: settings, icon: settings.arrow_style, attributes: next_attributes %}
+          {% render 'arrow-button', direction: 'prev', settings: arrow_settings, icon: arrow_settings.arrow_style, attributes: prev_attributes %}
+          {% render 'arrow-button', direction: 'next', settings: arrow_settings, icon: arrow_settings.arrow_style, attributes: next_attributes %}
         </div>
       {%- endif -%}
 
@@ -375,20 +423,20 @@
       </button>
     {%- endif -%}
 
+    {%- if editorial -%}
+      {% render 'gallery-pager',
+        media_count: product.media.size,
+        track_id: track_id,
+        visible_count: visible_count,
+        per_page: per_page,
+        thumbs: thumbs_list,
+        show_thumbs: show_thumbs,
+        arrow_style: arrow_settings.arrow_style
+      %}
+    {%- endif -%}
+
     {%- if dots and product.media.size > 1 -%}
-      <div class="gallery__dots"{% if visible_count < 2 %} hidden{% endif %}>
-        {%- for media in product.media -%}
-          <button
-            type="button"
-            class="gallery__dot"
-            data-thumb="{{ forloop.index0 }}"
-            aria-controls="{{ track_id }}"
-            aria-label="{{ 'products.product.media.show_item' | t: index: forloop.index, count: visible_count }}"
-            {% if forloop.first %}aria-current="true"{% endif %}
-            {% if forloop.index > visible_count %}hidden{% endif %}
-          ></button>
-        {%- endfor -%}
-      </div>
+      {% render 'gallery-dots', product: product, track_id: track_id, visible_count: visible_count, window: editorial %}
     {%- endif -%}
 
     {%- if use_lightbox -%}

@@ -18,6 +18,11 @@
  * - Stacked with a limit (data-stack-limit): the CSS shows the first images on desktop and the
  *   "Show all" button ([data-gallery-more]) reveals the rest in place
  * - Pauses videos that scroll out of view
+ * - Editorial layout (gallery--editorial): the track shows pages of --gallery-per-page images (CSS:
+ *   one on phones, two or four from 768px). Arrows, thumbnails, dots and the arrow keys change the
+ *   page at once, with no animation; swipes and trackpads scroll natively and the page follows the
+ *   scroll position. The "1 / 6" counter, the arrows' ends and a polite status line follow the page;
+ *   at most seven dots show, around the shown image. Color changes apply without the fade.
  * Video and 3D models are handled by <poster-media>.
  */
 import '@theme/poster-media';
@@ -30,6 +35,7 @@ class MediaViewer extends HTMLElement {
     if (!this.track) return;
     this.abort = new AbortController();
     const { signal } = this.abort;
+    this.editorial = this.classList.contains('gallery--editorial');
 
     this.querySelectorAll('[data-thumb]').forEach((thumb) => {
       thumb.addEventListener('click', () => this.goTo(Number(thumb.getAttribute('data-thumb'))), { signal });
@@ -78,13 +84,26 @@ class MediaViewer extends HTMLElement {
       (entries) => {
         entries.forEach((entry) => {
           // A slide on its way out still "intersects"; only one mostly in view becomes active.
-          if (entry.intersectionRatio >= 0.6) this.setActive(Number(entry.target.getAttribute('data-index')));
-          else entry.target.querySelectorAll('video').forEach((video) => video.pause());
+          // Editorial pages hold several slides; their page follows the scroll position instead.
+          if (entry.intersectionRatio >= 0.6) {
+            if (!this.editorial) this.setActive(Number(entry.target.getAttribute('data-index')));
+          } else entry.target.querySelectorAll('video').forEach((video) => video.pause());
         });
       },
       { threshold: 0.6 }
     );
     this.allSlides.forEach((slide) => this.observer?.observe(slide));
+
+    if (this.editorial) {
+      let pending = 0;
+      this.track.addEventListener('scroll', () => {
+        cancelAnimationFrame(pending);
+        pending = requestAnimationFrame(() => this.syncPage());
+      }, { passive: true, signal });
+      // Also runs once at the start: the page count depends on the screen size.
+      this.pager = new ResizeObserver(() => this.syncPage(true));
+      this.pager.observe(this.track);
+    }
   }
 
   /** Registers 3D models with Shopify XR so "View in your space" works on AR-capable devices. */
@@ -114,6 +133,7 @@ class MediaViewer extends HTMLElement {
     this.abort?.abort();
     this.observer?.disconnect();
     this.resizer?.disconnect();
+    this.pager?.disconnect();
   }
 
   /** Shows every stacked image and moves focus to the first one that was hidden, without a scroll. */
@@ -132,6 +152,10 @@ class MediaViewer extends HTMLElement {
   step(delta) {
     const count = this.slides.length;
     if (!count) return;
+    if (this.editorial) {
+      this.goToPage(this.pageOf(this.activeIndex ?? 0) + delta);
+      return;
+    }
     let index = (this.activeIndex ?? 0) + delta;
     if (this.loop) index = (index + count) % count;
     this.goTo(Math.max(0, Math.min(count - 1, index)));
@@ -217,6 +241,10 @@ class MediaViewer extends HTMLElement {
   goTo(index) {
     const slide = this.slides.find((element) => Number(element.getAttribute('data-index')) === index);
     if (!slide || !this.track) return;
+    if (this.editorial) {
+      this.goToPage(this.pageOf(index), index);
+      return;
+    }
     const behavior = prefersReducedMotion() ? 'auto' : 'smooth';
     if (this.isSwipe) {
       const offset = slide.getBoundingClientRect().left - this.track.getBoundingClientRect().left;
@@ -263,7 +291,7 @@ class MediaViewer extends HTMLElement {
   showMedia(mediaId) {
     const slide = this.slides.find((element) => element.dataset.mediaId === mediaId);
     if (!slide) return;
-    if (this.isSwipe) {
+    if (this.isSwipe || this.editorial) {
       this.goTo(Number(slide.dataset.index));
     } else if (slide !== this.slides[0]) {
       const order = this.allSlides.map((element) => element.dataset.mediaId || '');
@@ -273,7 +301,7 @@ class MediaViewer extends HTMLElement {
 
   /** Runs a change of the shown media behind a short fade. @param {() => void} change */
   fade(change) {
-    if (prefersReducedMotion()) {
+    if (prefersReducedMotion() || this.editorial) {
       change();
       return;
     }
@@ -344,6 +372,7 @@ class MediaViewer extends HTMLElement {
     this.track.scrollTo({ left: 0, behavior: 'auto' });
     this.thumbs?.scrollTo({ left: 0, top: 0, behavior: 'auto' });
     this.setActive(0);
+    if (this.editorial) this.syncPage(true);
     this.updateHints();
     window.scrollTo({ top: scroll, behavior: 'auto' });
   }
@@ -360,7 +389,8 @@ class MediaViewer extends HTMLElement {
         if (this.thumbs?.contains(thumb) && this.thumbs.offsetParent) this.revealThumb(thumb);
       }
     });
-    if (this.prev && this.next && !this.loop) {
+    if (this.editorial) this.updatePager(index);
+    else if (this.prev && this.next && !this.loop) {
       const focused = document.activeElement;
       this.prev.disabled = index <= 0;
       this.next.disabled = index >= this.slides.length - 1;
@@ -370,6 +400,89 @@ class MediaViewer extends HTMLElement {
     }
     const counter = this.querySelector('[data-gallery-current]');
     if (counter) counter.textContent = String(index + 1);
+  }
+
+  /* ---------- Editorial pages ---------- */
+
+  /** Images per page at the current screen size. */
+  get perPage() {
+    return Math.max(1, Number(getComputedStyle(this).getPropertyValue('--gallery-per-page')) || 1);
+  }
+
+  get pageCount() {
+    return Math.max(1, Math.ceil(this.slides.length / this.perPage));
+  }
+
+  /** @param {number} index */
+  pageOf(index) {
+    return Math.floor(Math.max(0, index) / this.perPage);
+  }
+
+  /**
+   * Shows a page at once. The active image becomes the page's first, or the given one.
+   * @param {number} page
+   * @param {number} [index]
+   */
+  goToPage(page, index) {
+    const track = this.track;
+    if (!track) return;
+    const target = Math.max(0, Math.min(this.pageCount - 1, page));
+    const first = this.slides[target * this.perPage];
+    if (!first) return;
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    const box = track.getBoundingClientRect();
+    const item = first.getBoundingClientRect();
+    track.scrollBy({ left: rtl ? item.right - box.right : item.left - box.left, behavior: 'auto' });
+    this.setActive(index ?? target * this.perPage);
+  }
+
+  /** The page follows the scroll position (swipes, trackpads, resizes). @param {boolean} [force] */
+  syncPage(force = false) {
+    const track = this.track;
+    if (!track) return;
+    const pages = this.pageCount;
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    const position = Math.abs(track.scrollLeft);
+    const room = track.scrollWidth - track.clientWidth;
+    // A last page with fewer images cannot scroll all the way to its start.
+    const page = room > 1 && position >= room - 1 ? pages - 1 : Math.min(pages - 1, Math.round(position / (track.clientWidth + gap)));
+    const index = this.activeIndex ?? 0;
+    if (this.pageOf(index) !== page) this.setActive(page * this.perPage);
+    else if (force) this.updatePager(index);
+  }
+
+  /** Counter, arrow ends, status line and the dot window for the shown image. @param {number} index */
+  updatePager(index) {
+    const page = this.pageOf(index);
+    const pages = this.pageCount;
+    if (this.prev && this.next) {
+      const focused = document.activeElement;
+      this.prev.disabled = page <= 0;
+      this.next.disabled = page >= pages - 1;
+      if (focused === this.prev && this.prev.disabled) this.next.focus();
+      if (focused === this.next && this.next.disabled) this.prev.focus();
+    }
+    const nav = /** @type {HTMLElement | null} */ (this.querySelector('.gallery__nav'));
+    if (nav) nav.hidden = pages < 2;
+    const current = this.querySelector('[data-gallery-page]');
+    const total = this.querySelector('[data-gallery-pages]');
+    const changed = !!current && current.textContent !== String(page + 1);
+    if (current) current.textContent = String(page + 1);
+    if (total) total.textContent = String(pages);
+    const status = this.querySelector('[data-gallery-status]');
+    if (status && changed) {
+      status.textContent = (this.dataset.pageLabel || '').replace('[index]', String(page + 1)).replace('[count]', String(pages));
+    }
+
+    const dots = /** @type {HTMLElement[]} */ ([...this.querySelectorAll('.gallery__dot')]).filter((dot) => !dot.hidden);
+    const start = Math.max(0, Math.min(index - 3, dots.length - 7));
+    dots.forEach((dot, i) => dot.classList.toggle('is-out', i < start || i >= start + 7));
+    const dotCount = /** @type {HTMLElement | null} */ (this.querySelector('.gallery__dots-count'));
+    if (dotCount) {
+      dotCount.hidden = dots.length <= 7;
+      const shown = dotCount.querySelector('[data-dot-current]');
+      if (shown) shown.textContent = String(index + 1);
+    }
   }
 
   /** Opens the full-screen viewer at a shown media item. @param {number} index @param {Element} opener */

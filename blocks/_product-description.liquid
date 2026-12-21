@@ -1,9 +1,10 @@
 {%- doc -%}
-  Product description shown in full (use the collapsible row block for a folded version).
+  Product description shown in full (use the collapsible row block for a folded version). In the
+  Editorial layout it moves under the gallery, below a label (assets/product-editorial.js).
 {%- enddoc -%}
 {%- assign product = closest.product -%}
 {%- if product.description != blank -%}
-  <div class="product-description rte text-{{ block.settings.text_size }}" {{ block.shopify_attributes }}>
+  <div class="product-description rte text-{{ block.settings.text_size }}" data-editorial-place="description" {{ block.shopify_attributes }}>
     {{- product.description -}}
   </div>
 {%- endif -%}

@@ -3,30 +3,14 @@
   Content: custom text, the product description, a page, or a product metafield (falls back to
   the custom text, and the row hides when both are empty). See snippets/metafield-content.liquid.
   The section sets the icon style, dividers and "only one open at a time" (native exclusive
-  <details> through a shared name). The height animation is CSS only.
+  <details> through a shared name). The height animation is CSS only. data-editorial-place lets the
+  Editorial layout move the row under the gallery (assets/product-editorial.js).
 {%- enddoc -%}
 {%- liquid
   assign product = closest.product
-  case block.settings.source
-    when 'description'
-      assign content = product.description
-    when 'page'
-      assign content = block.settings.page.content
-    when 'metafield'
-      assign key_parts = block.settings.metafield | strip | split: '.'
-      if key_parts.size == 2
-        assign namespace = key_parts.first
-        assign key = key_parts.last
-        capture content
-          render 'metafield-content', metafield: product.metafields[namespace][key]
-        endcapture
-      endif
-      if content == blank
-        assign content = block.settings.content
-      endif
-    else
-      assign content = block.settings.content
-  endcase
+  capture content
+    render 'product-row-content', settings: block.settings, product: product
+  endcapture
   assign content = content | strip
 
   # Section-level look; sections without these settings keep the plus icon and dividers.
@@ -40,6 +24,7 @@
     class="accordion product-accordion accordion--{{ toggle_style }}{% if section.settings.accordion_dividers == false %} accordion--plain{% endif %}"
     {% if section.settings.accordion_single %}name="accordion-{{ section.id }}"{% endif %}
     {% if block.settings.open %}open{% endif %}
+    data-editorial-place="rows"
     {{ block.shopify_attributes }}
   >
     <summary class="accordion__summary">

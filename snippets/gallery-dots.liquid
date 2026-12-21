@@ -1,0 +1,29 @@
+{%- doc -%}
+  Dots for the product gallery (snippets/gallery-frame.liquid), one per media item; media-viewer.js
+  marks the shown one and hides the dots of media the color filter leaves out. With window, at most
+  seven show at a time (the script moves the window with the shown image) and a "3 / 12" count
+  follows them from eight images.
+
+  @param {product} product - The product
+  @param {string} track_id - Id of the slide list the dots control
+  @param {number} visible_count - Media shown now (after the color filter)
+  @param {boolean} [window] - Show at most seven dots at once
+{%- enddoc -%}
+<div class="gallery__dots"{% if visible_count < 2 %} hidden{% endif %}>
+  {%- for media in product.media -%}
+    <button
+      type="button"
+      class="gallery__dot{% if window and forloop.index > 7 %} is-out{% endif %}"
+      data-thumb="{{ forloop.index0 }}"
+      aria-controls="{{ track_id }}"
+      aria-label="{{ 'products.product.media.show_item' | t: index: forloop.index, count: visible_count }}"
+      {% if forloop.first %}aria-current="true"{% endif %}
+      {% if forloop.index > visible_count %}hidden{% endif %}
+    ></button>
+  {%- endfor -%}
+  {%- if window and product.media.size > 7 -%}
+    <p class="gallery__dots-count caption" aria-hidden="true"{% if visible_count < 8 %} hidden{% endif %}>
+      <span data-dot-current>1</span> / <span data-gallery-total>{{ visible_count }}</span>
+    </p>
+  {%- endif -%}
+</div>

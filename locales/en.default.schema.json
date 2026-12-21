@@ -1903,6 +1903,21 @@
     "main_product": {
       "name": "Product information",
       "settings": {
+        "header_layout": "Layout",
+        "layout_style": {
+          "label": "Layout style",
+          "info": "Editorial shows two images side by side, with the description and rows under them.",
+          "options__classic": "Classic",
+          "options__editorial": "Editorial"
+        },
+        "section_width": {
+          "label": "Section width",
+          "options__page": "Page width",
+          "options__full": "Full width"
+        },
+        "full_width_padding": {
+          "label": "Side padding"
+        },
         "header_gallery": "Gallery",
         "gallery_layout": {
           "label": "Gallery layout",
@@ -1979,6 +1994,23 @@
           "label": "Show dots instead of thumbnails on mobile",
           "info": "On mobile the thumbnails sit in a row below the image, and the stacked layout shows a counter. Dots take their place."
         },
+        "image_rows": {
+          "label": "Image rows",
+          "info": "2 rows shows four images per slide on tablets and desktops.",
+          "options__1": "1 row",
+          "options__2": "2 rows"
+        },
+        "image_ratio": {
+          "info": "Adapt to image shows each image whole; the other ratios crop to fill.",
+          "options__adapt": "Adapt to image",
+          "options__portrait_3_4": "Portrait (3:4)",
+          "options__portrait_2_3": "Portrait (2:3)",
+          "options__square": "Square"
+        },
+        "show_thumbnails": {
+          "label": "Show thumbnails",
+          "info": "Shown on tablets and desktops; phones show dots."
+        },
         "image_zoom": {
           "label": "Image zoom",
           "info": "Hover zoom works with a mouse. On touch screens, a tap opens the full-screen viewer when it is on.",
@@ -1994,7 +2026,7 @@
         },
         "header_arrows": "Gallery arrows",
         "show_arrows": {
-          "info": "Arrows show on the main image with the thumbnail rail, and on the mobile swipe gallery."
+          "info": "Shown with the thumbnail rail and on the mobile swipe gallery; their look comes from Theme settings, then Carousel arrows."
         },
         "arrows_on_hover": {
           "label": "Show arrows on hover only"
@@ -3166,6 +3198,9 @@
           "info": "Namespace and key, such as custom.care_instructions. Supported types: rich text, single or multi line text and page reference. When it is empty, the text below is shown; with no text either, the row hides."
         }
       }
+    },
+    "product_drawer_row": {
+      "name": "Drawer row"
     },
     "product_description": {
       "name": "Description"

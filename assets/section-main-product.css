@@ -113,6 +113,99 @@
   }
 }
 
+/* Section width Full width (main product): the grid and breadcrumbs span the screen with the Side
+   padding setting, at three quarters below 990px (--space-scale). It stands in for the page margin
+   inside them, so the edge-to-edge media rules above follow it; the full-screen viewer keeps the
+   theme's page margin. */
+.main-product {
+  --theme-page-margin: var(--page-margin);
+}
+
+.main-product__full {
+  --page-margin: calc(var(--edge-padding, 24) * 1px * var(--space-scale));
+  padding-inline: var(--page-margin);
+}
+
+.main-product__full .lightbox {
+  --page-margin: var(--theme-page-margin);
+}
+
+/* ---------- Editorial layout ----------
+   Phones and tablets: one column in source order (gallery, details, then the description and
+   rows that product-editorial.js moves into .main-product__bottom, after the grid). Desktop
+   (1200px and up): the gallery takes 62 parts and the details 38, and the details stay in view
+   while the gallery scrolls past, stopping above the lower area. The lower area keeps two equal columns from
+   768px, and the rows stay in the second column without a description. Every placement rule sits
+   inside a min-width query, so nothing from desktop reaches smaller screens. */
+.main-product__grid.main-product__grid--editorial {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 767px) {
+  .main-product--editorial .main-product__media {
+    margin-inline: calc(var(--page-margin) * -1);
+  }
+}
+
+/* Until the script moves them (and in the editor while it does), the blocks for the lower area
+   take no room in the details column. */
+@media (scripting: enabled) {
+  .main-product__grid--editorial .main-product__blocks > :has(> [data-editorial-place]) {
+    display: none;
+  }
+}
+
+.main-product__bottom {
+  display: grid;
+  gap: calc(var(--gallery-gap-mobile, 32) * 1px);
+  margin-block-start: calc(var(--gallery-gap-mobile, 32) * clamp(1px, 0.15625vw, 1.5px));
+}
+
+.main-product__bottom:not(:has([data-editorial-place])),
+.main-product__bottom-col:not(:has([data-editorial-place])) {
+  display: none;
+}
+
+.main-product__bottom-label {
+  margin: 0 0 1rem;
+}
+
+.main-product__bottom-col--rows > :first-child > .accordion {
+  border-block-start: 1px solid var(--color-border);
+}
+
+.main-product__bottom .accordion--plain {
+  border-block: 0;
+}
+
+@media (min-width: 768px) {
+  .main-product__bottom {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: calc(var(--gallery-gap, 72) * min(1px, 0.08333vw));
+  }
+
+  .main-product__bottom-col--rows {
+    grid-column: 2;
+  }
+}
+
+@media (min-width: 1200px) {
+  .main-product__grid.main-product__grid--editorial {
+    grid-template-columns: minmax(0, 62fr) minmax(0, 38fr);
+    column-gap: calc(var(--gallery-gap, 72) * 1px);
+    align-items: start;
+  }
+
+  .main-product__grid--editorial .main-product__info {
+    position: sticky;
+    top: calc(var(--header-height, 0px) + 2rem);
+  }
+
+  .main-product__bottom {
+    margin-block-start: calc(var(--gallery-gap, 72) * 1px);
+  }
+}
+
 /* Sticky add to cart bar: bottom bar on mobile (safe-area padding); on desktop, when enabled,
    a slim bar at the top or bottom. Fixed position, so it causes no layout shift. */
 .sticky-buy {
