@@ -1,7 +1,7 @@
 {%- comment -%}
   Shop ready: a "featured looks" section in four columns on desktop (1200px and up):
     1. the section's heading and text
-    2. the active product's large image (a link to the product)
+    2. the active product's large image (a link to the product), with its title and price under it
     3. tabs (one per tab block, up to 2), the tab's description and its Shop now button
     4. a strip of three thumbnail slots (previous, active, next product) with its arrows
   The image column is Narrow, Medium or Wide; the column gap is Small, Medium or Large. Tablets and
@@ -201,6 +201,29 @@
               {%- endfor -%}
             {%- endif -%}
           </div>
+          {%- comment -%} The active product's title and price, under the image. {%- endcomment -%}
+          {%- if count > 0 -%}
+            <div
+              class="shop-ready__group shop-ready__captions"
+              data-tab-group="{{ block.id }}"
+              {% if tab_number != 1 %}
+                hidden
+              {% endif %}
+            >
+              {%- for item in collection.products limit: limit -%}
+                <div
+                  class="shop-ready__caption"
+                  data-index="{{ forloop.index0 }}"
+                  {% unless forloop.first %}
+                    hidden
+                  {% endunless %}
+                >
+                  <a href="{{ item.url }}" class="shop-ready__caption-title" tabindex="-1">{{ item.title | escape }}</a>
+                  {% render 'price', product: item %}
+                </div>
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
         {%- endfor -%}
       </div>
 

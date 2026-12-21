@@ -16,9 +16,14 @@
   --shop-ready-viewport: 100vh;
   /* The section's own top and bottom spacing, as .section applies it. */
   --shop-ready-space: calc((var(--space-top) + var(--space-bottom)) * var(--space-scale));
+  /* Room for the product title and price under the image, so both fit on the screen with it. */
+  --shop-ready-caption-space: calc(var(--shop-ready-gap) + 3.5rem);
   --shop-ready-stage-height: max(
     12rem,
-    min(24rem, calc(var(--shop-ready-viewport) - var(--header-height, 0px) - var(--shop-ready-space)))
+    min(24rem, calc(
+          var(--shop-ready-viewport) - var(--header-height, 0px) - var(--shop-ready-space) -
+            var(--shop-ready-caption-space)
+        ))
   );
 }
 
@@ -245,6 +250,35 @@
   }
 }
 
+/* The active product's title and price under the image (the title repeats the image's link, so
+   it is left out of the tab order). */
+.shop-ready__captions {
+  gap: 0.25rem;
+  align-items: center;
+  text-align: center;
+}
+
+.shop-ready__caption {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+}
+
+.shop-ready__caption[hidden] {
+  display: none;
+}
+
+.shop-ready__caption-title {
+  color: inherit;
+  font-size: var(--text-m);
+  text-decoration: none;
+}
+
+.shop-ready__caption-title:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
 /* ---------- Thumbnail strip ---------- */
 /* The strip scrolls natively and snaps one slot at a time; it shows three slots. Phones and
    tablets: a third of the width each, at most a 190px tall slot. */
@@ -413,7 +447,10 @@
       min(
         38rem,
         calc(var(--shop-ready-viewport) * var(--shop-ready-image-share)),
-        calc(var(--shop-ready-viewport) - var(--header-height, 0px) - var(--shop-ready-space))
+        calc(
+          var(--shop-ready-viewport) - var(--header-height, 0px) - var(--shop-ready-space) -
+            var(--shop-ready-caption-space)
+        )
       )
     );
   }
@@ -443,7 +480,10 @@
       16rem,
       min(
         calc(var(--shop-ready-viewport) * var(--shop-ready-image-share)),
-        calc(var(--shop-ready-viewport) - var(--header-height, 0px) - var(--shop-ready-space))
+        calc(
+          var(--shop-ready-viewport) - var(--header-height, 0px) - var(--shop-ready-space) -
+            var(--shop-ready-caption-space)
+        )
       )
     );
   }

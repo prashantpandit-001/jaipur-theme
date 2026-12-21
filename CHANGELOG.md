@@ -44,6 +44,7 @@ First release.
   Direction, Image height and Pause on hover; reduced motion shows a row that scrolls by hand.
 - Image with text: Content position (Automatic, Top, Middle, Bottom). Automatic keeps the old placement.
 - Shop ready: a Text setting under the heading.
+- Shop ready: the active product's title and price under the main image; they change with the arrows, thumbnails and tabs.
 - Presets: Jaipur keeps Classic everywhere; Udaipur uses Editorial for the hero, the rich text intro and a new
   scrolling images section.
 

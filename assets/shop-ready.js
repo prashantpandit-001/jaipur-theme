@@ -182,6 +182,9 @@ class ShopReady extends HTMLElement {
     if (next === this.activeIndex(id) && !force) return;
     stage.dataset.active = String(next);
     this.revealLook(id, next);
+    for (const caption of this.group(id, 'captions')?.querySelectorAll('.shop-ready__caption') || []) {
+      /** @type {HTMLElement} */ (caption).hidden = Number(/** @type {HTMLElement} */ (caption).dataset.index) !== next;
+    }
 
     const thumbs = this.group(id, 'thumbs');
     for (const thumb of thumbs?.querySelectorAll('.shop-ready__thumb') || []) {
