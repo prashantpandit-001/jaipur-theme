@@ -331,7 +331,6 @@
         "arrow_style": "chevron",
         "tab_style": "primary",
         "shop_now_button_style": "primary",
-        "add_to_cart_button_style": "primary",
         "image_column_width": "wide"
       }
     }

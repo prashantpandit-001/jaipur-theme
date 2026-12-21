@@ -1,7 +1,7 @@
 /* Shop ready (sections/shop-ready.liquid).
-   Phones (under 768px) and tablets (768 to 1199px) stack the columns: heading and product details,
+   Phones (under 768px) and tablets (768 to 1199px) stack the columns: heading and text,
    tabs with the tab's text and button, the image, and a horizontal thumbnail strip with arrows on
-   its edges. Desktop (1200px and up) is a grid of four columns: details | image | tabs | thumbnails.
+   its edges. Desktop (1200px and up) is a grid of four columns: heading | image | tabs | thumbnails.
    Top and bottom spacing come from .section (base.css) and the side space from .site-width, as in
    every section. The settings only pick modifier classes (image column width, column gap, content
    position, alignment); the section's style attribute sets the spacing and the image height. */
@@ -45,9 +45,7 @@
 }
 
 .shop-ready__col,
-.shop-ready__group,
-.shop-ready__product,
-.shop-ready__form {
+.shop-ready__group {
   display: flex;
   flex-direction: column;
   gap: var(--shop-ready-row-gap);
@@ -72,19 +70,16 @@
   order: 3;
 }
 
-.shop-ready__group[hidden],
-.shop-ready__product[hidden] {
+.shop-ready__group[hidden] {
   display: none;
 }
 
 .shop-ready__heading,
-.shop-ready__title,
-.shop-ready__description,
 .shop-ready__collection-text {
   margin: 0;
 }
 
-.shop-ready__description,
+.shop-ready__text,
 .shop-ready__collection-text {
   max-inline-size: 36rem;
   overflow-wrap: anywhere;
@@ -100,198 +95,12 @@
   text-align: center;
 }
 
-.shop-ready--align-center :is(.shop-ready__col--info, .shop-ready__col--nav, .shop-ready__group, .shop-ready__product, .shop-ready__form) {
+.shop-ready--align-center :is(.shop-ready__col--info, .shop-ready__col--nav, .shop-ready__group) {
   align-items: center;
 }
 
-.shop-ready--align-center :is(.shop-ready__tabs, .shop-ready__fallback, .shop-ready__values) {
+.shop-ready--align-center :is(.shop-ready__tabs, .shop-ready__fallback) {
   justify-content: center;
-}
-
-/* ---------- Product details ---------- */
-.shop-ready__product,
-.shop-ready__form {
-  align-items: flex-start;
-}
-
-.shop-ready__title-link {
-  color: inherit;
-  text-decoration: none;
-}
-
-.shop-ready__title-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
-.shop-ready__picker {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  inline-size: 100%;
-}
-
-.shop-ready__option {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  min-inline-size: 0;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.shop-ready__option-name {
-  padding: 0;
-  color: var(--color-muted);
-}
-
-.shop-ready__values {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-/* Option values as buttons (radio inputs with their labels). */
-.shop-ready__value {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: 2.75rem;
-  min-inline-size: 2.75rem;
-  padding: 0 1rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-button);
-  font-size: var(--text-s);
-  line-height: var(--line-height-body);
-  cursor: pointer;
-  transition: border-color var(--hover-duration) var(--motion-ease);
-}
-
-.shop-ready__value:hover {
-  border-color: var(--color-foreground);
-}
-
-.shop-ready__value-input:checked + .shop-ready__value {
-  border-color: var(--color-foreground);
-  box-shadow: inset 0 0 0 1px var(--color-foreground);
-}
-
-.shop-ready__value-input:focus-visible + :is(.shop-ready__value, .shop-ready__swatch) {
-  outline: 1px solid var(--color-foreground);
-  outline-offset: 3px;
-}
-
-/* Sold-out values: struck through, muted and not selectable. */
-.shop-ready__value-input:disabled + .shop-ready__value {
-  border-style: dashed;
-  color: var(--color-muted);
-  text-decoration: line-through;
-  cursor: not-allowed;
-}
-
-/* Swatches: the theme's swatch (snippets/swatch.liquid, .swatch in base.css) at the product
-   page's size, a 32px swatch in a 44px tap area. The selected value gets a ring in the text color;
-   a sold-out value keeps its color and gets a diagonal line. A value with no swatch shows its name
-   as a text button. */
-.shop-ready__swatch {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  inline-size: 2.75rem;
-  block-size: 2.75rem;
-  border: 1px solid transparent;
-  border-radius: 50%;
-  cursor: pointer;
-  transition: border-color var(--hover-duration) var(--motion-ease);
-}
-
-.shop-ready__swatch .swatch {
-  inline-size: 2rem;
-  block-size: 2rem;
-}
-
-.shop-ready__swatch:hover {
-  border-color: var(--color-muted);
-}
-
-.shop-ready__value-input:checked + .shop-ready__swatch {
-  border-color: var(--color-foreground);
-}
-
-.shop-ready__value-input:disabled + .shop-ready__swatch {
-  cursor: not-allowed;
-}
-
-.shop-ready__value-input:disabled + .shop-ready__swatch::after {
-  content: '';
-  position: absolute;
-  inset: 50% 0.25rem auto;
-  block-size: 1px;
-  background-color: var(--color-foreground);
-  transform: rotate(-45deg);
-}
-
-.shop-ready__option--square :is(.shop-ready__swatch, .swatch) {
-  border-radius: 0;
-}
-
-.shop-ready__swatch:has(.swatch-text) {
-  inline-size: auto;
-  min-inline-size: 2.75rem;
-  padding-inline: 1rem;
-  border-color: var(--color-border);
-  border-radius: var(--radius-button);
-  font-size: var(--text-s);
-  line-height: var(--line-height-body);
-}
-
-.shop-ready__swatch:has(.swatch-text):hover {
-  border-color: var(--color-foreground);
-}
-
-.shop-ready__value-input:checked + .shop-ready__swatch:has(.swatch-text) {
-  box-shadow: inset 0 0 0 1px var(--color-foreground);
-}
-
-.shop-ready__value-input:disabled + .shop-ready__swatch:has(.swatch-text) {
-  border-style: dashed;
-  color: var(--color-muted);
-  text-decoration: line-through;
-}
-
-.shop-ready__value-input:disabled + .shop-ready__swatch:has(.swatch-text)::after {
-  content: none;
-}
-
-.shop-ready__select {
-  inline-size: 100%;
-  max-inline-size: 20rem;
-}
-
-.shop-ready__variant {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-/* Without JavaScript the picker cannot match options to a variant: a plain variant dropdown shows
-   instead. With JavaScript it stays hidden and is kept in step with the picker. */
-@media (scripting: enabled) {
-  .shop-ready__variant {
-    display: none;
-  }
-}
-
-@media (scripting: none) {
-  .shop-ready__picker {
-    display: none;
-  }
-}
-
-.shop-ready__error {
-  margin: 0;
 }
 
 /* ---------- Tabs ---------- */
@@ -639,20 +448,20 @@
     );
   }
 
-  /* Details, image, tabs and thumbnails take 24, 40, 24 and 12 parts; Narrow and Wide change only
+  /* Heading, image, tabs and thumbnails take 20, 40, 24 and 12 parts; Narrow and Wide change only
      the image's share. */
   .shop-ready__layout {
     display: grid;
-    grid-template-columns: minmax(0, 24fr) minmax(0, 40fr) minmax(0, 24fr) minmax(0, 12fr);
+    grid-template-columns: minmax(0, 20fr) minmax(0, 40fr) minmax(0, 24fr) minmax(0, 12fr);
     column-gap: var(--shop-ready-gap);
   }
 
   .shop-ready--image-narrow .shop-ready__layout {
-    grid-template-columns: minmax(0, 24fr) minmax(0, 32fr) minmax(0, 24fr) minmax(0, 12fr);
+    grid-template-columns: minmax(0, 20fr) minmax(0, 32fr) minmax(0, 24fr) minmax(0, 12fr);
   }
 
   .shop-ready--image-wide .shop-ready__layout {
-    grid-template-columns: minmax(0, 24fr) minmax(0, 52fr) minmax(0, 24fr) minmax(0, 12fr);
+    grid-template-columns: minmax(0, 20fr) minmax(0, 52fr) minmax(0, 24fr) minmax(0, 12fr);
   }
 
   .shop-ready__col {
@@ -675,15 +484,15 @@
     grid-column: 4;
   }
 
-  /* Content position Middle centers the details, image and thumbnails on the row; the tabs stay at
-     the top. Top puts every column at the top. */
-  .shop-ready__col--info,
+  /* Content position Middle centers the image and thumbnails on the row; the heading and the tabs
+     stay at the top, level with each other. Top puts every column at the top. */
   .shop-ready__col--media,
   .shop-ready__col--thumbs {
     align-self: center;
   }
 
   .shop-ready--content-top .shop-ready__col,
+  .shop-ready__col--info,
   .shop-ready__col--nav {
     align-self: start;
   }
@@ -754,8 +563,6 @@
 /* Images switch instantly. Reduced motion also drops the hover transitions. */
 @media (prefers-reduced-motion: reduce) {
   .shop-ready__tab--tertiary > span,
-  .shop-ready__value,
-  .shop-ready__swatch,
   .shop-ready__arrow {
     transition: none;
   }

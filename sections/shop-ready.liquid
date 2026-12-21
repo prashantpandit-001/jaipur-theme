@@ -1,17 +1,17 @@
 {%- comment -%}
   Shop ready: a "featured looks" section in four columns on desktop (1200px and up):
-    1. heading and the active product's details (title, variant picker, price, Add to cart)
+    1. the section's heading and text
     2. the active product's large image (a link to the product)
     3. tabs (one per tab block, up to 2), the tab's description and its Shop now button
     4. a strip of three thumbnail slots (previous, active, next product) with its arrows
   The image column is Narrow, Medium or Wide; the column gap is Small, Medium or Large. Tablets and
-  phones stack heading, details, tabs, image and a horizontal strip, with the same gap (three
+  phones stack heading and text, tabs, image and a horizontal strip, with the same gap (three
   quarters of it on phones); on phones the image can run edge to edge. Side space is the theme's
   page margin and top and bottom spacing works as in every other section (.section).
-  Markup is grouped by column; each tab has one group per column, joined by data-tab-group. The
-  details group is the tab panel. Every tab and product is rendered here, so the first tab works
-  without JavaScript (other tabs show as links). <shop-ready> (assets/shop-ready.js) only switches
-  tabs, products and variants, and adds to the cart.
+  Markup is grouped by column; each tab has one group per column (image, tab text, thumbnails),
+  joined by data-tab-group. The tab text group is the tab panel. Every tab and product is rendered
+  here, so the first tab works without JavaScript (other tabs show as links). <shop-ready>
+  (assets/shop-ready.js) only switches tabs and products.
 {%- endcomment -%}
 {%- liquid
   assign s = section.settings
@@ -45,14 +45,6 @@
     else
       assign button_class = 'button'
   endcase
-  case s.add_to_cart_button_style
-    when 'secondary'
-      assign cart_class = 'button button--secondary'
-    when 'tertiary'
-      assign cart_class = 'button-link'
-    else
-      assign cart_class = 'button'
-  endcase
 
   # Image shape: each image's own ratio (shown whole), or one fixed ratio (cropped to fill).
   case s.image_ratio
@@ -66,7 +58,7 @@
       assign fixed_ratio = nil
   endcase
 
-  # Desktop columns (section-shop-ready.css): details 24, image 32, 40 or 52, tabs 24 and
+  # Desktop columns (section-shop-ready.css): heading and text 20, image 32, 40 or 52, tabs 24 and
   # thumbnails 12 parts, with three gaps of 16, 32 or 48px. The same numbers, the theme's page
   # margin and page width give the images' sizes attribute.
   case s.image_column_width
@@ -88,7 +80,7 @@
   assign margin = settings.page_margin | default: 0 | at_least: 0 | at_most: 50
   assign mobile_margin = margin | at_most: 16
   assign page_share = settings.page_width_percent | default: 100 | at_least: 70 | at_most: 100 | divided_by: 100.0
-  assign total_parts = image_parts | plus: 60.0
+  assign total_parts = image_parts | plus: 56.0
   assign share = image_parts | divided_by: total_parts
   assign desktop_vw = share | times: page_share | times: 100 | round: 2
   assign desktop_px = margin | times: 2 | times: page_share | plus: gap | plus: gap | plus: gap | times: share | round
@@ -116,54 +108,17 @@
     style="--space-top: {{ s.padding_top }}px; --space-bottom: {{ s.padding_bottom }}px; --shop-ready-image-share: {{ image_share }};"
   >
     <shop-ready class="shop-ready__layout site-width">
-      {%- comment -%} Column 1: heading and the active product's details. {%- endcomment -%}
+      {%- comment -%} Column 1: the section's heading and text. {%- endcomment -%}
       <div class="shop-ready__col shop-ready__col--info">
         {%- if s.heading != blank -%}
           <{{ heading_tag }} class="shop-ready__heading {{ s.heading_size }}">{{ s.heading }}</{{ heading_tag }}>
         {%- endif -%}
-
+        {%- if s.text != blank -%}
+          <div class="shop-ready__text rte text-m text-muted">{{ s.text }}</div>
+        {%- endif -%}
         {%- if section.blocks.size == 0 -%}
           <p class="shop-ready__note">{{ 'sections.shop_ready.add_tab' | t }}</p>
         {%- endif -%}
-
-        {%- assign tab_number = 0 -%}
-        {%- for block in section.blocks -%}
-          {%- liquid
-            unless block.settings.collection.products_count > 0 or request.design_mode
-              continue
-            endunless
-            assign tab_number = tab_number | plus: 1
-            assign collection = block.settings.collection
-            assign limit = block.settings.product_count | default: 8 | at_least: 1 | at_most: 50
-          -%}
-          <div
-            class="shop-ready__group shop-ready__info"
-            id="shop-ready-panel-{{ section.id }}-{{ block.id }}"
-            role="tabpanel"
-            aria-labelledby="shop-ready-tab-{{ section.id }}-{{ block.id }}"
-            data-tab-group="{{ block.id }}"
-            {% if tab_number != 1 %}
-              hidden
-            {% endif %}
-          >
-            {%- if collection == blank or collection.products_count == 0 -%}
-              <p class="shop-ready__note">{{ 'sections.shop_ready.empty_tab' | t }}</p>
-            {%- else -%}
-              {%- for item in collection.products limit: limit -%}
-                {%- assign form_id = 'shop-ready-form-' | append: section.id | append: '-' | append: block.id | append: '-' | append: forloop.index0 -%}
-                {% render 'shop-ready-product',
-                  product: item,
-                  form_id: form_id,
-                  active: forloop.first,
-                  index: forloop.index0,
-                  picker_style: s.variant_picker_style,
-                  button_class: cart_class,
-                  show_description: s.show_description
-                %}
-              {%- endfor -%}
-            {%- endif -%}
-          </div>
-        {%- endfor -%}
       </div>
 
       {%- comment -%} Column 2: the active product's image. {%- endcomment -%}
@@ -329,11 +284,17 @@
           -%}
           <div
             class="shop-ready__group shop-ready__intro"
+            id="shop-ready-panel-{{ section.id }}-{{ block.id }}"
+            role="tabpanel"
+            aria-labelledby="shop-ready-tab-{{ section.id }}-{{ block.id }}"
             data-tab-group="{{ block.id }}"
             {% if tab_number != 1 %}
               hidden
             {% endif %}
           >
+            {%- if collection == blank or collection.products_count == 0 -%}
+              <p class="shop-ready__note">{{ 'sections.shop_ready.empty_tab' | t }}</p>
+            {%- endif -%}
             {%- if description != blank -%}
               <p class="shop-ready__collection-text text-m">{{ description | escape }}</p>
             {%- endif -%}
@@ -470,6 +431,11 @@
       "default": "Shop the look"
     },
     {
+      "type": "richtext",
+      "id": "text",
+      "label": "t:labels.text"
+    },
+    {
       "type": "select",
       "id": "heading_size",
       "label": "t:labels.heading_size",
@@ -528,34 +494,6 @@
         }
       ],
       "default": "start"
-    },
-    {
-      "type": "header",
-      "content": "t:sections.shop_ready.settings.header_product"
-    },
-    {
-      "type": "select",
-      "id": "variant_picker_style",
-      "label": "t:sections.shop_ready.settings.variant_picker_style.label",
-      "info": "t:sections.shop_ready.settings.variant_picker_style.info",
-      "options": [
-        {
-          "value": "buttons",
-          "label": "t:sections.shop_ready.settings.variant_picker_style.options__buttons"
-        },
-        {
-          "value": "dropdown",
-          "label": "t:sections.shop_ready.settings.variant_picker_style.options__dropdown"
-        }
-      ],
-      "default": "buttons"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_description",
-      "label": "t:sections.shop_ready.settings.show_description.label",
-      "info": "t:sections.shop_ready.settings.show_description.info",
-      "default": false
     },
     {
       "type": "header",
@@ -714,26 +652,6 @@
         }
       ],
       "default": "secondary"
-    },
-    {
-      "type": "select",
-      "id": "add_to_cart_button_style",
-      "label": "t:sections.shop_ready.settings.add_to_cart_button_style",
-      "options": [
-        {
-          "value": "primary",
-          "label": "t:options.button_style.primary"
-        },
-        {
-          "value": "secondary",
-          "label": "t:options.button_style.secondary"
-        },
-        {
-          "value": "tertiary",
-          "label": "t:options.button_style.tertiary"
-        }
-      ],
-      "default": "primary"
     },
     {
       "type": "select",

@@ -2933,17 +2933,6 @@
     "shop_ready": {
       "name": "Shop ready",
       "settings": {
-        "header_product": "Product",
-        "variant_picker_style": {
-          "label": "Variant picker style",
-          "info": "Color options always show as swatches.",
-          "options__buttons": "Buttons",
-          "options__dropdown": "Dropdown"
-        },
-        "show_description": {
-          "label": "Show description",
-          "info": "Shows the first 160 characters of the product description."
-        },
         "image_ratio": {
           "info": "Adapt to image shows each image whole. The other ratios crop it to fill.",
           "options__portrait": "Portrait 2:3",
@@ -2968,8 +2957,7 @@
           "label": "Tab style",
           "info": "The selected tab shows the style's selected look."
         },
-        "shop_now_button_style": "Shop now button style",
-        "add_to_cart_button_style": "Add to cart button style"
+        "shop_now_button_style": "Shop now button style"
       },
       "blocks": {
         "tab": {

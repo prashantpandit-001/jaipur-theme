@@ -311,10 +311,7 @@
       "previous_product": "Previous product",
       "next_product": "Next product",
       "thumbnails_label": "Products in this tab",
-      "collection_button": "Shop the collection",
-      "variant_label": "Variant",
-      "option_selected": "{{ option }}: {{ value }}",
-      "swatch_sold_out": "{{ value }}, sold out"
+      "collection_button": "Shop the collection"
     },
     "marquee": {
       "images_label": "Scrolling images",
