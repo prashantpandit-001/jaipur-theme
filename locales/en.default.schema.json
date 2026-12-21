@@ -71,7 +71,8 @@
     "button_alignment": "Button alignment",
     "button_alignment_info": "Position of the button below the list.",
     "arrow_look_info": "Arrow look is set in Theme settings, then Carousel arrows.",
-    "spacing_info": "Tablets and phones use three quarters of this space."
+    "spacing_info": "Tablets and phones use three quarters of this space.",
+    "layout_style": "Layout style"
   },
   "options": {
     "alignment": {
@@ -176,6 +177,10 @@
       "secondary": "Secondary",
       "outline": "Outline",
       "tertiary": "Tertiary"
+    },
+    "layout_style": {
+      "classic": "Classic",
+      "editorial": "Editorial"
     }
   },
   "settings_schema": {
@@ -1245,6 +1250,9 @@
     "hero": {
       "name": "Hero",
       "settings": {
+        "layout_style": {
+          "info": "Editorial shows two images side by side."
+        },
         "image": {
           "info": "2400 x 1600px .jpg recommended"
         },
@@ -1255,6 +1263,16 @@
         "video": {
           "label": "Background video",
           "info": "Optional. Plays muted and looped behind the content. The image shows until the video starts and when motion is reduced. Keep it short and under 10 MB."
+        },
+        "image_left": {
+          "label": "Left image",
+          "info": "On phones the images stack, left on top."
+        },
+        "image_right": {
+          "label": "Right image"
+        },
+        "gap": {
+          "label": "Gap between images"
         },
         "height": {
           "label": "Height",

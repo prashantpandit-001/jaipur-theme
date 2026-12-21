@@ -1,5 +1,11 @@
 {% render 'stylesheet', file: 'section-hero.css', section: section %}
-{%- if section.settings.video != blank -%}
+{%- liquid
+  assign editorial = false
+  if section.settings.layout_style == 'editorial'
+    assign editorial = true
+  endif
+-%}
+{%- if section.settings.video != blank and editorial == false -%}
   <script src="{{ 'ambient-video.js' | asset_url }}" type="module"></script>
 {%- endif -%}
 
@@ -34,14 +40,68 @@
   elsif position contains 'right'
     assign align = 'end'
   endif
+
+  # Editorial: a left and a right image side by side (stacked on phones, left on top). With one
+  # image (hero--single), the other half shows the color scheme (hidden on phones). On wider
+  # screens the copy then stays within one half: a center position moves to the empty half, and
+  # copy over the empty half takes the scheme's colors (hero__overlay--plain).
+  assign style_class = ''
+  assign overlay_class = ''
+  if editorial
+    assign left = section.settings.image_left
+    assign right = section.settings.image_right
+    assign style_class = ' hero--editorial'
+    assign empty_side = ''
+    if left == blank and right != blank
+      assign empty_side = 'left'
+    elsif right == blank and left != blank
+      assign empty_side = 'right'
+    endif
+    if empty_side != ''
+      assign style_class = ' hero--editorial hero--single'
+      if position contains 'center'
+        assign overlay_class = ' hero__overlay--plain hero__overlay--to-end'
+        if empty_side == 'left'
+          assign overlay_class = ' hero__overlay--plain hero__overlay--to-start'
+        endif
+      elsif position contains empty_side
+        assign overlay_class = ' hero__overlay--plain'
+      endif
+    endif
+  endif
 -%}
+{%- capture media_style -%}
+  {%- if editorial -%}
+    --hero-gap: {{ section.settings.gap }}px;
+    {%- if section.settings.height == 'adapt' -%}
+      {%- render 'hero-pair-ratio', left: left, right: right -%}
+    {%- endif -%}
+  {%- elsif section.settings.height == 'adapt' -%}
+    {%- render 'image-ratio', image: ratio_image, image_mobile: section.settings.image_mobile, video: section.settings.video -%}
+  {%- endif -%}
+{%- endcapture -%}
 
 <div
-  class="hero section-margin hero--{{ section.settings.height }}{% if section.settings.link_whole_image %} hero--link-whole link-area{% endif %} color-{{ section.settings.color_scheme }}"
-  style="--space-top: {{ section.settings.padding_top }}px; --space-bottom: {{ section.settings.padding_bottom }}px; --overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }};{% if section.settings.height == 'adapt' %} {% render 'image-ratio', image: ratio_image, image_mobile: section.settings.image_mobile, video: section.settings.video %}{% endif %}"
+  class="hero section-margin hero--{{ section.settings.height }}{{ style_class }}{% if section.settings.link_whole_image %} hero--link-whole link-area{% endif %} color-{{ section.settings.color_scheme }}"
+  style="--space-top: {{ section.settings.padding_top }}px; --space-bottom: {{ section.settings.padding_bottom }}px; --overlay: {{ section.settings.overlay_opacity | divided_by: 100.0 }}; {{ media_style }}"
 >
-  {% render 'hero-media', image: section.settings.image, image_mobile: section.settings.image_mobile, video: section.settings.video, priority: priority %}
-  <div class="hero__overlay hero__overlay--{{ position | replace: '_', '-' }} site-width">
+  {%- if editorial -%}
+    <div class="hero__pair">
+      <div class="hero__half">
+        {%- if left != blank or right == blank -%}
+          {% render 'hero-media', image: left, priority: priority, sizes: '(min-width: 750px) 50vw, 100vw' %}
+        {%- endif -%}
+      </div>
+      <div class="hero__half">
+        {%- if right != blank or left == blank -%}
+          {% render 'hero-media', image: right, placeholder: 'lifestyle-2', sizes: '(min-width: 750px) 50vw, 100vw' %}
+        {%- endif -%}
+      </div>
+    </div>
+  {%- else -%}
+    {% render 'hero-media', image: section.settings.image, image_mobile: section.settings.image_mobile, video: section.settings.video, priority: priority %}
+  {%- endif -%}
+  <div class="hero__overlay hero__overlay--{{ position | replace: '_', '-' }}{{ overlay_class }} site-width">
     <div class="hero__content content-stack content-align-{{ align }}">
       {% content_for 'blocks' %}
     </div>
@@ -55,22 +115,60 @@
   "blocks": [{ "type": "@theme" }, { "type": "@app" }, { "type": "_mini-cards" }],
   "settings": [
     {
+      "type": "select",
+      "id": "layout_style",
+      "label": "t:labels.layout_style",
+      "info": "t:sections.hero.settings.layout_style.info",
+      "options": [
+        { "value": "classic", "label": "t:options.layout_style.classic" },
+        { "value": "editorial", "label": "t:options.layout_style.editorial" }
+      ],
+      "default": "classic"
+    },
+    {
       "type": "image_picker",
       "id": "image",
       "label": "t:labels.image",
-      "info": "t:sections.hero.settings.image.info"
+      "info": "t:sections.hero.settings.image.info",
+      "visible_if": "{{ section.settings.layout_style != 'editorial' }}"
     },
     {
       "type": "image_picker",
       "id": "image_mobile",
       "label": "t:sections.hero.settings.image_mobile.label",
-      "info": "t:sections.hero.settings.image_mobile.info"
+      "info": "t:sections.hero.settings.image_mobile.info",
+      "visible_if": "{{ section.settings.layout_style != 'editorial' }}"
     },
     {
       "type": "video",
       "id": "video",
       "label": "t:sections.hero.settings.video.label",
-      "info": "t:sections.hero.settings.video.info"
+      "info": "t:sections.hero.settings.video.info",
+      "visible_if": "{{ section.settings.layout_style != 'editorial' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_left",
+      "label": "t:sections.hero.settings.image_left.label",
+      "info": "t:sections.hero.settings.image_left.info",
+      "visible_if": "{{ section.settings.layout_style == 'editorial' }}"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_right",
+      "label": "t:sections.hero.settings.image_right.label",
+      "visible_if": "{{ section.settings.layout_style == 'editorial' }}"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "min": 0,
+      "max": 80,
+      "step": 4,
+      "unit": "px",
+      "label": "t:sections.hero.settings.gap.label",
+      "default": 0,
+      "visible_if": "{{ section.settings.layout_style == 'editorial' }}"
     },
     {
       "type": "select",

@@ -20,7 +20,7 @@
  * are updated, once per animation frame.
  *
  * Both run on content added later (theme editor sections, filtering, Load more). Prices, forms with
- * their errors and Add to cart, slideshows (they zoom by themselves) and galleries are never
+ * their errors and Add to cart, slideshows, the hero and galleries are never
  * touched; product cards only zoom their images. Visitors who prefer reduced motion get none of it.
  */
 const root = document.documentElement;
@@ -57,8 +57,9 @@ const SKIP = [
 const TEXT = 'h1, h2, h3, h4, h5, h6, p, blockquote, .label, .eyebrow, .button, .button-link, .rte > ul, .rte > ol';
 /** What zooms under Image scroll zoom: images in their frames, product card images included. */
 const IMAGE = ':is(.media, .hero__media) img';
-/** Left alone by Image scroll zoom: images with their own motion or zoom, and forms. */
-const ZOOM_SKIP = 'slide-show, .marquee, media-viewer, .gallery, form, buy-form, dialog';
+/** Left alone by Image scroll zoom: images with their own motion or zoom, the hero (which never
+ * zooms), and forms. */
+const ZOOM_SKIP = '.hero, slide-show, .marquee, media-viewer, .gallery, form, buy-form, dialog';
 const STAGGER = 0.12;
 const MAX_STEPS = 8;
 /** How much Image scroll zoom adds at most: the Image zoom amount (1.08 gives 0.08). */

@@ -1,0 +1,21 @@
+{%- doc -%}
+  Prints the "Adapt to image" ratios of an editorial hero (sections/hero.liquid), for use inside a
+  style attribute: two halves of the left image's shape side by side (the right image's when there
+  is no left one), and on phones the two stacked, or the one image alone. Without an image nothing
+  prints, so the hero's default ratios apply (section-hero.css).
+
+  @param {image} [left] - The left image
+  @param {image} [right] - The right image
+{%- enddoc -%}
+{%- liquid
+  assign source = left | default: right
+  if source != blank
+    assign ratio = source.aspect_ratio
+    assign mobile_ratio = ratio
+    if left != blank and right != blank
+      assign mobile_ratio = ratio | divided_by: 2.0
+    endif
+    assign desktop_ratio = ratio | times: 2
+    echo '--image-ratio: ' | append: desktop_ratio | append: '; --image-ratio-mobile: ' | append: mobile_ratio | append: ';'
+  endif
+-%}
