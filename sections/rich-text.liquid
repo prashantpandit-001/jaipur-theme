@@ -1,11 +1,23 @@
 {% render 'stylesheet', file: 'section-rich-text.css', section: section %}
 
+{%- liquid
+  # Editorial: the first heading block on the left, the other blocks on the right in their order
+  # (section-rich-text.css), one row per block. Without a heading block it stays one column.
+  assign inner_class = 'rich-text__inner--' | append: section.settings.width
+  assign inner_style = ''
+  if section.settings.layout_style == 'editorial'
+    assign rows = section.blocks.size | minus: 1 | at_least: 1
+    assign inner_class = 'rich-text__inner--editorial rich-text__inner--' | append: section.settings.column_spacing
+    assign inner_style = ' style="--rows: ' | append: rows | append: ';"'
+  endif
+-%}
+
 <div
   class="section rich-text color-{{ section.settings.color_scheme }}"
   style="--space-top: {{ section.settings.padding_top }}px; --space-bottom: {{ section.settings.padding_bottom }}px;"
 >
   <div class="site-width">
-    <div class="rich-text__inner rich-text__inner--{{ section.settings.width }} content-stack content-align-{{ section.settings.content_alignment }}">
+    <div class="rich-text__inner {{ inner_class }} content-stack content-align-{{ section.settings.content_alignment }}"{{ inner_style }}>
       {% content_for 'blocks' %}
     </div>
   </div>
@@ -26,8 +38,43 @@
   "settings": [
     {
       "type": "select",
+      "id": "layout_style",
+      "label": "t:labels.layout_style",
+      "info": "t:sections.rich_text.settings.layout_style.info",
+      "options": [
+        {
+          "value": "classic",
+          "label": "t:options.layout_style.classic"
+        },
+        {
+          "value": "editorial",
+          "label": "t:options.layout_style.editorial"
+        }
+      ],
+      "default": "classic"
+    },
+    {
+      "type": "select",
+      "id": "column_spacing",
+      "label": "t:sections.rich_text.settings.column_spacing.label",
+      "options": [
+        {
+          "value": "between",
+          "label": "t:sections.rich_text.settings.column_spacing.options__between"
+        },
+        {
+          "value": "around",
+          "label": "t:sections.rich_text.settings.column_spacing.options__around"
+        }
+      ],
+      "default": "between",
+      "visible_if": "{{ section.settings.layout_style == 'editorial' }}"
+    },
+    {
+      "type": "select",
       "id": "width",
       "label": "t:sections.rich_text.settings.width.label",
+      "visible_if": "{{ section.settings.layout_style != 'editorial' }}",
       "options": [
         {
           "value": "narrow",

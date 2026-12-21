@@ -1664,6 +1664,14 @@
     "rich_text": {
       "name": "Rich text",
       "settings": {
+        "layout_style": {
+          "info": "Editorial places the heading beside the text and buttons on desktop."
+        },
+        "column_spacing": {
+          "label": "Column spacing",
+          "options__between": "Space between",
+          "options__around": "Space around"
+        },
         "width": {
           "label": "Content width"
         }

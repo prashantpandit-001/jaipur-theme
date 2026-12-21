@@ -1,3 +1,9 @@
+/* Rich text: one centered column (Classic, narrow or wide), or Editorial: from 990px a row with the
+   first heading block on the left and the other blocks on the right in their order (without a
+   heading block it stays one narrow column). --rows (from
+   sections/rich-text.liquid) is the number of blocks on the right; the heading spans them, and a
+   last flexible row takes any extra height so the right blocks keep their spacing. Column spacing
+   sets how the free space falls: between the columns or around them. Below 990px one column. */
 .rich-text__inner {
   margin-inline: auto;
 }
@@ -12,4 +18,39 @@
 
 .rich-text__inner.content-align-start {
   margin-inline: 0;
+}
+
+.rich-text__inner--editorial {
+  max-width: 44rem;
+}
+
+@media (min-width: 990px) {
+  .rich-text__inner--editorial:has(> .shopify-block > .block-heading) {
+    max-width: none;
+    margin-inline: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 30rem) minmax(0, 36rem);
+    grid-template-rows: repeat(var(--rows, 1), auto) 1fr;
+    column-gap: calc(var(--section-space) / 2);
+    align-items: start;
+    justify-items: var(--align, start);
+  }
+
+  .rich-text__inner--between {
+    justify-content: space-between;
+  }
+
+  .rich-text__inner--around {
+    justify-content: space-around;
+  }
+
+  .rich-text__inner--editorial > * {
+    grid-column: 2;
+    max-width: 100%;
+  }
+
+  .rich-text__inner--editorial > .shopify-block:has(> .block-heading):not(.shopify-block:has(> .block-heading) ~ *) {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
 }
