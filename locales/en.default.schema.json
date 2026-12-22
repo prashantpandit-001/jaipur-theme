@@ -3141,9 +3141,13 @@
     "product_inventory": {
       "name": "SKU and inventory",
       "settings": {
+        "show_low_stock": {
+          "label": "Show low stock message",
+          "info": "Uses the variant's tracked inventory. Requires inventory tracking."
+        },
         "low_stock_threshold": {
           "label": "Low stock threshold",
-          "info": "Shows a low stock message at or below this quantity. Requires inventory tracking."
+          "info": "Shows the low stock message at or below this quantity."
         },
         "show_in_stock": {
           "label": "Show in stock message"

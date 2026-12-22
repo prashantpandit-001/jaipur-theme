@@ -1,6 +1,7 @@
 {%- doc -%}
-  Stock message for the selected variant: pre-order, low stock (merchant threshold) or in stock,
-  and optionally its SKU. Uses real inventory only; both update with the variant.
+  Stock message for the selected variant: pre-order, low stock (when turned on, at or below the
+  merchant's threshold) or in stock, and optionally its SKU. Uses the variant's tracked inventory
+  only, never an invented count; both update with the variant.
 {%- enddoc -%}
 {%- assign product = closest.product -%}
 {%- if product != blank -%}
@@ -10,7 +11,7 @@
     if variant.available and variant.inventory_management == 'shopify'
       if variant.inventory_quantity <= 0 and variant.inventory_policy == 'continue'
         assign state = 'preorder'
-      elsif variant.inventory_quantity > 0 and variant.inventory_quantity <= block.settings.low_stock_threshold
+      elsif block.settings.show_low_stock and variant.inventory_quantity > 0 and variant.inventory_quantity <= block.settings.low_stock_threshold
         assign state = 'low'
       elsif block.settings.show_in_stock
         assign state = 'in_stock'
@@ -54,6 +55,13 @@
   "name": "t:blocks.product_inventory.name",
   "settings": [
     {
+      "type": "checkbox",
+      "id": "show_low_stock",
+      "label": "t:blocks.product_inventory.settings.show_low_stock.label",
+      "info": "t:blocks.product_inventory.settings.show_low_stock.info",
+      "default": false
+    },
+    {
       "type": "range",
       "id": "low_stock_threshold",
       "min": 1,
@@ -61,7 +69,8 @@
       "step": 1,
       "label": "t:blocks.product_inventory.settings.low_stock_threshold.label",
       "info": "t:blocks.product_inventory.settings.low_stock_threshold.info",
-      "default": 5
+      "default": 5,
+      "visible_if": "{{ block.settings.show_low_stock }}"
     },
     {
       "type": "checkbox",

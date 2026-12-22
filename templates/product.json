@@ -52,6 +52,7 @@
         "inventory": {
           "type": "_product-inventory",
           "settings": {
+            "show_low_stock": false,
             "low_stock_threshold": 5,
             "show_in_stock": false,
             "text_size": "s",

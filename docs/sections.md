@@ -1622,7 +1622,8 @@ Blocks: app blocks
 
 | Setting | What it does | Values |
 |---|---|---|
-| Low stock threshold | Shows a low stock message at or below this quantity. Requires inventory tracking. | 1 to 20. Default: 5 |
+| Show low stock message | Uses the variant's tracked inventory. Requires inventory tracking. | Default: Off |
+| Low stock threshold | Shows the low stock message at or below this quantity. | 1 to 20. Default: 5. Shown only when it applies |
 | Show SKU |  | Default: Off |
 | Show in stock message |  | Default: Off |
 | Pre-order message | Shown when a variant is out of stock and set to continue selling. |  |
