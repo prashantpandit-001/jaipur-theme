@@ -62,7 +62,7 @@ function writePreserved(region, state) {
  * @param {Element} root
  * @param {Element} source
  */
-export function updateRegions(root, source) {
+function updateRegions(root, source) {
   root.querySelectorAll('[data-update-key]').forEach((current) => {
     const key = current.getAttribute('data-update-key');
     // A region inside one that was already replaced is gone from the page.

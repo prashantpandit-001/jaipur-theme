@@ -29,7 +29,7 @@ cartSectionIds().forEach((id) => config.cartSections.add(id));
  * Replaces cart regions with fresh HTML from the Section Rendering API.
  * @param {Record<string, string|null>} sections
  */
-export function renderCartSections(sections) {
+function renderCartSections(sections) {
   if (!sections) return;
   const activeId = document.activeElement?.id;
 

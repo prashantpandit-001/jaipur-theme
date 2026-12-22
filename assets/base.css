@@ -206,12 +206,6 @@ h6,
   font-size: var(--text-s);
 }
 
-.accent-type {
-  font-family: var(--font-accent-family);
-  font-style: var(--font-accent-style);
-  font-weight: var(--font-accent-weight);
-}
-
 strong,
 b {
   font-weight: var(--font-body-weight-bold);
@@ -365,12 +359,6 @@ a {
   margin-block: calc(var(--space-top, 0px) * var(--space-scale)) calc(var(--space-bottom, 0px) * var(--space-scale));
 }
 
-.grid-12 {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--grid-column-gap);
-}
-
 .grid {
   display: grid;
   row-gap: var(--grid-row-gap);
@@ -419,10 +407,6 @@ a {
 
 .stack > * + * {
   margin-block-start: var(--stack-gap, 1rem);
-}
-
-.text-center {
-  text-align: center;
 }
 
 /* ---------- Buttons ----------
@@ -1610,7 +1594,6 @@ html[data-motion-style='zoom'] :is(#main-content, .shopify-section-group-footer-
 .accordion__content > :first-child {
   margin-block-start: 0;
 }
-
 
 /* ---------- Share links (articles and products) ---------- */
 .share-links {

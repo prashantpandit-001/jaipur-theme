@@ -336,7 +336,7 @@
   padding: 0.1em 0.35em;
   border-radius: 0.25rem;
   background-color: var(--color-surface);
-  font-size: 0.9em;
+  font-size: var(--text-s);
 }
 
 .main-article__content pre {

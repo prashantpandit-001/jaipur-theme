@@ -1,7 +1,13 @@
 <div class="custom-section full-width section-margin" style="--space-top: {{ section.settings.padding_top }}px; --space-bottom: {{ section.settings.padding_bottom }}px;">
   {% if section.settings.background_image %}
     <div class="custom-section__background">
-      {{ section.settings.background_image | image_url: width: 2000 | image_tag }}
+      {%- liquid
+        assign is_lcp = false
+        if section.index == 1
+          assign is_lcp = true
+        endif
+        render 'responsive-image', image: section.settings.background_image, sizes: '100vw', priority: is_lcp
+      -%}
     </div>
   {% endif %}
 

@@ -44,17 +44,6 @@ export async function fetchSection(url, sectionId, signal) {
 }
 
 /**
- * Replaces the inner content of `selector` in the live DOM with the same selector from `doc`.
- * @param {Document} doc
- * @param {string} selector
- */
-export function swapContent(doc, selector) {
-  const source = doc.querySelector(selector);
-  const target = document.querySelector(selector);
-  if (source && target) target.innerHTML = source.innerHTML;
-}
-
-/**
  * Announces a message to screen readers through the global polite live region.
  * @param {string} message
  */

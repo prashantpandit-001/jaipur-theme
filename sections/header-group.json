@@ -33,8 +33,7 @@
       ],
       "settings": {
         "color_scheme": "scheme-2",
-        "interval": 5,
-        "separator": "block_print"
+        "interval": 5
       }
     },
     "header": {

@@ -135,8 +135,6 @@
         "sticky_info": true,
         "enable_sticky_bar": true,
         "color_scheme": "scheme-1",
-        "spacing_top": "0",
-        "spacing_bottom": "1",
         "sticky_devices": "mobile",
         "sticky_position": "bottom"
       }

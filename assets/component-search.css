@@ -327,7 +327,7 @@ search-suggestions[aria-busy] .search-results {
 .search-results__suggestion {
   display: block;
   padding: 0.75rem 0.25rem;
-  line-height: 1.25;
+  line-height: var(--line-height-tight);
   color: var(--color-muted);
   font-size: var(--text-m);
   text-decoration: none;
