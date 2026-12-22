@@ -29,7 +29,7 @@ Merchant documentation (setup, sections, settings, presets and FAQ) lives in `do
 | `blocks/` | Theme blocks (`_` prefix: private blocks used by one section) |
 | `config/` | Theme settings schema and preset values |
 | `layout/` | `theme.liquid` and `password.liquid` |
-| `listings/` | Preset files that differ from the root (Udaipur; Jaipur uses the root files) |
+| `listings/` | Preset templates and section groups for Jaipur and Udaipur |
 | `locales/` | Storefront strings and theme editor strings |
 | `sections/`, `snippets/`, `templates/` | Liquid sections, snippets and JSON templates |
 
