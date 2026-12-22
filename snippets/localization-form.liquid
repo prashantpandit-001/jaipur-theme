@@ -1,79 +1,86 @@
 {%- doc -%}
-  Country/region and language selectors. Each option is a submit button in a
-  disclosure popover, so no script is needed and nothing changes until a visitor
-  chooses an option.
+  Country/region and language pickers for the header, the menu drawer and the footer.
+  Each picker is a details menu whose choices are submit buttons of Shopify's localization form,
+  so switching works without JavaScript and nothing changes until a visitor picks a choice.
+  theme.js closes an open menu on Escape or a click outside it (data-light-dismiss).
+  Nothing renders when neither picker has more than one choice.
 
   @param {string} id - Unique form id
-  @param {boolean} [show_country] - Show the country/region selector
-  @param {boolean} [show_language] - Show the language selector
-  @param {boolean} [compact] - Compact styling for the header
+  @param {boolean} [show_country] - Show the country/region picker
+  @param {boolean} [show_language] - Show the language picker
+  @param {boolean} [compact] - Borderless toggles and a globe icon, for the header
 {%- enddoc -%}
-{{ 'component-localization.css' | asset_url | stylesheet_tag }}
-
-{%- form 'localization', id: id, class: 'localization' -%}
-  {%- if show_country and localization.available_countries.size > 1 -%}
-    <details class="disclosure{% if compact %} disclosure--compact{% endif %}">
-      <summary class="disclosure__button">
-        <span class="visually-hidden">{{ 'localization.country_label' | t }}</span>
-        {%- if compact -%}{% render 'icon', icon: 'globe' %}{%- endif -%}
-        <span>
-          {{- localization.country.name }} ({{ localization.country.currency.iso_code }}
-          {{ localization.country.currency.symbol -}}
-          )
-        </span>
-        {% render 'icon', icon: 'chevron-down' %}
-      </summary>
-      <div class="disclosure__panel">
-        <ul class="disclosure__list" role="list">
-          {%- for country in localization.available_countries -%}
-            <li>
-              <button
-                type="submit"
-                class="disclosure__option"
-                name="country_code"
-                value="{{ country.iso_code }}"
-                {% if country.iso_code == localization.country.iso_code %}
-                  aria-current="true"
-                {% endif %}
-              >
-                {{- country.name }} ({{ country.currency.iso_code }}
-                {{ country.currency.symbol -}}
-                )
-              </button>
-            </li>
-          {%- endfor -%}
-        </ul>
-      </div>
-    </details>
-  {%- endif -%}
-
-  {%- if show_language and localization.available_languages.size > 1 -%}
-    <details class="disclosure{% if compact %} disclosure--compact{% endif %}">
-      <summary class="disclosure__button">
-        <span class="visually-hidden">{{ 'localization.language_label' | t }}</span>
-        <span>{{ localization.language.endonym_name | capitalize }}</span>
-        {% render 'icon', icon: 'chevron-down' %}
-      </summary>
-      <div class="disclosure__panel">
-        <ul class="disclosure__list" role="list">
-          {%- for language in localization.available_languages -%}
-            <li>
-              <button
-                type="submit"
-                class="disclosure__option"
-                name="language_code"
-                value="{{ language.iso_code }}"
-                lang="{{ language.iso_code }}"
-                {% if language.iso_code == localization.language.iso_code %}
-                  aria-current="true"
-                {% endif %}
-              >
-                {{- language.endonym_name | capitalize -}}
-              </button>
-            </li>
-          {%- endfor -%}
-        </ul>
-      </div>
-    </details>
-  {%- endif -%}
-{%- endform -%}
+{%- liquid
+  assign fields = ''
+  if show_country and localization.available_countries.size > 1
+    assign fields = 'country_code'
+  endif
+  if show_language and localization.available_languages.size > 1
+    assign fields = fields | append: ' language_code'
+  endif
+  assign fields = fields | strip | split: ' '
+-%}
+{%- if fields.size > 0 -%}
+  {{ 'component-localization.css' | asset_url | stylesheet_tag }}
+  {%- form 'localization', id: id, class: 'locale-picker' -%}
+    {%- for field in fields -%}
+      {%- liquid
+        if field == 'country_code'
+          assign choices = localization.available_countries
+          assign selected = localization.country.iso_code
+          assign field_label = 'localization.country_label' | t
+        else
+          assign choices = localization.available_languages
+          assign selected = localization.language.iso_code
+          assign field_label = 'localization.language_label' | t
+        endif
+        assign selected_text = ''
+      -%}
+      {%- capture choice_items -%}
+        {%- for choice in choices -%}
+          {%- liquid
+            if field == 'country_code'
+              assign choice_text = choice.name | append: ' (' | append: choice.currency.iso_code | append: ' ' | append: choice.currency.symbol | append: ')'
+            else
+              assign choice_text = choice.endonym_name | capitalize
+            endif
+            if choice.iso_code == selected
+              assign selected_text = choice_text
+            endif
+          -%}
+          <li>
+            <button
+              type="submit"
+              class="locale-picker__choice"
+              name="{{ field }}"
+              value="{{ choice.iso_code }}"
+              {% if field == 'language_code' %}
+                lang="{{ choice.iso_code }}"
+              {% endif %}
+              {% if choice.iso_code == selected %}
+                aria-current="true"
+              {% endif %}
+            >
+              {{- choice_text | escape -}}
+            </button>
+          </li>
+        {%- endfor -%}
+      {%- endcapture -%}
+      <details class="locale-picker__menu{% if compact %} locale-picker__menu--compact{% endif %}" data-light-dismiss>
+        <summary class="locale-picker__toggle">
+          <span class="visually-hidden">{{ field_label }}</span>
+          {%- if compact and field == 'country_code' -%}
+            {% render 'icon', icon: 'globe' %}
+          {%- endif -%}
+          <span>{{ selected_text | escape }}</span>
+          {% render 'icon', icon: 'chevron-down' %}
+        </summary>
+        <div class="locale-picker__panel">
+          <ul class="locale-picker__choices" role="list">
+            {{- choice_items -}}
+          </ul>
+        </div>
+      </details>
+    {%- endfor -%}
+  {%- endform -%}
+{%- endif -%}

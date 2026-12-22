@@ -272,6 +272,6 @@
   display: none;
 }
 
-.footer .disclosure__panel {
+.footer .locale-picker__panel {
   inset-block: auto calc(100% + 0.25rem);
 }

@@ -1,15 +1,16 @@
-/* Country/region and language selectors (popover disclosure, no script). */
-.localization {
+/* Country/region and language pickers: a details menu each, choices are submit buttons. */
+.locale-picker {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.disclosure {
+.locale-picker__menu {
   position: relative;
 }
 
-.disclosure__button {
+/* Toggle: a 44px bordered pill; the compact header version drops the border. */
+.locale-picker__toggle {
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -19,41 +20,43 @@
   border-radius: var(--radius-input);
   font-size: var(--text-xs);
   letter-spacing: 0.04em;
-  cursor: pointer;
-  list-style: none;
   white-space: nowrap;
+  list-style: none;
+  cursor: pointer;
   transition: border-color var(--hover-duration) var(--motion-ease);
 }
 
-.disclosure__button:hover {
-  border-color: var(--color-foreground);
-}
-
-.disclosure__button::-webkit-details-marker {
+.locale-picker__toggle::-webkit-details-marker {
   display: none;
 }
 
-.disclosure__button .icon {
+.locale-picker__toggle:hover {
+  border-color: var(--color-foreground);
+}
+
+.locale-picker__menu--compact .locale-picker__toggle {
+  padding-inline: 0.5rem;
+  border-color: transparent;
+}
+
+.locale-picker__toggle .icon {
   width: 0.875rem;
   height: 0.875rem;
 }
 
-.disclosure__button .icon--chevron-down {
+.locale-picker__toggle .icon--chevron-down {
   width: 0.75rem;
   height: 0.75rem;
   transition: transform var(--hover-duration) var(--motion-ease);
 }
 
-.disclosure[open] .icon--chevron-down {
+.locale-picker__menu[open] .icon--chevron-down {
   transform: rotate(180deg);
 }
 
-.disclosure--compact .disclosure__button {
-  border-color: transparent;
-  padding-inline: 0.5rem;
-}
-
-.disclosure__panel {
+/* Panel: opens upward by default (footer), downward and end-aligned in the header,
+   and in the flow of the menu drawer. */
+.locale-picker__panel {
   position: absolute;
   inset-block-end: calc(100% + 0.25rem);
   inset-inline-start: 0;
@@ -69,24 +72,25 @@
   color: var(--color-foreground);
 }
 
-.header .disclosure__panel {
+.header .locale-picker__panel {
   inset-block: calc(100% + 0.25rem) auto;
   inset-inline: auto 0;
 }
 
-.nav-drawer .disclosure__panel {
+.nav-drawer .locale-picker__panel {
   position: static;
-  margin-block-start: 0.25rem;
   max-width: none;
+  margin-block-start: 0.25rem;
 }
 
-.disclosure__list {
+.locale-picker__choices {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.disclosure__option {
+/* Choices: full-width 44px rows; the current one is underlined. */
+.locale-picker__choice {
   display: block;
   width: 100%;
   min-height: 2.75rem;
@@ -99,11 +103,11 @@
   transition: background-color var(--hover-duration) var(--motion-ease);
 }
 
-.disclosure__option:hover {
+.locale-picker__choice:hover {
   background: var(--color-surface);
 }
 
-.disclosure__option[aria-current='true'] {
+.locale-picker__choice[aria-current='true'] {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.3em;

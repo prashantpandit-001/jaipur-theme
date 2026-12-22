@@ -88,17 +88,17 @@ document.addEventListener(
   true
 );
 
-// Disclosure popovers (<details class="disclosure">): Escape and outside click close them.
+// Light-dismiss menus (<details data-light-dismiss>): Escape and a click outside close them.
 document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
-  const open = /** @type {HTMLElement} */ (event.target).closest?.('details.disclosure[open]');
+  const open = /** @type {HTMLElement} */ (event.target).closest?.('details[data-light-dismiss][open]');
   if (!(open instanceof HTMLDetailsElement)) return;
   open.open = false;
   open.querySelector('summary')?.focus();
 });
 
 document.addEventListener('click', (event) => {
-  document.querySelectorAll('details.disclosure[open]').forEach((details) => {
+  document.querySelectorAll('details[data-light-dismiss][open]').forEach((details) => {
     if (!details.contains(/** @type {Node} */ (event.target))) details.removeAttribute('open');
   });
 });
