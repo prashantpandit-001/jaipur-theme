@@ -69,7 +69,7 @@ Open them in the theme editor under **Theme settings** (the gear icon).
 | Button height | Every button, the quantity selector and compact controls follow it. Small is 32px tall; on touch screens every size keeps a 44px tap area. | Options: Small, Medium, Large. Default: Medium |
 | Button corner radius |  | 0 to 24px. Default: 2 |
 | Default button style | Buttons set to Theme default use this style. Primary is filled; Secondary has a border and no fill. | Options: Primary, Secondary. Default: Primary |
-| Button border width |  | 1 to 2px. Default: 1 |
+| Button border width |  | Options: 1px, 2px. Default: 1px |
 | Show arrow on secondary buttons |  | Default: On |
 
 ## Carousel arrows

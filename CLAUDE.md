@@ -71,6 +71,7 @@ These rules apply to every change in this repository. Read them before editing.
   collapsible and drawer rows share `product-row-content.liquid`; drawers reuse `<dialog class="drawer">` and theme.js;
   arrow icons come from the existing `snippets/icon-arrow-chevron.liquid` and `snippets/icon-arrow-long.liquid`
   (24 x 24, 1.5px stroke in currentColor; rotate them with CSS for other directions);
+  buttons always come from `snippets/button.liquid` (two styles, Primary and Secondary, with Theme default in every style select);
   swatches always come from `snippets/swatch.liquid` and `.swatch` in base.css, shaped by the Swatch style theme setting;
   component classes include `buy-actions`, `cart-line`, `shipping-goal`, `gallery-frame`, `stepper`;
   element ids are kebab-case; the main landmark is `#main-content`; the page container is `.site-width`.
