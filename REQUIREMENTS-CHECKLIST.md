@@ -194,7 +194,7 @@ Page, blog, article, search, 404, gift card, password
 - [ ] 18.1 Theme name 1–2 words, < 30 chars, no trademarks/industries/Shopify terms ("Jaipur")
 - [x] 18.2 One preset named after the theme: presets are "Jaipur" (default) and "Udaipur"
 - [x] 18.6 Name clash resolved: the earlier working name was already used in the Theme Store, so the theme was renamed "Jaipur". Confirm "Jaipur" is available when submitting in the Partner Dashboard
-- [x] 18.3 `/listings/<preset>/templates` for each preset (kebab-case folder per preset; root `templates/` and `sections/` hold the full base set): `listings/jaipur/templates/index.json`; `listings/udaipur/templates/` (index, product, collection, list-collections) and `listings/udaipur/sections/` (header and footer groups). Verified with `shopify theme package` 2026-12-08
+- [x] 18.3 `/listings/<preset>/templates` for each preset (kebab-case folder per preset; root `templates/` and `sections/` hold the full base set): Jaipur, the default preset, uses the root files and has no folder, because the docs say not to duplicate identical files; `listings/udaipur/templates/` (index, product, collection, list-collections, blog, article) and `listings/udaipur/sections/` (header and footer groups) hold only what differs. Checked against the requirements page 2026-12-22
 - [ ] 18.4 Preset install state matches demo store **(manual)**
 - [ ] 18.5 Name not already on the Theme Store (search found no match; confirm in Partner Dashboard) **(manual)**
 
