@@ -9,7 +9,7 @@ Code complete for version 1.0.0 and in final review on the unpublished test them
 `Jaipur-1.0.0.zip` with both presets (Jaipur, Udaipur).
 
 Recent work (2026-12-10 to 2026-12-12):
-- Split banner width split, collection list info position, announcement timer separators and
+- Split banner width split, collection list info position, announcement bar (its countdown timer was removed later) and
   button style, image with text full width, product gallery gap settings.
 - Header: Island sticky style, menu truly centered in every layout (equal side columns), focus in
   the sticky header no longer scrolls the page to the top.

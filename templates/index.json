@@ -34,7 +34,7 @@
           "type": "button",
           "settings": {
             "label": "Shop the collection",
-            "link": "shopify://collections/all",
+            "link": "/collections/all",
             "style": "default"
           }
         },
@@ -42,7 +42,7 @@
           "type": "button",
           "settings": {
             "label": "Browse collections",
-            "link": "shopify://collections",
+            "link": "/collections",
             "style": "secondary"
           }
         }

@@ -39,7 +39,7 @@
           "settings": {
             "label": "Explore the collection",
             "style": "default",
-            "link": "shopify://collections/all"
+            "link": "/collections/all"
           }
         }
       },

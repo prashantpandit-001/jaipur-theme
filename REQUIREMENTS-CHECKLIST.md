@@ -290,5 +290,5 @@ Each preset gets its own listing form. Complete for **Jaipur** and for **Udaipur
 - [ ] G.22 Collection quick links (sub-collection chips) from a menu
 - [ ] G.23 Opt-in page transitions, disabled under reduced motion
 - [ ] G.24 Audit: strict JSON parse of every config, template, locale and schema block; every color scheme id used exists
-- [ ] G.25 Demo content has no expiring timers or unverifiable shipping or refund promises — *default text is neutral; the free shipping message comes from the cart threshold setting (default 0, hidden)*
+- [x] G.25 Demo content has no expiring timers (the theme has no countdown timer at all) or unverifiable shipping or refund promises — *default text is neutral; the free shipping message comes from the cart threshold setting (default 0, hidden)*
 - [ ] G.26 Combined listings tested with the variant picker and documented

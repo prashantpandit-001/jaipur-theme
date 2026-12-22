@@ -145,7 +145,7 @@ Open them in the theme editor under **Theme settings** (the gear icon).
 | Show sale badge |  | Default: On |
 | Sale badge text |  | Options: Sale, Percentage off, Amount saved. Default: Percentage off. Shown only when it applies |
 | Sale badge position | Where the sale badge sits on product card images. It shows only on products with a compare-at price. | Options: Top left, Top right, Bottom left, Bottom right. Default: Top left. Shown only when it applies |
-| Show low stock badge | Uses real inventory. Requires inventory tracking. Shows on the product page; product cards show only the sale badge and the sold-out label. | Default: On |
+| Show low stock badge | Uses real inventory. Requires inventory tracking. Shows on the product page; product cards show only the sale badge and the sold-out label. | Default: Off |
 | Low stock threshold |  | 1 to 10. Default: 3 |
 
 ## Cart

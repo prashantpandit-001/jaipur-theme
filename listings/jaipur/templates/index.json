@@ -34,7 +34,7 @@
           "type": "button",
           "settings": {
             "label": "Shop the collection",
-            "link": "shopify://collections/all",
+            "link": "/collections/all",
             "style": "default"
           }
         },
@@ -42,7 +42,7 @@
           "type": "button",
           "settings": {
             "label": "Browse collections",
-            "link": "shopify://collections",
+            "link": "/collections",
             "style": "secondary"
           }
         }
@@ -295,6 +295,44 @@
       "settings": {
         "media_position": "end"
       }
+    },
+    "shop_ready": {
+      "type": "shop-ready",
+      "blocks": {
+        "tab_1": {
+          "type": "tab",
+          "settings": {
+            "label": "New in",
+            "collection": "all",
+            "product_count": 8,
+            "description": "Fresh pieces for the season ahead.",
+            "button_label": "Shop now"
+          }
+        },
+        "tab_2": {
+          "type": "tab",
+          "settings": {
+            "label": "Bestsellers",
+            "collection": "all",
+            "product_count": 8,
+            "description": "The pieces our customers come back for.",
+            "button_label": "Shop now"
+          }
+        }
+      },
+      "block_order": [
+        "tab_1",
+        "tab_2"
+      ],
+      "settings": {
+        "heading": "Shop the look",
+        "heading_size": "heading-l",
+        "color_scheme": "scheme-1",
+        "arrow_style": "chevron",
+        "tab_style": "default",
+        "shop_now_button_style": "default",
+        "image_column_width": "wide"
+      }
     }
   },
   "order": [
@@ -302,6 +340,7 @@
     "marquee",
     "collections",
     "featured",
+    "shop_ready",
     "story",
     "lookbook",
     "featured_product",

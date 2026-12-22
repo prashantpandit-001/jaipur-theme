@@ -857,27 +857,6 @@
           "label": "Pause on hover",
           "info": "Holds the current announcement while the pointer is over the bar. Keyboard focus always holds it."
         },
-        "header_timer": {
-          "content": "Timer"
-        },
-        "show_timer": {
-          "label": "Show timer",
-          "info": "Counts down to a real end date, such as the end of a sale. Shown on the left, or below the announcement on phones."
-        },
-        "timer_end": {
-          "label": "End date and time",
-          "info": "In the store's time zone, written as YYYY-MM-DD HH:MM, for example 2026-12-31 18:00. The timer stays hidden while the value is not in this format."
-        },
-        "timer_seconds": {
-          "label": "Show seconds",
-          "info": "Off keeps the bar calmer: the timer changes once a minute."
-        },
-        "timer_ended": {
-          "label": "After the timer ends",
-          "info": "What the timer shows once the end time has passed.",
-          "options__hide": "Hide the timer",
-          "options__zeros": "Show zeros"
-        },
         "header_button": {
           "content": "Button"
         },
@@ -928,9 +907,6 @@
         },
         "menu": {
           "label": "Main menu"
-        },
-        "customer_account_menu": {
-          "label": "Customer account menu"
         },
         "sticky": {
           "label": "Sticky header"

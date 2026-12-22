@@ -1262,7 +1262,7 @@
         "id": "badge_show_low_stock",
         "label": "t:settings_schema.badges.settings.badge_show_low_stock.label",
         "info": "t:settings_schema.badges.settings.badge_show_low_stock.info",
-        "default": true
+        "default": false
       },
       {
         "type": "range",

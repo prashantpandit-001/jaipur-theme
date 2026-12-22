@@ -1,7 +1,7 @@
-/* Announcement bar: messages take turns (sliding up, or in from the left), with an optional timer
-   a text button with an arrow, and a pause and play button when messages take turns. Height: --announcement-height (the section's Height, 10 to 40px) is a
-   minimum; the bar grows to fit its text, which stays centered, so nothing is ever cut off on
-   desktop or mobile. Border, case and spacing come from preset tokens. */
+/* Announcement bar: messages take turns (sliding up, or in from the left), with a text button
+   with an arrow, and a pause and play button when messages take turns. Height:
+   --announcement-height (the section's Height, 10 to 40px) is a minimum; the bar grows to fit
+   its text, which stays centered, so nothing is ever cut off on desktop or mobile. Border, case and spacing come from preset tokens. */
 .announcement {
   display: flex;
   align-items: center;
@@ -122,50 +122,19 @@ a.announcement__message,
   transform: translateX(-100%);
 }
 
-/* ----- Timer and button -----
-   Timer on the left, messages in the center, button on the right. The side columns grow
-   equally and never below their content, so the messages stay centered on the bar even when
-   only one side is filled. */
+/* ----- Button -----
+   Messages in the center, button on the right. The two side columns grow equally and never
+   below their content, so the messages stay centered on the bar; the start column stays empty. */
 .announcement--sides .announcement__inner {
   display: grid;
   grid-template-columns: minmax(max-content, 1fr) minmax(0, 2fr) minmax(max-content, 1fr);
-  grid-template-areas: 'timer messages action';
+  grid-template-areas: '. messages action';
   align-items: center;
   column-gap: 1rem;
 }
 
 .announcement--sides .announcement__messages {
   grid-area: messages;
-}
-
-.announcement__timer {
-  grid-area: timer;
-  justify-self: start;
-}
-
-.announcement__timer[hidden] {
-  display: none;
-}
-
-.announcement__time {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 0.35em;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-/* The ":" between units: real markup in the bar's text color and the numbers' size. */
-.timer__sep {
-  color: inherit;
-  font: inherit;
-}
-
-/* Fonts without tabular figures still keep a steady width: every number gets a fixed box. */
-.announcement__time [data-part] {
-  display: inline-block;
-  min-inline-size: 2.6ch;
-  text-align: center;
 }
 
 .announcement__actions {
@@ -198,7 +167,7 @@ a.announcement__message,
 
 /* ----- Pause and play (rotating bars) -----
    A plain icon at the end of the bar, as tall as the text so it never sets the bar's height; the
-   ::before keeps a 44px tap area. Without a timer or button the messages stay centered between
+   ::before keeps a 44px tap area. Without a button the messages stay centered between
    two equal side columns, and the icon sits at the end of the last one. */
 .announcement__toggle {
   position: relative;
@@ -251,9 +220,9 @@ a.announcement__message,
   grid-area: messages;
 }
 
-/* With a timer or button, the icon shares the end column with the button, which moves in to make
+/* With a button, the icon shares the end column with the button, which moves in to make
    room, so the two side columns stay equal and the messages stay centered. On phones the icon
-   follows the timer and button in the wrapped row. */
+   follows the button in the wrapped row. */
 .announcement--sides .announcement__toggle {
   grid-area: action;
 }
@@ -264,17 +233,7 @@ a.announcement__message,
   }
 }
 
-/* A countdown that has just ended keeps only its visually hidden announcement. */
-.announcement__timer.is-ended {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-
-/* Phones: the message on top, the timer and the button side by side below it. */
+/* Phones: the message on top, the button below it. */
 @media (max-width: 749px) {
   .announcement--sides .announcement__inner {
     display: flex;

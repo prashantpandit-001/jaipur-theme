@@ -42,7 +42,6 @@
       "settings": {
         "layout": "center_mega",
         "menu": "main-menu",
-        "customer_account_menu": "customer-account-main-menu",
         "sticky": true,
         "show_search": true,
         "show_country_selector": true,

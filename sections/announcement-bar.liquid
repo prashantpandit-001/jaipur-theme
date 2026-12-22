@@ -23,23 +23,6 @@
     assign direction = 'left-to-right'
   endif
 
-  # Timer: the end is read in the store's time zone. A value that does not round-trip through the
-  # YYYY-MM-DD HH:MM format is ignored, so a typo never shows a wrong countdown.
-  assign show_timer = false
-  if ss.show_timer and ss.timer_end != blank
-    assign timer_input = ss.timer_end | strip | replace: 'T', ' '
-    assign timer_check = timer_input | date: '%Y-%m-%d %H:%M'
-    assign timer_epoch = timer_input | date: '%s'
-    if timer_check == timer_input and timer_epoch != timer_input
-      assign timer_end = timer_epoch | plus: 0
-      assign now_epoch = 'now' | date: '%s' | plus: 0
-      assign timer_left = timer_end | minus: now_epoch
-      if timer_left > 0 or ss.timer_ended == 'zeros'
-        assign show_timer = true
-      endif
-    endif
-  endif
-
   # Button: per announcement, only with a link, always as text with an arrow;
   # bars saved with the removed primary or secondary style show it too. A rotating bar shows the
   # button of the shown message.
@@ -55,7 +38,7 @@
   endif
 
   assign has_sides = false
-  if show_timer or button_count > 0
+  if button_count > 0
     assign has_sides = true
   endif
   assign inner_tag = 'div'
@@ -66,7 +49,7 @@
 
 {%- if announcements.size > 0 -%}
   {% render 'stylesheet', file: 'section-announcement.css', section: section %}
-  {%- if rotating or show_timer -%}
+  {%- if rotating -%}
     <script src="{{ 'announcement.js' | asset_url }}" type="module"></script>
   {%- endif -%}
 
@@ -82,9 +65,6 @@
         {% if ss.pause_on_hover %}data-hover-pause{% endif %}
       {% endif %}
     >
-      {%- if show_timer -%}
-        {% render 'announcement-timer', end: timer_end, left: timer_left, seconds: ss.timer_seconds, ended: ss.timer_ended %}
-      {%- endif -%}
 
       <ul class="announcement__messages announcement__slides" role="list">
         {%- for block in announcements -%}
@@ -203,45 +183,6 @@
       "label": "t:sections.announcement_bar.settings.pause_on_hover.label",
       "info": "t:sections.announcement_bar.settings.pause_on_hover.info",
       "default": true
-    },
-    {
-      "type": "header",
-      "content": "t:sections.announcement_bar.settings.header_timer.content"
-    },
-    {
-      "type": "checkbox",
-      "id": "show_timer",
-      "label": "t:sections.announcement_bar.settings.show_timer.label",
-      "info": "t:sections.announcement_bar.settings.show_timer.info",
-      "default": false
-    },
-    {
-      "type": "text",
-      "id": "timer_end",
-      "label": "t:sections.announcement_bar.settings.timer_end.label",
-      "info": "t:sections.announcement_bar.settings.timer_end.info",
-      "placeholder": "2026-12-31 18:00",
-      "visible_if": "{{ section.settings.show_timer }}"
-    },
-    {
-      "type": "checkbox",
-      "id": "timer_seconds",
-      "label": "t:sections.announcement_bar.settings.timer_seconds.label",
-      "info": "t:sections.announcement_bar.settings.timer_seconds.info",
-      "default": false,
-      "visible_if": "{{ section.settings.show_timer }}"
-    },
-    {
-      "type": "select",
-      "id": "timer_ended",
-      "label": "t:sections.announcement_bar.settings.timer_ended.label",
-      "info": "t:sections.announcement_bar.settings.timer_ended.info",
-      "options": [
-        { "value": "hide", "label": "t:sections.announcement_bar.settings.timer_ended.options__hide" },
-        { "value": "zeros", "label": "t:sections.announcement_bar.settings.timer_ended.options__zeros" }
-      ],
-      "default": "hide",
-      "visible_if": "{{ section.settings.show_timer }}"
     },
     {
       "type": "header",

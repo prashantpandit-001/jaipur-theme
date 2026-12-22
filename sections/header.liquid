@@ -267,10 +267,8 @@
       {%- endif -%}
 
       {%- if shop.customer_accounts_enabled -%}
-        <shopify-account
-          class="header__account"
-          {% if section.settings.customer_account_menu.links.size > 0 %}menu="{{ section.settings.customer_account_menu.handle }}"{% endif %}
-        >
+        {%- comment -%} Without a menu attribute the component shows Shopify's default customer account menu. {%- endcomment -%}
+        <shopify-account class="header__account">
           {%- comment -%} Replaces the signed-out icon only; the signed-in avatar comes from Shopify. {%- endcomment -%}
           <span slot="signed-out-avatar" class="header__account-avatar">
             {%- if text_actions -%}
@@ -534,12 +532,6 @@
         }
       ],
       "default": "plus_minus"
-    },
-    {
-      "type": "link_list",
-      "id": "customer_account_menu",
-      "label": "t:sections.header.settings.customer_account_menu.label",
-      "default": "customer-account-main-menu"
     },
     {
       "type": "checkbox",

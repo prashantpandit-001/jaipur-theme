@@ -48,11 +48,6 @@ Blocks: app blocks
 | Color scheme |  | Default: scheme-2 |
 | Autoplay speed | How long each announcement shows. Visitors who prefer reduced motion see the first announcement only. | 3 to 10s. Default: 5 |
 | Pause on hover | Holds the current announcement while the pointer is over the bar. Keyboard focus always holds it. | Default: On |
-| **Timer** | | |
-| Show timer | Counts down to a real end date, such as the end of a sale. Shown on the left, or below the announcement on phones. | Default: Off |
-| End date and time | In the store's time zone, written as YYYY-MM-DD HH:MM, for example 2026-12-31 18:00. The timer stays hidden while the value is not in this format. | Shown only when it applies |
-| Show seconds | Off keeps the bar calmer: the timer changes once a minute. | Default: Off. Shown only when it applies |
-| After the timer ends | What the timer shows once the end time has passed. | Options: Hide the timer, Show zeros. Default: Hide the timer. Shown only when it applies |
 | **Button** | | |
 | Show button | A button on the right for announcements with a link. When off, the announcement text itself is the link. | Default: On |
 
@@ -645,7 +640,6 @@ Blocks: app blocks
 | Top and bottom padding | Space above and below the logo. The header grows to fit the logo, so it is never cut off. | 10 to 40px. Default: 12 |
 | Main menu |  | Default: main-menu |
 | Dropdown icon | Shows beside main menu items that open a dropdown or mega menu, and in the mobile menu. | Options: Plus and minus, Chevron, None. Default: Plus and minus |
-| Customer account menu |  | Default: customer-account-main-menu |
 | Sticky header |  | Default: On |
 | Sticky header style | Island turns the header into a floating rounded bar after a short scroll. | Options: Standard, Island. Default: Standard. Shown only when it applies |
 | Use button corner radius | Matches the corner radius set in theme settings for buttons. | Default: Off. Shown only when it applies |
